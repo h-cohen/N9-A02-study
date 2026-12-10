@@ -1,0 +1,11 @@
+
+# Research template
+.env
+data/
+experiments/*/runs/
+experiments/.agent_logs/
+wandb/
+*.ckpt
+*.pt
+*.safetensors
+.template_conflicts/
