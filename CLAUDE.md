@@ -61,7 +61,7 @@ No push, merge, reset/rebase/clean or deletion without user approval. Stage expl
 ## Project
 - Goal: theory-motivated method paper for a top-tier ML venue. Copy-on-write token states (CoW) for exemplar-free continual learning on compositional inputs, tested in audio (FSD50K, BEATs) and vision (COCO B40-C10, ViT-B/16). Run-sheet question: *at zero backward drift and a fixed latency budget, does giving a later phase access to sparse historical patch states buy more new-class accuracy than the strongest exact baseline?*
 - Spec: `docs/SPEC_N9-A04.md` (v2.3, FROZEN for the pilot). Read amendments §Z, §P, §Q (end of file) first; later amendments override earlier sections. It supersedes the N9-A02/A03 specs (the repo name is historical).
-- Constraints: 8x RTX A6000 (46 GB), shared machine. Root disk nearly full (see STATE.md blockers). DECISION POINT if the Stage-2 projection exceeds 5 GPU-days. Latency cap: p95 at most 1.3x the frozen backbone, batch size 1.
+- Constraints: 8x RTX A6000 (46 GB), shared machine. GPU policy (user): use free GPUs, always leave 1 free for others; occasionally taking all 8 for a burst is OK (Claude decides, and states it in the brief). Storage: everything large under `/data/hadar/n9-cow/` (root disk is 99% full). `.env` holds HF_TOKEN; never print it or send it to workers in briefs. DECISION POINT if the Stage-2 projection exceeds 5 GPU-days. Latency cap: p95 at most 1.3x the frozen backbone, batch size 1.
 - Rules:
   - Implement the spec exactly. At any **DECISION POINT**, stop and ask the user. **VERIFY** items get checked against the primary source and recorded. **PROOF TASKs** are the user's or Claude's; workers only run the matching fixture.
   - Fixtures F0–F10 must all pass before any training beyond phase 1.

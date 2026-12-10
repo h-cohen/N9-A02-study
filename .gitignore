@@ -9,3 +9,8 @@ wandb/
 *.pt
 *.safetensors
 .template_conflicts/
+.venv
+/data
+__pycache__/
+*.pyc
+.pytest_cache/

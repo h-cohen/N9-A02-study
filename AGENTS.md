@@ -20,6 +20,9 @@ tests/                       fast tests for critical logic
 data/                        datasets (gitignored)
 docs/SPEC_N9-A04.md          frozen project spec (v2.3); amendments §Z/§P/§Q at the end override earlier sections
 ```
+- Storage: the root disk is nearly full. Everything large goes under `/data/hadar/n9-cow/` (`$N9_ROOT`): datasets in `data/` (repo `data` is a symlink to it), checkpoints in `ckpt/<run_id>/`, HF cache in `hf_cache/`, uv cache in `uv-cache/`, venv in `venv/` (repo `.venv` is a symlink). Repo run dirs keep only config, log, pid and small metrics.
+- Secrets/env: `.env` holds `HF_TOKEN`, `HF_HOME`, `N9_*` paths and `UV_CACHE_DIR`. Load it with `uv run --env-file .env ...`, or `set -a; . ./.env; set +a`. Never print, echo, log or commit its values.
+- GPUs (shared 8x A6000): before launching, check `nvidia-smi` and use only GPUs that are idle (about 0% utilization and under 1 GB in use). Always leave at least one idle GPU free for others, unless the brief explicitly allows using all of them.
 - Where the spec says `results/<file>`, write to `experiments/<exp_id>/<file>` instead.
 - Spec markers: **DECISION POINT** → stop and report; **VERIFY** → check the primary source and record the result; **PROOF TASK** → only run the matching fixture.
 
