@@ -11,7 +11,9 @@ from .ontology import (
     ensure_ontology,
     load_ontology,
     sha256_file,
+    smeared_ancestors,
     AUDIOSET_ONTOLOGY_URL,
+    AUDIOSET_ONTOLOGY_COMMIT,
 )
 from .fsd50k import (
     load_vocabulary,
@@ -36,6 +38,7 @@ from .audio import (
     resample,
     trim_active,
     log_mel,
+    beats_spectrum,
 )
 
 __all__ = [
@@ -43,7 +46,9 @@ __all__ = [
     "ensure_ontology",
     "load_ontology",
     "sha256_file",
+    "smeared_ancestors",
     "AUDIOSET_ONTOLOGY_URL",
+    "AUDIOSET_ONTOLOGY_COMMIT",
     "load_vocabulary",
     "load_ground_truth",
     "load_clip_info",
@@ -62,4 +67,5 @@ __all__ = [
     "resample",
     "trim_active",
     "log_mel",
+    "beats_spectrum",
 ]

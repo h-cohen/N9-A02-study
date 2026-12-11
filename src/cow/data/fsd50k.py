@@ -4,8 +4,7 @@ The spec's gap-filling rules (RESEARCH.md 2026-12-11) are implemented here and
 are binding:
 
 - **Stem** for class c: a clip whose label set, after removing the ancestors of
-  c in the FSD50K vocabulary hierarchy, is exactly {c}. Equivalently, the clip's
-  label set has exactly one leaf label and that leaf is c.
+  c in the FSD50K vocabulary hierarchy, is exactly {c}.
 - **Splits**: train = FSD50K dev ``train``, dev = FSD50K dev ``val``, test =
   FSD50K eval (never re-split).
 - **Class selection**: eligible = leaf classes with >=30 train / >=10 dev / >=10
@@ -110,17 +109,19 @@ def minimal_labels(labels: set[str], hierarchy: Hierarchy) -> set[str]:
 def compute_stems(gt: dict[str, dict], hierarchy: Hierarchy) -> dict[str, dict[str, list[str]]]:
     """Return ``{class_name: {"train": [fnames], "dev": [fnames], "test": [fnames]}}``.
 
-    A clip is a stem for c iff its minimal (leaf) label set is exactly {c}.
+    Literal stem rule (review R1): a clip is a stem for ``c`` iff
+    ``labels - ancestors(c) == {c}``.
     """
     stems: dict[str, dict[str, list[str]]] = {}
+    names = set(hierarchy.names)
     for name in hierarchy.names:
         stems[name] = {"train": [], "dev": [], "test": []}
     for fname, row in gt.items():
-        mins = minimal_labels(row["labels"], hierarchy)
-        if len(mins) == 1:
-            c = next(iter(mins))
-            bucket = {"train": "train", "val": "dev", "test": "test"}[row["split"]]
-            stems[c][bucket].append(fname)
+        L = row["labels"] & names
+        for c in list(L):
+            if (L - hierarchy.ancestors[c]) == {c}:
+                bucket = {"train": "train", "val": "dev", "test": "test"}[row["split"]]
+                stems[c][bucket].append(fname)
     for name in hierarchy.names:
         for bucket in ("train", "dev", "test"):
             stems[name][bucket].sort()

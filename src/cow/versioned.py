@@ -54,12 +54,12 @@ def pack_states(V: torch.Tensor, pad: torch.Tensor, P: int, n_reg: int | None = 
         versions.append(s)
         is_reg.append(True)
 
-    positions = torch.tensor(positions, dtype=torch.long)
-    versions = torch.tensor(versions, dtype=torch.long)
-    is_reg = torch.tensor(is_reg, dtype=torch.bool)
+    positions = torch.tensor(positions, dtype=torch.long, device=V.device)
+    versions = torch.tensor(versions, dtype=torch.long, device=V.device)
+    is_reg = torch.tensor(is_reg, dtype=torch.bool, device=V.device)
     N = positions.numel()
 
-    allowed = torch.zeros(P, N, dtype=torch.bool)
+    allowed = torch.zeros(P, N, dtype=torch.bool, device=V.device)
     for r in range(1, P + 1):
         for j in range(n_patch):
             k = int(positions[j])
@@ -176,7 +176,7 @@ def _versioned_layer(bb: Backbone, params: CowParams, layer: int,
 def versioned_states(bb: Backbone, params: CowParams, raw: torch.Tensor, V: torch.Tensor,
                      pad: torch.Tensor | None = None, perturb: torch.Tensor | None = None,
                      exclude_registers: bool = False, n_reg: int | None = None,
-                     merge_mode: str = "merged"):
+                     merge_mode: str = "merged", h0: torch.Tensor | None = None):
     """Run the versioned pass and return the final packed states + metadata.
 
     Returns ``(x, positions, versions, is_reg, allowed, n_patch)`` where ``x``
@@ -184,8 +184,16 @@ def versioned_states(bb: Backbone, params: CowParams, raw: torch.Tensor, V: torc
     after the final norm (if any).  ``exclude_registers`` drops register keys
     from every query's mask; ``n_reg=0`` omits registers entirely (the F0
     upstream anchor, so patch attention has no masked register keys).
+
+    ``h0`` (optional) is the precomputed front-end output ``[B, n, d]``; when
+    given, ``bb.front_end`` is skipped (used by F8 latency to run the front end
+    once in fp32 and time only the transformer in the timed dtype).
     """
-    h0, pad_auto, positions_orig = bb.front_end(raw)
+    if h0 is None:
+        h0, pad_auto, positions_orig = bb.front_end(raw)
+    else:
+        pad_auto = torch.zeros(h0.shape[0], h0.shape[1], dtype=torch.bool,
+                               device=h0.device)
     if perturb is not None:
         h0 = h0 + perturb
     if pad is None:
@@ -219,17 +227,18 @@ def versioned_states(bb: Backbone, params: CowParams, raw: torch.Tensor, V: torc
 def versioned_forward(bb: Backbone, params: CowParams, raw: torch.Tensor, V: torch.Tensor,
                       pad: torch.Tensor | None = None, head_mode: str = "register",
                       perturb: torch.Tensor | None = None, exclude_registers: bool = False,
-                      merge_mode: str = "merged"):
+                      merge_mode: str = "merged", h0: torch.Tensor | None = None):
     """Run the versioned pass and return ``[z_1, ..., z_P]`` logits.
 
     ``V`` is ``[1, n, P]`` bool; ``pad`` optional ``[1, n]`` bool; ``perturb``
     optional ``[1, n, d]`` added to the front-end output (used by F0 to show
     invisible positions are never read).  Returns a list of
-    ``[1, num_classes]`` tensors, one per phase.
+    ``[1, num_classes]`` tensors, one per phase.  ``h0`` (optional) skips the
+    front end (see ``versioned_states``).
     """
     x, positions, versions, is_reg, allowed, n_patch = versioned_states(
         bb, params, raw, V, pad=pad, perturb=perturb, exclude_registers=exclude_registers,
-        merge_mode=merge_mode)
+        merge_mode=merge_mode, h0=h0)
     d = bb.dim
 
     # read outputs

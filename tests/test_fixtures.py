@@ -58,19 +58,38 @@ def test_equality_fp64(bb, raw, fid):
     model = bb.model
     model.double()
     try:
-        r = _run(fid, bb, raw0.double(), n, 1, mode, head, torch.float64)
+        with fixtures.fp64_gelu_override(bb):
+            r = _run(fid, bb, raw0.double(), n, 1, mode, head, torch.float64)
     finally:
         model.float()
     assert r["pass"], (fid, r)
 
 
-@pytest.mark.parametrize("fid", ["F1", "F5", "F6", "F9"])
+@pytest.mark.parametrize("fid", ["F0", "F1", "F2", "F3", "F4", "F5", "F6", "F9"])
 def test_own_and_pool_modes(bb, raw, fid):
     """All (adapter_mode, head_mode) combos in fp32."""
     raw0, n = raw
     for (mode, head) in fixtures.FIXTURE_MODES[fid]:
         r = _run(fid, bb, raw0, n, 1, mode, head, torch.float32)
         assert r["pass"], (fid, mode, head, r)
+
+
+@pytest.mark.parametrize("fid", ["F0", "F2", "F3", "F4"])
+def test_beats_fp64_tight_with_override(bb, raw, fid):
+    """The dtype-preserving GELU override (review R2 note 2) should bring BEATs
+    fp64 diffs to ~1e-15 (the vendored GELU leaves ~1e-9 by rounding in fp32)."""
+    if bb.kind != "beats":
+        pytest.skip("BEATs-only fp64 GELU override check")
+    raw0, n = raw
+    mode, head = fixtures.FIXTURE_MODES[fid][0]
+    model = bb.model
+    model.double()
+    try:
+        with fixtures.fp64_gelu_override(bb):
+            r = _run(fid, bb, raw0.double(), n, 1, mode, head, torch.float64)
+    finally:
+        model.float()
+    assert r["max_diff"] < 1e-10, (fid, r)
 
 
 @pytest.mark.parametrize("fid", ["F7", "F8", "F10", "PAD"])

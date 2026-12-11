@@ -12,8 +12,8 @@ each fixture must run in.
 
 from __future__ import annotations
 
+import contextlib
 import copy
-import subprocess
 import time
 
 import torch
@@ -23,7 +23,8 @@ import torch.nn.functional as F
 from .maps import init_version_map, rho_map
 from .versioned import versioned_forward, versioned_states, pack_states
 from .refs import ref_full_pass, ref_restricted, ref_pcdr
-from .params import PROJ_KEYS, Head, truncate_params
+from .params import (PROJ_KEYS, Head, truncate_params, precompute_lora,
+                     merged_cached, make_params)
 
 
 def make_input(bb, seed: int, short: bool):
@@ -140,8 +141,14 @@ def beats_padding_mask(bb, duration: float, total: float = 10.0):
 
 # ------------------------------------------------------------ param helpers
 
-def _rerandomize(params, phases, seed, re_head=True, scale=0.02):
-    """Copy params with the given 0-indexed phases' LoRA/register/head re-drawn."""
+def _rerandomize(bb, params, phases, seed, re_head=True, scale=0.02):
+    """Copy params with the given 0-indexed phases' LoRA/register/head re-drawn.
+
+    Registers are re-drawn from the SAME distribution as initialisation
+    (``bb.register_init``): for ViT that is ``cls_token + pos_embed[0] + N(0,
+    scale^2)``, for BEATs ``N(0, scale^2)`` -- NOT from ``N(0, scale^2)``
+    alone (review R2 note 3).
+    """
     g = torch.Generator().manual_seed(seed)
     p2 = copy.copy(params)
     loras = {k: [list(t) for t in v] for k, v in params.loras.items()}
@@ -153,8 +160,7 @@ def _rerandomize(params, phases, seed, re_head=True, scale=0.02):
     p2.loras = loras
     regs = [r.clone() for r in params.registers]
     for s in phases:
-        r = regs[s]
-        regs[s] = torch.randn(r.shape, generator=g, device=r.device, dtype=r.dtype) * scale
+        regs[s] = bb.register_init(g, scale, params.registers[s].dtype)
     p2.registers = regs
     if re_head:
         heads = list(params.heads)
@@ -193,14 +199,14 @@ def upstream_patch_states(bb, raw):
 
 # ------------------------------------------------------------------ fixtures
 
-def run_f0(bb, params, raw, n, seed):
+def run_f0(bb, params, raw, n, seed, head_mode="register"):
     P = params.P
     out = {}
 
     V = build_stream(n, P, seed)
     with torch.no_grad():
-        z1 = versioned_forward(bb, params, raw, V)
-        z2 = versioned_forward(bb, params, raw, V)
+        z1 = versioned_forward(bb, params, raw, V, head_mode=head_mode)
+        z2 = versioned_forward(bb, params, raw, V, head_mode=head_mode)
     det = max((a - b).abs().max().item() for a, b in zip(z1, z2))
     out["det_max_diff"] = det
     out["det_pass"] = (det == 0.0)
@@ -223,8 +229,8 @@ def run_f0(bb, params, raw, n, seed):
     # (b-extra) no-claim map -> phase 1 output equals ref_full_pass(1).
     V_vis = build_stream(n, P, seed, claim_rate=0.0, force_claim=False)
     with torch.no_grad():
-        z = versioned_forward(bb, params, raw, V_vis)
-        ref = ref_full_pass(bb, params, raw, 1)
+        z = versioned_forward(bb, params, raw, V_vis, head_mode=head_mode)
+        ref = ref_full_pass(bb, params, raw, 1, head_mode=head_mode)
     d_b = (z[0] - ref).abs().max().item()
     out["restricted_max_diff"] = d_b
     out["restricted_pass"] = d_b <= 1e-6
@@ -232,7 +238,7 @@ def run_f0(bb, params, raw, n, seed):
     # (c) perturbing masked / invisible positions leaves phase-1 outputs unchanged.
     V_c = build_stream(n, P, seed, fork_rate=0.05, claim_rate=0.2)
     with torch.no_grad():
-        z_base = versioned_forward(bb, params, raw, V_c)
+        z_base = versioned_forward(bb, params, raw, V_c, head_mode=head_mode)
     Vn = V_c[0]
     rho = rho_map(Vn.unsqueeze(0))[0][:, 0]
     invisible = (rho == -1).nonzero(as_tuple=True)[0]
@@ -242,12 +248,12 @@ def run_f0(bb, params, raw, n, seed):
     if invisible.numel():
         pert[0, invisible] = torch.randn(invisible.numel(), d, device=raw.device, dtype=raw.dtype)
     with torch.no_grad():
-        z_pert_pos = versioned_forward(bb, params, raw, V_c, perturb=pert)
+        z_pert_pos = versioned_forward(bb, params, raw, V_c, perturb=pert, head_mode=head_mode)
     d_pos = (z_base[0] - z_pert_pos[0]).abs().max().item()
 
-    params2 = _rerandomize(params, list(range(1, P)), seed + 777, re_head=False)
+    params2 = _rerandomize(bb, params, list(range(1, P)), seed + 777, re_head=False)
     with torch.no_grad():
-        z_pert_reg = versioned_forward(bb, params2, raw, V_c)
+        z_pert_reg = versioned_forward(bb, params2, raw, V_c, head_mode=head_mode)
     d_reg = (z_base[0] - z_pert_reg[0]).abs().max().item()
 
     out["perturb_max_diff"] = max(d_pos, d_reg)
@@ -269,54 +275,54 @@ def run_f1(bb, params, raw, n, seed, head_mode="register"):
     return {"pass": d <= 1e-5, "max_diff": d, "per_q": diffs}
 
 
-def run_f2(bb, params, raw, n, seed):
+def run_f2(bb, params, raw, n, seed, head_mode="register"):
     V = all_reuse_map(n, params.P)
     with torch.no_grad():
-        z = versioned_forward(bb, params, raw, V)
-        ref = ref_full_pass(bb, params, raw, 1)
+        z = versioned_forward(bb, params, raw, V, head_mode=head_mode)
+        ref = ref_full_pass(bb, params, raw, 1, head_mode=head_mode)
     d = (z[0] - ref).abs().max().item()
     return {"pass": d <= 1e-6, "max_diff": d}
 
 
-def run_f3(bb, params, raw, n, seed):
+def run_f3(bb, params, raw, n, seed, head_mode="register"):
     V = fork_everywhere_map(n, params.P)
     with torch.no_grad():
-        z = versioned_forward(bb, params, raw, V)
+        z = versioned_forward(bb, params, raw, V, head_mode=head_mode)
         diffs = []
         for p in range(1, params.P + 1):
-            ref = ref_full_pass(bb, params, raw, p)
+            ref = ref_full_pass(bb, params, raw, p, head_mode=head_mode)
             diffs.append((z[p - 1] - ref).abs().max().item())
     d = max(diffs)
     return {"pass": d <= 1e-5, "max_diff": d, "per_phase": diffs}
 
 
-def run_f4(bb, params, raw, n, seed):
+def run_f4(bb, params, raw, n, seed, head_mode="register"):
     V = no_fork_map(n, params.P, seed)
     owner = owner_from_map(V)
     with torch.no_grad():
-        z = versioned_forward(bb, params, raw, V)
-        rp = ref_pcdr(bb, params, raw, owner, params.P)
+        z = versioned_forward(bb, params, raw, V, head_mode=head_mode)
+        rp = ref_pcdr(bb, params, raw, owner, params.P, head_mode=head_mode)
         diffs = [(z[p - 1] - rp[p - 1]).abs().max().item() for p in range(1, params.P + 1)]
     d = max(diffs)
     return {"pass": d <= 1e-5, "max_diff": d, "per_phase": diffs}
 
 
-def run_f5(bb, params, raw, n, seed, head_mode="register"):
+def run_f5(bb, params, raw, n, seed, head_mode="register", n_iters=10):
     q = 2
     V = build_stream(n, params.P, seed)
     with torch.no_grad():
         zq = versioned_forward(bb, params, raw, V, head_mode=head_mode)[q - 1]
     diffs = []
     bitwise = 0
-    for t in range(10):
-        p2 = _rerandomize(params, list(range(q, params.P)), seed + 1000 + t)
+    for t in range(n_iters):
+        p2 = _rerandomize(bb, params, list(range(q, params.P)), seed + 1000 + t)
         with torch.no_grad():
             zt = versioned_forward(bb, p2, raw, V, head_mode=head_mode)[q - 1]
         diffs.append((zt - zq).abs().max().item())
         if torch.equal(zt, zq):
             bitwise += 1
     d = max(diffs)
-    rate = bitwise / 10.0
+    rate = bitwise / n_iters
     return {"pass": d <= 1e-6, "max_diff": d, "bitwise_rate": rate}
 
 
@@ -391,22 +397,6 @@ def run_f7(bb, params, raw, n, seed):
     return out
 
 
-def _idle_gpus():
-    try:
-        out = subprocess.run(
-            ["nvidia-smi", "--query-gpu=index,utilization.gpu,memory.used",
-             "--format=csv,noheader,nounits"],
-            capture_output=True, text=True, check=True).stdout
-    except Exception:
-        return []
-    idle = []
-    for line in out.strip().splitlines():
-        idx, util, mem = (x.strip() for x in line.split(","))
-        if int(util) == 0 and int(mem) < 1024:
-            idle.append(int(idx))
-    return idle
-
-
 def _params_to(params, device, dtype):
     from .params import CowParams
     loras = {k: [(A.to(device, dtype), B.to(device, dtype)) for A, B in v]
@@ -417,21 +407,185 @@ def _params_to(params, device, dtype):
                      params.adapter_mode, loras, regs, heads)
 
 
-def measure_f8_latency(bb, params, raw, n):
-    """Latency/memory sweep on a GPU.  Returns a list of CSV rows, or None if
-    no GPU is idle for the whole measurement (needs >= 2 idle GPUs) or if the
-    measurement fails."""
-    idle = _idle_gpus()
-    if len(idle) < 2 or not torch.cuda.is_available():
-        return None
-    device = f"cuda:{idle[0]}"
-    p_cpu = {P_: make_params(bb, P_, 16, 4, "cumulative", 0) for P_ in (2, 3, 5)}
-    rows = []
+@contextlib.contextmanager
+def fp64_gelu_override(bb):
+    """Make the MLP activation dtype-preserving for fp64 fixture runs.
+
+    The vendored BEATs GELU is ``F.gelu(x.float()).type_as(x)`` (fp32 even when
+    the model runs in fp64), which leaves a ~1e-9 residual instead of the
+    ~1e-15 the fp64 pass/fail check expects.  During fp64 runs we override the
+    activation on both the versioned and reference paths with a dtype-preserving
+    ``F.gelu``: ``Backbone.act`` (used by ``versioned.py`` and the state-by-state
+    references) and each BEATs encoder layer's ``activation_fn`` (used by
+    ``ref_full_pass``, which runs the real backbone layers).  Production
+    fp32/bf16 behaviour is unchanged: the override is a no-op unless the model
+    is float64, and it restores everything on exit.
+    """
+    model = bb.model
+    if next(model.parameters()).dtype != torch.float64:
+        yield
+        return
+    saved_act = bb.act
+    saved_layer_fns = None
+    bb.act = lambda x: F.gelu(x)                       # dtype-preserving
+    if bb.kind == "beats":
+        layers = bb.model.encoder.layers
+        saved_layer_fns = [l.activation_fn for l in layers]
+        for l in layers:
+            l.activation_fn = lambda x: F.gelu(x)
+    try:
+        yield
+    finally:
+        bb.act = saved_act
+        if saved_layer_fns is not None:
+            for l, fn in zip(bb.model.encoder.layers, saved_layer_fns):
+                l.activation_fn = fn
+
+
+def _frozen_encoder(bb, h0):
+    """Frozen-backbone W0 full pass over the T1 input ``h0`` ``[B, n, d]``.
+
+    No adapters, no registers, batch 1.  This is the F8 latency/memory ratio
+    denominator (the "W0 full pass"; the fp32 front end is shared with every
+    versioned config and runs once per input, see ``measure_f8_latency``).
+    """
+    if bb.kind == "beats":
+        x = h0.transpose(0, 1)                     # [T, B, C]
+        pos_bias = None
+        for i, layer in enumerate(bb.model.encoder.layers):
+            x, _, pos_bias = layer(x, need_weights=False, pos_bias=pos_bias)
+        return x.transpose(0, 1)                   # [B, n, d]
+    x = h0
+    for blk in bb.model.blocks:
+        x = blk(x)
+    return bb.model.norm(x)
+
+
+def _params_bytes(bb, params, dtype):
+    """Persistent parameter bytes (backbone + adapters + registers + heads).
+
+    Computed analytically (numel x element size); the frozen backbone's LoRA /
+    register / head tensors are counted by the callers that pass them.
+    """
+    es = torch.tensor([], dtype=dtype).element_size()
+    total = sum(p.numel() for p in bb.model.parameters()) * es
+    if params is not None:
+        for key in PROJ_KEYS:
+            for A, B in params.loras[key]:
+                total += (A.numel() + B.numel()) * es
+        for r in params.registers:
+            total += r.numel() * es
+        for h in params.heads:
+            for p in h.parameters():
+                total += p.numel() * es
+    return total
+
+
+def _merge_workspace_bytes(bb, params, device, merge_mode):
+    """Z4 "workspace": peak bytes of the transient LoRA-merge buffers.
+
+    ``merged`` mode materialises ``W0 + sum(BA)`` per (layer, key, version),
+    held one layer at a time (all layers have the same shapes, so layer 0 is
+    representative).  ``onthefly`` keeps W0 and applies ``B(A(x))``; its only
+    extra allocation is the precomputed ``B @ A`` cache shared across layers.
+    """
+    torch.cuda.reset_peak_memory_stats(device)
+    lora_cache = precompute_lora(params)
+    if merge_mode == "onthefly":
+        return torch.cuda.max_memory_allocated(device)
+    for key in PROJ_KEYS:
+        W0, _ = bb.proj(0, key)
+        for s in range(1, params.P + 1):
+            merged_cached(params, key, W0, s, lora_cache)
+    return torch.cuda.max_memory_allocated(device)
+
+
+def _time_fn(fn, device, n_warmup, n_iter):
+    """Return ``(p50, p95)`` seconds over ``n_iter`` timed runs of ``fn()``."""
+    for _ in range(n_warmup):
+        fn()
+        torch.cuda.synchronize(device)
+    ts = []
+    for _ in range(n_iter):
+        torch.cuda.synchronize(device)
+        t0 = time.perf_counter()
+        fn()
+        torch.cuda.synchronize(device)
+        ts.append(time.perf_counter() - t0)
+    ts.sort()
+    return ts[len(ts) // 2], ts[int(0.95 * (len(ts) - 1))]
+
+
+# The frozen baseline (the ratio denominator) is fast, so it gets the full
+# >=200 timed iterations the latency rule asks for.  The versioned configs run
+# the naive (unoptimized) dense pass, which is ~40-150x slower than the frozen
+# backbone, so they use the caller-supplied n_iter (30 in the full run).
+_FROZEN_ITERS = 200
+_FROZEN_WARMUP = 10
+
+
+def measure_f8_latency(bb, params, raw, n, n_iter=30, n_warmup=5):
+    """F8 latency/memory sweep on the (single visible) GPU ``cuda:0``.
+
+    Returns a list of CSV row dicts.  Errors raise (no silent failure): a
+    measurement problem fails the fixture.  "No GPU available" is reported by
+    the caller as a distinct status, not here.
+
+    Notes on what is measured (kept in the CSV header comment too):
+    - Latency is the **transformer only** (post front end): the front end runs
+      once per input in fp32 (BEATs kaldi fbank rfft has no bf16) and is
+      bit-identical for the frozen baseline and every versioned config, so the
+      transformer-only p95 ratio is a conservative upper bound on the
+      end-to-end ratio.  The timed dtype (fp32 / bf16) is the `dtype` column.
+    - Memory, per Z4, three separate quantities:
+      * params_bytes: persistent parameters (analytic, numel x element size);
+      * workspace_bytes: transient LoRA-merge buffers (see _merge_workspace);
+      * peak_memory_bytes: torch.cuda.max_memory_allocated over one forward;
+      * activations_bytes = peak_memory_bytes - workspace_bytes.
+    """
+    device = torch.device("cuda:0")                # visible ordinal, not the
+    # physical nvidia-smi index (CUDA_VISIBLE_DEVICES maps physical -> cuda:0).
     orig_device = next(bb.model.parameters()).device
     orig_dtype = next(bb.model.parameters()).dtype
+
     try:
+        # Build the reference params while the backbone is still on CPU:
+        # make_params (and ViT's register_init, which reads cls_token /
+        # pos_embed) creates CPU tensors; they are moved per config by
+        # _params_to.
+        p_cpu = {P_: make_params(bb, P_, 16, 4, "cumulative", 0) for P_ in (2, 3, 5)}
+        dtypes = ((torch.float32, "float32"), (torch.bfloat16, "bfloat16"))
+        rows = []
+
         bb.model.to(device)
-        raw_g = raw.to(device)
+        bb.model.float()                           # front end runs in fp32
+        raw_g = raw.float().to(device)
+        h0_fp32, _, _ = bb.front_end(raw_g)        # computed once, in fp32
+
+        # Frozen-backbone baseline (denominator), per dtype (>=200 timed iters).
+        frozen = {}
+        for dtype, dname in dtypes:
+            bb.model.to(dtype)
+            h0_d = h0_fp32.to(dtype)
+            p50, p95 = _time_fn(lambda: _frozen_encoder(bb, h0_d), device,
+                                _FROZEN_WARMUP, _FROZEN_ITERS)
+            frozen[dname] = (p50, p95)
+            torch.cuda.reset_peak_memory_stats(device)
+            with torch.no_grad():
+                _frozen_encoder(bb, h0_d)
+            peak = torch.cuda.max_memory_allocated(device)
+            rows.append({
+                "backbone": bb.kind, "dtype": dname, "merge_mode": "frozen",
+                "F": "frozen", "P": "frozen",
+                "p50_s": p50, "p95_s": p95, "p95_ratio_vs_frozen": None,
+                "pass_latency_1p3x": None,
+                "params_bytes": _params_bytes(bb, None, dtype),
+                "activations_bytes": peak,
+                "workspace_bytes": 0,
+                "peak_memory_bytes": peak,
+            })
+            bb.model.float()
+
         for F_ in (0, 2, 4, 8, 16, 32):
             for P_ in (2, 3, 5):
                 V = init_version_map(1, n, P_)
@@ -440,36 +594,59 @@ def measure_f8_latency(bb, params, raw, n):
                     for p in range(2, P_ + 1):
                         perm = torch.randperm(n, generator=gg)
                         V[0, perm[:F_], p - 1] = True
-                for dtype in (torch.float32, torch.bfloat16):
+                V = V.to(device)
+                for dtype, dname in dtypes:
                     bb.model.to(dtype)
+                    h0_d = h0_fp32.to(dtype)
                     p_dev = _params_to(p_cpu[P_], device, dtype)
-                    raw_d = raw_g.to(dtype)
+                    pbytes = _params_bytes(bb, p_dev, dtype)
                     for merge_mode in ("merged", "onthefly"):
+                        ws = _merge_workspace_bytes(bb, p_dev, device, merge_mode)
                         torch.cuda.reset_peak_memory_stats(device)
-                        ts = []
-                        for _ in range(10):
-                            torch.cuda.synchronize(device)
-                            t0 = time.time()
-                            with torch.no_grad():
-                                versioned_forward(bb, p_dev, raw_d, V, merge_mode=merge_mode)
-                            torch.cuda.synchronize(device)
-                            ts.append(time.time() - t0)
-                        ts = sorted(ts)
+                        with torch.no_grad():
+                            versioned_forward(bb, p_dev, raw_g, V,
+                                              merge_mode=merge_mode, h0=h0_d)
                         peak = torch.cuda.max_memory_allocated(device)
+                        p50, p95 = _time_fn(
+                            lambda: versioned_forward(bb, p_dev, raw_g, V,
+                                                      merge_mode=merge_mode, h0=h0_d),
+                            device, n_warmup, n_iter)
+                        fp50, fp95 = frozen[dname]
                         rows.append({
-                            "backbone": bb.kind, "dtype": str(dtype),
+                            "backbone": bb.kind, "dtype": dname,
                             "merge_mode": merge_mode, "F": F_, "P": P_,
-                            "p50_s": ts[len(ts) // 2], "p95_s": ts[int(0.95 * len(ts))],
+                            "p50_s": p50, "p95_s": p95,
+                            "p95_ratio_vs_frozen": p95 / fp95,
+                            "pass_latency_1p3x": (p95 / fp95) <= 1.3,
+                            "params_bytes": pbytes,
+                            "activations_bytes": peak - ws,
+                            "workspace_bytes": ws,
                             "peak_memory_bytes": peak,
                         })
+                bb.model.float()
         return rows
-    except Exception:
-        return None
     finally:
         bb.model.to(orig_device).to(orig_dtype)
 
 
-def run_f8(bb, params, raw, n, seed):
+_LATENCY_CACHE: dict = {}
+
+
+def _f8_latency_once(bb, params, raw, n, n_iter, n_warmup):
+    """Measure F8 latency once per backbone (it is seed-independent)."""
+    key = bb.kind
+    if key in _LATENCY_CACHE:
+        return _LATENCY_CACHE[key]
+    if not torch.cuda.is_available():
+        res = (None, "no_gpu_available")
+    else:
+        rows = measure_f8_latency(bb, params, raw, n, n_iter, n_warmup)
+        res = (rows, "measured")
+    _LATENCY_CACHE[key] = res
+    return res
+
+
+def run_f8(bb, params, raw, n, seed, n_iter=30, n_warmup=5):
     P = params.P
     V, n_forks, net_removed = build_stream_counted(n, P, seed)
     h0, pad, positions = bb.front_end(raw)
@@ -477,8 +654,7 @@ def run_f8(bb, params, raw, n, seed):
     measured = n_patch + P
     formula = n + n_forks - net_removed + P
     count_pass = (measured == formula)
-    latency = measure_f8_latency(bb, params, raw, n)
-    status = "count_pass_latency_measured" if latency else "count_pass_latency_pending"
+    latency, status = _f8_latency_once(bb, params, raw, n, n_iter, n_warmup)
     return {
         "pass": count_pass,
         "max_diff": float(measured != formula),
@@ -506,7 +682,7 @@ def run_f9(bb, params, raw, n, seed, head_mode="register"):
     return {"pass": d <= 1e-6, "max_diff": d, "forked_pos": j, "older_phases": diffs}
 
 
-def run_f10(bb, params, raw, n, seed):
+def run_f10(bb, params, raw, n, seed, n_iters=10):
     P = params.P
     p = 3
     V = build_stream(n, P, seed, idle_phase=p)
@@ -515,8 +691,8 @@ def run_f10(bb, params, raw, n, seed):
     recorded = {}
     for scale in (0.02, 1.0):
         changes = []
-        for t in range(10):
-            p2 = _rerandomize(params, [p - 1], seed + 2000 + t, re_head=False, scale=scale)
+        for t in range(n_iters):
+            p2 = _rerandomize(bb, params, [p - 1], seed + 2000 + t, re_head=False, scale=scale)
             with torch.no_grad():
                 zt = versioned_forward(bb, p2, raw, V)[p - 1]
             changes.append((zt - z_base).abs().max().item())
@@ -561,14 +737,19 @@ FIXTURES = {
 }
 
 # (adapter_mode, head_mode) combos each fixture must run in.
-# head_mode None means the fixture is register-headed only (F0/F2/F3/F4/F7/F8/F10).
+# F0/F2/F3/F4 run in both head modes (the full-pass / PCDR references support a
+# pool head); F7/F8/F10/PAD are register-headed only.
 FIXTURE_MODES = {
-    "F0": [("cumulative", None)],
+    "F0": [("cumulative", "register"), ("cumulative", "pool"),
+           ("own", "register"), ("own", "pool")],
     "F1": [("cumulative", "register"), ("cumulative", "pool"),
            ("own", "register"), ("own", "pool")],
-    "F2": [("cumulative", None), ("own", None)],
-    "F3": [("cumulative", None), ("own", None)],
-    "F4": [("cumulative", None), ("own", None)],
+    "F2": [("cumulative", "register"), ("cumulative", "pool"),
+           ("own", "register"), ("own", "pool")],
+    "F3": [("cumulative", "register"), ("cumulative", "pool"),
+           ("own", "register"), ("own", "pool")],
+    "F4": [("cumulative", "register"), ("cumulative", "pool"),
+           ("own", "register"), ("own", "pool")],
     "F5": [("cumulative", "register"), ("cumulative", "pool"),
            ("own", "register"), ("own", "pool")],
     "F6": [("cumulative", "register"), ("cumulative", "pool"),

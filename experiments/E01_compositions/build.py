@@ -48,11 +48,18 @@ from cow.data import (  # noqa: E402
     sha256_file,
     ensure_ontology,
 )
-from cow.data.audio import load_wav_mono, resample, trim_active, log_mel  # noqa: E402
+from cow.data.audio import (  # noqa: E402
+    load_wav_mono,
+    resample,
+    trim_active,
+    log_mel,
+    beats_spectrum,
+)
 from cow.data.coco import compute_mask_cooccurrence  # noqa: E402
 from cow.data import fsd50k as fsd  # noqa: E402
 from cow.data import renders as R  # noqa: E402
 from cow.data import composites as C  # noqa: E402
+from cow.data.ontology import AUDIOSET_ONTOLOGY_URL, AUDIOSET_ONTOLOGY_COMMIT  # noqa: E402
 
 EXP_ID = "E01_compositions"
 EXP_DIR = Path(__file__).resolve().parent
@@ -63,7 +70,6 @@ def parse_args() -> argparse.Namespace:
     p.add_argument("--part", choices=["A", "B"], default="A")
     p.add_argument("--smoke", action="store_true")
     p.add_argument("--workers", type=int, default=16)
-    p.add_argument("--config", default=None)
     return p.parse_args()
 
 
@@ -76,14 +82,14 @@ def _git_commit() -> str:
         return "unknown"
 
 
-def _stem_mean_logmel(path: str) -> np.ndarray:
+def _stem_mean_beats(path: str) -> np.ndarray:
     import torch
 
     torch.set_num_threads(1)
     samples, sr = load_wav_mono(path)
     samples = resample(samples, sr, 16000)
     samples = trim_active(samples, 16000)
-    fb = log_mel(samples, 16000)
+    fb = beats_spectrum(samples, 16000)
     if fb.shape[0] == 0:
         return np.zeros(128, dtype=np.float32)
     return fb.mean(axis=0).astype(np.float32)
@@ -100,7 +106,7 @@ def _cosine(a: np.ndarray, b: np.ndarray) -> float:
 def compute_audio_pairs(
     audio_dir: str, stems: dict, base: list[str], inc1: list[str], workers: int, cap: int | None
 ) -> dict:
-    """Class-average log-mel cosine over train stems for base x inc1 pairs."""
+    """Class-average BEATs-spectrum cosine over train stems for base x inc1 pairs."""
     import multiprocessing as mp
 
     tasks: list[tuple[str, str]] = []
@@ -112,7 +118,7 @@ def compute_audio_pairs(
             tasks.append((c, os.path.join(audio_dir, f + ".wav")))
     paths = [p for _, p in tasks]
     with mp.Pool(processes=workers) as pool:
-        vecs = pool.map(_stem_mean_logmel, paths, chunksize=4)
+        vecs = pool.map(_stem_mean_beats, paths, chunksize=4)
 
     sums: dict[str, np.ndarray] = {c: np.zeros(128, np.float32) for c in base + inc1}
     counts: dict[str, int] = {c: 0 for c in base + inc1}
@@ -125,7 +131,77 @@ def compute_audio_pairs(
     for o in base:
         for n in inc1:
             scores[(o, n)] = _cosine(avg[o], avg[n])
-    return {"scores": scores, "class_mean_logmel": {c: avg[c].tolist() for c in base + inc1}}
+    return {"scores": scores, "class_mean_beats": {c: avg[c].tolist() for c in base + inc1}}
+
+
+class _Tee:
+    def __init__(self, stream, log):
+        self.stream = stream
+        self.log = log
+
+    def write(self, s):
+        self.stream.write(s)
+        self.log.write(s)
+
+    def flush(self):
+        self.stream.flush()
+        self.log.flush()
+
+    def isatty(self):
+        return getattr(self.stream, "isatty", lambda: False)()
+
+
+def _setup_run_dir(args: argparse.Namespace) -> tuple[str, str]:
+    tag = "smoke" if args.smoke else {"A": "partA", "B": "partB"}[args.part]
+    run_id = f"{EXP_ID}_{_dt.datetime.now().strftime('%Y%m%d-%H%M')}_{tag}"
+    run_dir = EXP_DIR / "runs" / run_id
+    run_dir.mkdir(parents=True, exist_ok=True)
+    cfg = {
+        "run_id": run_id, "part": args.part, "smoke": args.smoke, "workers": args.workers,
+        "built_at": _dt.datetime.now(_dt.timezone.utc).isoformat(),
+    }
+    (run_dir / "config.json").write_text(json.dumps(cfg, indent=2) + "\n")
+    log_path = run_dir / "log.txt"
+    log = open(log_path, "w")
+    sys.stdout = _Tee(sys.stdout, log)
+    sys.stderr = _Tee(sys.stderr, log)
+    return run_id, str(run_dir)
+
+
+def _write_artifacts(artifacts_dir, contents: dict[str, str], commit: bool) -> None:
+    """Write artifacts atomically: to ``*.tmp``, then ``os.replace`` into place
+    only when ``commit`` is True (a failed run leaves existing artifacts intact)."""
+    tmps: dict[str, Path] = {}
+    for name, text in contents.items():
+        p = artifacts_dir / (name + ".tmp")
+        p.write_text(text)
+        tmps[name] = p
+    if commit:
+        for name, p in tmps.items():
+            os.replace(p, artifacts_dir / name)
+    else:
+        for p in tmps.values():
+            if p.exists():
+                p.unlink()
+
+
+def build_phase_clips(gt: dict, phases: list[list[str]], names: set[str]) -> dict:
+    """Materialize per-phase train clip lists (restricted labels) for the
+    multi-label CIL stream. A train clip is included in phase p iff its smeared
+    labels intersect C_p; its labels are restricted to C_p (ancestor propagation
+    is already in the smeared labels)."""
+    phase_clips: dict = {}
+    for p, C in enumerate(phases):
+        Cset = set(C)
+        clips: dict[str, list[str]] = {}
+        for fname, row in gt.items():
+            if row["split"] != "train":
+                continue
+            restricted = sorted(row["labels"] & names & Cset)
+            if restricted:
+                clips[fname] = restricted
+        phase_clips[str(p)] = {"classes": list(C), "clips": clips}
+    return phase_clips
 
 
 def run_part_a(args: argparse.Namespace) -> int:
@@ -136,54 +212,49 @@ def run_part_a(args: argparse.Namespace) -> int:
     smoke = args.smoke
     workers = args.workers
 
+    run_id, run_dir = _setup_run_dir(args)
+    artifacts_dir = EXP_DIR / "smoke" if smoke else EXP_DIR
+    artifacts_dir.mkdir(parents=True, exist_ok=True)
+
     t0 = time.time()
 
     def _log(msg: str) -> None:
         print(f"[{time.time() - t0:7.1f}s] {msg}", flush=True)
 
-    # 1. Ontology + hierarchy.
+    # 1. Ontology + hierarchy (derived from smeared labels, 99% rule).
     ontology_path = os.path.join(derived, "ontology.json")
     ensure_ontology(ontology_path)
     nodes = load_ontology(ontology_path)
     vocabulary = load_vocabulary(fsd_root)
-    hierarchy = build_hierarchy(vocabulary, nodes)
-    _log("ontology + hierarchy built")
-
-    # 2. Ground truth + clip info.
     gt = load_ground_truth(fsd_root)
+    hierarchy = build_hierarchy(vocabulary, nodes, gt)
+    n_leaves = len(hierarchy.leaves)
+    edge_removed = sorted(hierarchy.removed_edges)
+    edge_added = sorted(hierarchy.added_edges)
+    _log(f"hierarchy built: {n_leaves} leaves (README 144); "
+         f"removed {len(edge_removed)} edges, added {len(edge_added)} edges")
+
+    # 2. Clip info.
     dev_info = load_clip_info(fsd_root, "dev")
     eval_info = load_clip_info(fsd_root, "eval")
     clip_info = {**dev_info, **eval_info}
     _log("ground truth + clip info loaded")
 
-    # 3. Source disjointness (stop condition if any overlap).
+    # 3. Source disjointness (recorded limitation, split kept).
     disc = source_disjointness(gt, clip_info)
-    stop_conditions: list[str] = []
-    if disc["uploader_overlap_train_dev"] > 0:
-        stop_conditions.append(
-            f"train/dev share {disc['uploader_overlap_train_dev']} Freesound uploaders "
-            "(official FSD50K split is not uploader-disjoint within dev; not re-split)"
-        )
-    if disc["uploader_overlap_dev_test"] > 0:
-        stop_conditions.append(
-            f"dev/eval share {disc['uploader_overlap_dev_test']} Freesound uploaders"
-        )
     _log("source disjointness: " + json.dumps(disc))
 
     # 4. Stems + class selection (50 classes).
     stems = compute_stems(gt, hierarchy)
     ordered, eligible = select_stream_classes(stems, hierarchy)
-    if len(ordered) < 50:
-        stop_conditions.append(
-            f"only {len(ordered)} eligible audio classes (< 50); stopping class selection"
-        )
+    failed = len(ordered) < 50
     base = ordered[:30]
     incs = [ordered[30 + 5 * i: 30 + 5 * (i + 1)] for i in range(4)]
     inc1 = incs[0]
-    _log(f"stems computed; eligible={len(eligible)}; 50 classes selected")
+    phases = [base, *incs]
+    _log(f"stems computed; eligible={len(eligible)}; {len(ordered)} classes selected")
 
-    # 5. Background pools (need durations). Dev clips live in FSD50K.dev_audio,
-    # eval clips in FSD50K.eval_audio.
+    # 5. Background pools (need durations).
     dev_fnames = sorted(f for f, r in gt.items() if r["split"] in ("train", "val"))
     eval_fnames = sorted(f for f, r in gt.items() if r["split"] == "test")
     if smoke:
@@ -194,7 +265,7 @@ def run_part_a(args: argparse.Namespace) -> int:
     pools = background_pool(gt, durations, hierarchy, ordered)
     _log(f"durations read; background pools " + json.dumps({k: len(v) for k, v in pools.items()}))
 
-    # 6. Audio pairs (log-mel on train stems).
+    # 6. Audio pairs (BEATs input representation on train stems).
     audio_pair_cap = 5 if smoke else None
     audio_pairs = compute_audio_pairs(
         os.path.join(fsd_root, "FSD50K.dev_audio"), stems, base, inc1, workers, audio_pair_cap
@@ -233,15 +304,18 @@ def run_part_a(args: argparse.Namespace) -> int:
     audio_q = pair_quartiles(audio_pairs["scores"])
     vision_q = pair_quartiles(vision_scores)
 
-    # 9. Assemble streams.json.
+    # 9. Phase training clip lists (multi-label CIL).
+    phase_clips = build_phase_clips(gt, phases, set(hierarchy.names))
+
+    # 10. Assemble streams.json.
     streams = {
         "meta": {
             "exp_id": EXP_ID,
             "part": "A",
-            "built_at": _dt.datetime.now(_dt.timezone.utc).isoformat(),
             "fsd50k_root": fsd_root,
             "coco_root": coco_root,
-            "ontology_url": "https://raw.githubusercontent.com/audioset/ontology/master/ontology.json",
+            "ontology_url": AUDIOSET_ONTOLOGY_URL,
+            "ontology_commit": AUDIOSET_ONTOLOGY_COMMIT,
             "ontology_sha256": sha256_file(ontology_path),
             "audio_class_seed": fsd.RNG_SEED,
             "n_audio_classes": 50,
@@ -250,7 +324,9 @@ def run_part_a(args: argparse.Namespace) -> int:
             "n_vision_base": 40,
             "n_vision_inc": 10,
             "smoke": smoke,
-            "stop_conditions": stop_conditions,
+            "hierarchy_leaf_count": n_leaves,
+            "hierarchy_removed_edges": [f"{p}->{c}" for p, c in edge_removed],
+            "hierarchy_added_edges": [f"{p}->{c}" for p, c in edge_added],
         },
         "audio": {
             "source_disjointness": disc,
@@ -272,6 +348,7 @@ def run_part_a(args: argparse.Namespace) -> int:
             "background_pool_sizes": {k: len(v) for k, v in pools.items()},
             "backgrounds": pools,
         },
+        "phase_clips": phase_clips,
         "vision": {
             "order": "voc_first",
             "order_alphabetical": coco_order_alphabetical(COCO_ORDER_VOC_FIRST),
@@ -293,7 +370,7 @@ def run_part_a(args: argparse.Namespace) -> int:
         },
     }
 
-    # 10. pairs.json.
+    # 11. pairs.json.
     def _pairs_json(scores, q):
         return {
             "scores": {f"{o}|{n}": (round(v, 9) if v is not None else None)
@@ -313,19 +390,21 @@ def run_part_a(args: argparse.Namespace) -> int:
         "vision": _pairs_json(vision_scores, vision_q),
     }
 
-    # 11. Write artifacts.
-    (EXP_DIR / "streams.json").write_text(json.dumps(streams, indent=2) + "\n")
-    (EXP_DIR / "pairs.json").write_text(json.dumps(pairs, indent=2) + "\n")
-    (EXP_DIR / "splits_summary.md").write_text(_splits_summary_md(streams, stop_conditions))
-    (EXP_DIR / "stats.md").write_text(
-        _stats_md(streams, pairs, audio_pairs, cooc, stop_conditions)
-    )
-
+    # 12. Write artifacts (to temp; rename into place only on success, so a
+    # failed run never clobbers the previous artifacts).
     duration = time.time() - t0
+    _write_artifacts(artifacts_dir, {
+        "streams.json": json.dumps(streams, indent=2) + "\n",
+        "pairs.json": json.dumps(pairs, indent=2) + "\n",
+        "splits_summary.md": _splits_summary_md(streams, hierarchy),
+        "stats.md": _stats_md(streams, pairs, hierarchy),
+    }, commit=not failed)
 
-    # 12. results.jsonl line.
-    run_id = f"{EXP_ID}_{_dt.datetime.now().strftime('%Y%m%d-%H%M')}_{'smoke' if smoke else 'partA'}"
+    # 13. results.jsonl line.
     metrics = {
+        "n_leaves": n_leaves,
+        "n_removed_edges": len(edge_removed),
+        "n_added_edges": len(edge_added),
         "n_eligible_audio_classes": len(eligible),
         "audio_train": disc["n_train"],
         "audio_dev": disc["n_dev"],
@@ -345,28 +424,35 @@ def run_part_a(args: argparse.Namespace) -> int:
         "background_pool_dev": len(pools["dev"]),
         "background_pool_test": len(pools["test"]),
     }
+    status = "failed" if failed else "ok"
+    notes = []
+    if failed:
+        notes.append(f"only {len(ordered)} eligible audio classes (< 50)")
+    if disc["uploader_overlap_train_dev"] > 0:
+        notes.append(
+            f"train/dev share {disc['uploader_overlap_train_dev']} uploaders (limitation, split kept)"
+        )
     line = {
         "run_id": run_id,
         "exp_id": EXP_ID,
         "timestamp": _dt.datetime.now(_dt.timezone.utc).isoformat(),
         "git_commit": _git_commit(),
-        "status": "ok",
+        "status": status,
         "params": {"part": "A", "smoke": smoke, "workers": workers},
         "metrics": metrics,
         "seeds": [fsd.RNG_SEED],
         "hardware": "cpu",
         "duration_sec": round(duration, 1),
-        "notes": ("; ".join(stop_conditions) if stop_conditions else "no stop conditions"),
+        "notes": ("; ".join(notes) if notes else "no stop conditions"),
     }
     append_results_line(line, enabled=not smoke)
 
-    print(json.dumps({"run_id": run_id, "stop_conditions": stop_conditions,
-                      "metrics": metrics, "duration_sec": round(duration, 1)},
-                     indent=2))
-    return 0
+    print(json.dumps({"run_id": run_id, "status": status, "metrics": metrics,
+                      "duration_sec": round(duration, 1)}, indent=2))
+    return 1 if failed else 0
 
 
-def _splits_summary_md(streams: dict, stop_conditions: list[str]) -> str:
+def _splits_summary_md(streams: dict, hierarchy) -> str:
     a = streams["audio"]
     v = streams["vision"]
     lines = [
@@ -375,8 +461,6 @@ def _splits_summary_md(streams: dict, stop_conditions: list[str]) -> str:
         "## Split decision (research-lead 2026-12-11)",
         "",
         "- Official FSD50K split **kept as-is** (not re-split).",
-    ]
-    lines += [
         "",
         "## Source disjointness (FSD50K)",
         "",
@@ -387,11 +471,17 @@ def _splits_summary_md(streams: dict, stop_conditions: list[str]) -> str:
     ]
     if a["source_disjointness"]["uploader_overlap_train_dev"] > 0:
         lines.append(
-            "- **Limitation (accepted):** train/dev are not uploader-disjoint "
-            f"({a['source_disjointness']['uploader_overlap_train_dev']} shared uploaders); "
-            "the grouped bootstrap must account for it."
+            "- **Limitation (accepted, not a stop condition):** train/dev are not "
+            f"uploader-disjoint ({a['source_disjointness']['uploader_overlap_train_dev']} shared "
+            "uploaders); the grouped bootstrap must account for it."
         )
     lines += [
+        "",
+        "## Hierarchy (smeared labels, 99% rule)",
+        "",
+        f"- leaf count: {streams['meta']['hierarchy_leaf_count']} (README: 144)",
+        f"- removed ontology edges: {len(streams['meta']['hierarchy_removed_edges'])}; "
+        f"added smeared edges: {len(streams['meta']['hierarchy_added_edges'])}",
         "",
         "## Audio class order (50 classes, seed-0 shuffle)",
         "",
@@ -419,17 +509,19 @@ def _splits_summary_md(streams: dict, stop_conditions: list[str]) -> str:
     return "\n".join(lines) + "\n"
 
 
-def _stats_md(streams, pairs, audio_pairs, cooc, stop_conditions) -> str:
+def _stats_md(streams, pairs, hierarchy) -> str:
     a = streams["audio"]
     v = streams["vision"]
+    m = streams["meta"]
     lines = [
         "# E01_compositions — stats (part A)",
         "",
-        "## Stop conditions",
+        "## Hierarchy",
         "",
-    ]
-    lines += [f"- {s}" for s in stop_conditions] if stop_conditions else ["- none"]
-    lines += [
+        f"- leaf count: {m['hierarchy_leaf_count']} (README: 144)",
+        f"- removed ontology edges: {len(m['hierarchy_removed_edges'])}",
+        f"- added smeared edges: {len(m['hierarchy_added_edges'])}",
+        f"- ontology commit: {m['ontology_commit']}",
         "",
         f"- eligible audio classes: {a['n_eligible_classes']}",
         f"- COCO train2017 / val2017 images: {v['image_counts']['train2017']} / "
@@ -445,14 +537,11 @@ def _stats_md(streams, pairs, audio_pairs, cooc, stop_conditions) -> str:
         "",
         f"- audio: {pairs['audio']['n_defined']} defined pairs, "
         f"{pairs['audio']['n_overlapping']} overlapping (> q75), "
-        f"{pairs['audio']['n_separable']} separable (< q25)",
+        f"{pairs['audio']['n_separable']} separable (<= q25, ties included)",
         f"- vision: {pairs['vision']['n_defined']} defined pairs, "
         f"{pairs['vision']['n_overlapping']} overlapping (> q75), "
-        f"{pairs['vision']['n_separable']} separable (< q25), "
+        f"{pairs['vision']['n_separable']} separable (<= q25, ties included), "
         f"{len(pairs['vision']['undefined'])} undefined (no co-occurring images)",
-        "",
-        "Note (vision): mask-touch scores are zero-inflated; if q25 == 0.0 then no pair is",
-        "strictly below the 25th percentile and the score-0 pairs are the de-facto separable set.",
     ]
     return "\n".join(lines) + "\n"
 
@@ -499,19 +588,68 @@ def _stationary_classes(inc1: list[str], stems: dict, fsd_root: str, workers: in
     return [c for c, m in med.items() if m <= thr]
 
 
+def _usage(sources: list) -> dict:
+    from collections import Counter
+    c = Counter(sources)
+    return {"distinct": len(c), "max_reuse": (max(c.values()) if c else 0)}
+
+
+def _seeded_shuffle(lst: list, seed: int) -> list:
+    out = list(lst)
+    np.random.default_rng(seed).shuffle(out)
+    return out
+
+
+def _audio_factorial_worker(task: tuple) -> dict:
+    o, n, split, idx, o_src, n_src, bg_src, adir, derived = task
+    import torch
+    torch.set_num_threads(1)
+    frng = np.random.default_rng(R.family_seed((o, n), split, idx))
+    bg = _load_audio_16k(os.path.join(adir, bg_src + ".wav"))
+    o_sig = _load_audio_16k(os.path.join(adir, o_src + ".wav"), trim=True)
+    n_sig = _load_audio_16k(os.path.join(adir, n_src + ".wav"), trim=True)
+    onset = frng.uniform(*R.O_ONSET)
+    cb = frng.uniform(*R.COVER_BEFORE)
+    ca = frng.uniform(*R.COVER_AFTER)
+    ecr = frng.uniform(*R.ECR_DB)
+    r = R.render_factorial(bg, o_sig, n_sig, onset, cb, ca, ecr)
+    out_dir = os.path.join(derived, "audio", "factorial", f"{o}__{n}", split, str(idx))
+    os.makedirs(out_dir, exist_ok=True)
+    for m, sig in r["members"].items():
+        _write_wav(os.path.join(out_dir, f"member_{m}.wav"), sig)
+    pe = R.isolated_patch_energies(r["isolated"])
+    np.savez_compressed(os.path.join(out_dir, "patches.npz"),
+                        bg=pe["bg"], o=pe["o"], n=pe["n"])
+    return {
+        "family_id": f"{o}__{n}__{split}__{idx}", "pair_old": o, "pair_new": n,
+        "split": split, "index": idx, "seed": R.family_seed((o, n), split, idx),
+        "bg_source": bg_src, "o_source": o_src, "n_source": n_src,
+        "o_onset": round(onset, 6), "cover_before": round(cb, 6),
+        "cover_after": round(ca, 6), "ecr_db": round(ecr, 6),
+        "peak_scale": round(r["peak_scale"], 9), "out_dir": out_dir,
+    }
+
+
 def run_part_b(args: argparse.Namespace) -> int:
     data_root = os.environ["N9_DATA"]
-    derived = os.path.join(data_root, "derived", "E01")
+    # Smoke renders/composites go to a separate dir so they never contaminate the
+    # real (full-run) derived outputs.
+    derived = os.path.join(data_root, "derived", "E01_smoke" if args.smoke else "E01")
     fsd_root = os.path.join(data_root, "fsd50k")
     coco_root = os.path.join(data_root, "coco")
     smoke = args.smoke
     workers = args.workers
+    run_id, run_dir = _setup_run_dir(args)
     t0 = time.time()
 
     def _log(msg):
         print(f"[{time.time() - t0:7.1f}s] {msg}", flush=True)
 
     streams = json.load(open(EXP_DIR / "streams.json"))
+    if streams.get("meta", {}).get("smoke", False):
+        print("ERROR: refusing to read smoke artifacts (streams.json meta.smoke is True); "
+              "run part A without --smoke first", flush=True)
+        return 1
     pairs = json.load(open(EXP_DIR / "pairs.json"))
     os.makedirs(derived, exist_ok=True)
 
@@ -524,79 +662,79 @@ def run_part_b(args: argparse.Namespace) -> int:
     n_dev = 40 if not smoke else 2
     n_test = 40 if not smoke else 2
 
-    # ---- Audio factorial renders ----
+    # ---- Audio factorial renders (source reuse allowed: round-robin) ----
     audio_sel = [tuple(x.split("|")) for x in pairs["audio"]["overlapping"] + pairs["audio"]["separable"]]
     if smoke:
         audio_sel = audio_sel[:4]
     factorial_rows: list[dict] = []
     skipped_audio: list[dict] = []
+    source_stats: list[dict] = []
     audio_dirs = {
         "dev": os.path.join(fsd_root, "FSD50K.dev_audio"),
         "test": os.path.join(fsd_root, "FSD50K.eval_audio"),
     }
+    audio_tasks: list[tuple] = []
     for (o, n) in audio_sel:
-        ok = (
-            len(stems[o]["dev"]) >= n_dev and len(stems[n]["dev"]) >= n_dev
-            and len(stems[o]["test"]) >= n_test and len(stems[n]["test"]) >= n_test
-            and len(backgrounds["dev"]) >= n_dev and len(backgrounds["test"]) >= n_test
-        )
-        if not ok:
-            skipped_audio.append({"pair": f"{o}|{n}", "reason": "pool too small",
-                                  "dev_o": len(stems[o]["dev"]), "dev_n": len(stems[n]["dev"]),
-                                  "test_o": len(stems[o]["test"]), "test_n": len(stems[n]["test"])})
-            continue
         for split in ("dev", "test"):
             n_fam = n_dev if split == "dev" else n_test
-            prng = np.random.default_rng(R.family_seed((o, n), split, -1))
-            o_pool = list(stems[o][split]); n_pool = list(stems[n][split]); bg_pool = list(backgrounds[split])
-            prng.shuffle(o_pool); prng.shuffle(n_pool); prng.shuffle(bg_pool)
+            seed = R.family_seed((o, n), split, -1)
+            o_pool = _seeded_shuffle(stems[o][split], seed)
+            n_pool = _seeded_shuffle(stems[n][split], seed)
+            bg_pool = _seeded_shuffle(backgrounds[split], seed)
+            if not o_pool or not n_pool or not bg_pool:
+                skipped_audio.append({"pair": f"{o}|{n}", "split": split, "reason": "empty pool",
+                                      "o": len(o_pool), "n": len(n_pool), "bg": len(bg_pool)})
+                continue
+            if len(o_pool) * len(n_pool) < n_fam:
+                skipped_audio.append({"pair": f"{o}|{n}", "split": split, "reason": "too few combinations",
+                                      "o": len(o_pool), "n": len(n_pool)})
+                continue
+            o_srcs = [o_pool[i % len(o_pool)] for i in range(n_fam)]
+            n_srcs = [n_pool[i % len(n_pool)] for i in range(n_fam)]
+            bg_srcs = [bg_pool[i % len(bg_pool)] for i in range(n_fam)]
+            source_stats.append({"kind": "audio", "pair": f"{o}|{n}", "split": split,
+                                 "o": _usage(o_srcs), "n": _usage(n_srcs), "bg": _usage(bg_srcs)})
+            adir = audio_dirs[split]
             for idx in range(n_fam):
-                frng = np.random.default_rng(R.family_seed((o, n), split, idx))
-                adir = audio_dirs[split]
-                bg = _load_audio_16k(os.path.join(adir, bg_pool[idx % len(bg_pool)] + ".wav"))
-                o_sig = _load_audio_16k(os.path.join(adir, o_pool[idx] + ".wav"), trim=True)
-                n_sig = _load_audio_16k(os.path.join(adir, n_pool[idx] + ".wav"), trim=True)
-                onset = frng.uniform(*R.O_ONSET)
-                cb = frng.uniform(*R.COVER_BEFORE)
-                ca = frng.uniform(*R.COVER_AFTER)
-                ecr = frng.uniform(*R.ECR_DB)
-                r = R.render_factorial(bg, o_sig, n_sig, onset, cb, ca, ecr)
-                out_dir = os.path.join(derived, "audio", "factorial", f"{o}__{n}", split, str(idx))
-                os.makedirs(out_dir, exist_ok=True)
-                for m, sig in r["members"].items():
-                    _write_wav(os.path.join(out_dir, f"member_{m}.wav"), sig)
-                pe = R.isolated_patch_energies(r["isolated"])
-                np.savez_compressed(os.path.join(out_dir, "patches.npz"),
-                                    bg=pe["bg"], o=pe["o"], n=pe["n"])
-                factorial_rows.append({
-                    "family_id": f"{o}__{n}__{split}__{idx}",
-                    "pair_old": o, "pair_new": n, "split": split, "index": idx,
-                    "seed": R.family_seed((o, n), split, idx),
-                    "bg_source": bg_pool[idx % len(bg_pool)], "o_source": o_pool[idx],
-                    "n_source": n_pool[idx], "o_onset": round(onset, 6),
-                    "cover_before": round(cb, 6), "cover_after": round(ca, 6),
-                    "ecr_db": round(ecr, 6), "peak_scale": round(r["peak_scale"], 9),
-                    "out_dir": out_dir,
-                })
-    _log(f"audio factorial: {len(factorial_rows)} families, {len(skipped_audio)} skipped pairs")
+                audio_tasks.append((o, n, split, idx, o_srcs[idx], n_srcs[idx], bg_srcs[idx], adir, derived))
 
-    # ---- Overhang renders ----
+    if audio_tasks:
+        import multiprocessing as mp
+        with mp.Pool(processes=workers) as pool:
+            for row in pool.imap_unordered(_audio_factorial_worker, audio_tasks, chunksize=8):
+                factorial_rows.append(row)
+    _log(f"audio factorial: {len(factorial_rows)} families, "
+         f"{len(skipped_audio)} skipped pair/split")
+
+    # ---- Overhang renders (source reuse allowed) ----
     stationary = _stationary_classes(inc1, stems, fsd_root, workers)
     overhang_rows: list[dict] = []
+    overhang_skipped: list[dict] = []
     overhang_old = "Electric_guitar"  # gap-fill: largest test-stem base class (spec silent)
     if overhang_old not in base:
         overhang_old = base[0]
     n_overhang = 30 if not smoke else 2
+    overhang_seed = R.family_seed((overhang_old, "overhang"), "test", -1)
+    o_pool_all = _seeded_shuffle(stems[overhang_old]["test"], overhang_seed)
     for n in stationary:
-        if len(stems[overhang_old]["test"]) < n_overhang or len(stems[n]["test"]) < n_overhang:
+        seed = R.family_seed((overhang_old, n), "test", -1)
+        o_pool = _seeded_shuffle(stems[overhang_old]["test"], seed)
+        n_pool = _seeded_shuffle(stems[n]["test"], seed)
+        if not o_pool or not n_pool:
+            overhang_skipped.append({"class": n, "reason": "empty pool"})
             continue
-        prng = np.random.default_rng(R.family_seed((overhang_old, n), "test", -1))
-        o_pool = list(stems[overhang_old]["test"]); n_pool = list(stems[n]["test"])
-        prng.shuffle(o_pool); prng.shuffle(n_pool)
+        if len(o_pool) * len(n_pool) < n_overhang:
+            overhang_skipped.append({"class": n, "reason": "too few combinations",
+                                     "o": len(o_pool), "n": len(n_pool)})
+            continue
+        o_srcs = [o_pool[i % len(o_pool)] for i in range(n_overhang)]
+        n_srcs = [n_pool[i % len(n_pool)] for i in range(n_overhang)]
+        source_stats.append({"kind": "overhang", "pair": f"{overhang_old}|{n}", "split": "test",
+                             "o": _usage(o_srcs), "n": _usage(n_srcs)})
         for idx in range(n_overhang):
             frng = np.random.default_rng(R.family_seed((overhang_old, n), "test", idx))
-            o_sig = _load_audio_16k(os.path.join(audio_dirs["test"], o_pool[idx] + ".wav"), trim=True)
-            n_sig = _load_audio_16k(os.path.join(audio_dirs["test"], n_pool[idx] + ".wav"), trim=True)
+            o_sig = _load_audio_16k(os.path.join(audio_dirs["test"], o_srcs[idx] + ".wav"), trim=True)
+            n_sig = _load_audio_16k(os.path.join(audio_dirs["test"], n_srcs[idx] + ".wav"), trim=True)
             t_o = frng.uniform(4.0, 5.0)
             for d in (-1.0, 0.0, 0.5, 1.0, 2.0, 3.0):
                 r = R.render_overhang(o_sig, n_sig, t_o, d)
@@ -606,13 +744,14 @@ def run_part_b(args: argparse.Namespace) -> int:
                 _write_wav(os.path.join(out_dir, f"d{d}_without_o.wav"), r["without_o"])
                 overhang_rows.append({"family_id": f"{n}__{idx}", "new": n, "old": overhang_old,
                                       "index": idx, "seed": R.family_seed((overhang_old, n), "test", idx),
-                                      "o_source": o_pool[idx], "n_source": n_pool[idx],
+                                      "o_source": o_srcs[idx], "n_source": n_srcs[idx],
                                       "t_o": round(t_o, 6), "d": d,
                                       "with_o": f"d{d}_with_o.wav", "without_o": f"d{d}_without_o.wav",
                                       "out_dir": out_dir})
-    _log(f"overhang: {len(stationary)} stationary classes ({stationary}), {len(overhang_rows)} renders")
+    _log(f"overhang: {len(stationary)} stationary classes ({stationary}), "
+         f"{len(overhang_rows)} renders, {len(overhang_skipped)} skipped classes")
 
-    # ---- Vision composites ----
+    # ---- Vision composites (source reuse allowed) ----
     vision_sel = [tuple(x.split("|")) for x in pairs["vision"]["overlapping"] + pairs["vision"]["separable"]]
     if smoke:
         vision_sel = vision_sel[:4]
@@ -627,18 +766,27 @@ def run_part_b(args: argparse.Namespace) -> int:
     for (o, n) in vision_sel:
         for split in ("dev", "test"):
             n_fam = n_dev if split == "dev" else n_test
-            donor_pool = sorted(vc["cat2imgs"][split].get(vc["name2id"][n], set()))
-            target_pool = sorted(vc["cat2imgs"][split].get(vc["name2id"][o], set()))
-            if len(donor_pool) < n_fam or len(target_pool) < n_fam:
-                skipped_vision.append({"pair": f"{o}|{n}", "split": split, "reason": "pool too small",
-                                       "donor": len(donor_pool), "target": len(target_pool)})
+            seed = R.family_seed((o, n), split, -1)
+            donor_pool = _seeded_shuffle(sorted(vc["cat2imgs"][split].get(vc["name2id"][n], set())), seed)
+            host_pool = _seeded_shuffle(sorted(vc["cat2imgs"][split].get(vc["name2id"][o], set())), seed)
+            o_imgs = vc["cat2imgs"][split].get(vc["name2id"][o], set())
+            absent_pool = _seeded_shuffle(sorted(vc["all_ids"][split] - o_imgs), seed)
+            if not donor_pool or not host_pool:
+                skipped_vision.append({"pair": f"{o}|{n}", "split": split, "reason": "empty pool",
+                                       "donor": len(donor_pool), "host": len(host_pool)})
                 continue
-            prng = np.random.default_rng(R.family_seed((o, n), split, -1))
-            d_pool = donor_pool[:]; t_pool = target_pool[:]
-            prng.shuffle(d_pool); prng.shuffle(t_pool)
+            if len(donor_pool) * len(host_pool) < n_fam:
+                skipped_vision.append({"pair": f"{o}|{n}", "split": split, "reason": "too few combinations",
+                                       "donor": len(donor_pool), "host": len(host_pool)})
+                continue
+            d_srcs = [donor_pool[i % len(donor_pool)] for i in range(n_fam)]
+            h_srcs = [host_pool[i % len(host_pool)] for i in range(n_fam)]
+            a_srcs = [absent_pool[i % len(absent_pool)] for i in range(n_fam)] if absent_pool else [None] * n_fam
+            source_stats.append({"kind": "vision", "pair": f"{o}|{n}", "split": split,
+                                 "donor": _usage(d_srcs), "host": _usage(h_srcs)})
             imgdir = vision_dir if split == "dev" else val_dir
             for idx in range(n_fam):
-                tasks.append((o, n, split, idx, d_pool[idx], t_pool[idx], imgdir))
+                tasks.append((o, n, split, idx, d_srcs[idx], h_srcs[idx], a_srcs[idx], imgdir))
 
     if tasks:
         import multiprocessing as mp
@@ -649,26 +797,45 @@ def run_part_b(args: argparse.Namespace) -> int:
     _log(f"vision: {len(vision_rows)} composites, {len(skipped_vision)} skipped (pair, split)")
 
     # ---- Manifests ----
-    _write_csv(EXP_DIR / "audio_families.csv", factorial_rows)
-    _write_csv(EXP_DIR / "overhang_families.csv", overhang_rows)
-    _write_csv(EXP_DIR / "vision_families.csv", vision_rows)
+    artifacts_dir = EXP_DIR / "smoke" if smoke else EXP_DIR
+    artifacts_dir.mkdir(parents=True, exist_ok=True)
+    _write_csv(artifacts_dir / "audio_families.csv", factorial_rows)
+    _write_csv(artifacts_dir / "overhang_families.csv", overhang_rows)
+    _write_csv(artifacts_dir / "vision_families.csv", vision_rows)
+
+    def _agg(values):
+        vals = sorted(values)
+        return {"min": vals[0], "median": float(np.median(vals))} if vals else {"min": None, "median": None}
+
+    reuse = {}
+    for kind, roles in (("audio", ("o", "n", "bg")), ("overhang", ("o", "n")),
+                        ("vision", ("donor", "host"))):
+        for role in roles:
+            distincts = [s[role]["distinct"] for s in source_stats if s["kind"] == kind and role in s]
+            reuses = [s[role]["max_reuse"] for s in source_stats if s["kind"] == kind and role in s]
+            reuse[f"{kind}_{role}"] = {"distinct": _agg(distincts), "max_reuse": _agg(reuses)}
+
     stats = {
         "audio_factorial_families": len(factorial_rows),
         "audio_skipped_pairs": len(skipped_audio),
         "stationary_classes": stationary,
         "overhang_renders": len(overhang_rows),
+        "overhang_skipped": len(overhang_skipped),
         "vision_families": len({r["family_id"] for r in vision_rows}),
         "vision_composites": len(vision_rows),
         "vision_skipped": len(skipped_vision),
+        "source_reuse": reuse,
     }
-    (EXP_DIR / "partb_stats.json").write_text(json.dumps({
+    (artifacts_dir / "partb_stats.json").write_text(json.dumps({
         "stats": stats, "skipped_audio": skipped_audio, "skipped_vision": skipped_vision,
-        "stationary_classes": stationary, "overhang_old": overhang_old,
+        "overhang_skipped": overhang_skipped, "stationary_classes": stationary,
+        "overhang_old": overhang_old, "source_stats": source_stats,
     }, indent=2) + "\n")
-    _append_partb_stats_md(stats, skipped_audio, skipped_vision, stationary, overhang_old)
+    if not smoke:
+        _append_partb_stats_md(stats, skipped_audio, skipped_vision, overhang_skipped,
+                               stationary, overhang_old)
 
     duration = time.time() - t0
-    run_id = f"{EXP_ID}_{_dt.datetime.now().strftime('%Y%m%d-%H%M')}_{'smoke' if smoke else 'partB'}"
     line = {
         "run_id": run_id, "exp_id": EXP_ID,
         "timestamp": _dt.datetime.now(_dt.timezone.utc).isoformat(),
@@ -676,7 +843,8 @@ def run_part_b(args: argparse.Namespace) -> int:
         "params": {"part": "B", "smoke": smoke, "workers": workers},
         "metrics": stats, "seeds": [fsd.RNG_SEED], "hardware": "cpu",
         "duration_sec": round(duration, 1),
-        "notes": f"overhang old class (gap-fill) = {overhang_old}; skipped_audio={len(skipped_audio)}",
+        "notes": f"source-reuse amendment; overhang old class = {overhang_old}; "
+                 f"skipped_audio={len(skipped_audio)} skipped_vision={len(skipped_vision)}",
     }
     append_results_line(line, enabled=not smoke)
     print(json.dumps({"run_id": run_id, "stats": stats, "duration_sec": round(duration, 1)}, indent=2))
@@ -739,7 +907,7 @@ def _load_vision_pools(coco_root: str, dev_ids: set, test_ids: set) -> dict:
     return pools
 
 
-def _render_vision_family(vc, o, n, split, idx, donor_img_id, target_img_id, frng, imgdir, derived) -> list[dict]:
+def _render_vision_family(vc, o, n, split, idx, donor_img_id, target_img_id, absent_img_id, frng, imgdir, derived) -> list[dict]:
     from PIL import Image as _Image
     from cow.data.coco import ann_to_mask
 
@@ -795,12 +963,9 @@ def _render_vision_family(vc, o, n, split, idx, donor_img_id, target_img_id, frn
         if r is not None:
             _emit(f"occ{bin_idx}", r["composite"], r["pasted_mask"], r["occlusion"],
                   r["x"], r["y"], tform)
-    # old-absent composite onto an image without the old class.
-    o_imgs = vc["cat2imgs"][split].get(oid, set())
-    absent_pool = sorted(vc["all_ids"][split] - o_imgs)
-    if absent_pool:
-        absent_id = absent_pool[int(frng.integers(0, len(absent_pool)))]
-        a_img = load_rgb(absent_id)
+    # old-absent composite onto an image without the old class (round-robin host).
+    if absent_img_id is not None:
+        a_img = load_rgb(absent_img_id)
         absent_224, atform = C.transform_to_224(a_img, None)
         r = C.make_composite(absent_224, np.zeros((224, 224), dtype=bool),
                              donor_rgb, donor_mask, coverage, (0.0, 0.0), frng)
@@ -810,17 +975,33 @@ def _render_vision_family(vc, o, n, split, idx, donor_img_id, target_img_id, frn
     return rows
 
 
-def _append_partb_stats_md(stats, skipped_audio, skipped_vision, stationary, overhang_old) -> None:
+def _append_partb_stats_md(stats, skipped_audio, skipped_vision, overhang_skipped, stationary, overhang_old) -> None:
+    reuse = stats.get("source_reuse", {})
+
+    def _fmt(key):
+        d = reuse.get(key, {}).get("distinct", {})
+        r = reuse.get(key, {}).get("max_reuse", {})
+        return (f"distinct min={d.get('min')} med={d.get('median')}, "
+                f"max_reuse min={r.get('min')} med={r.get('median')}")
+
     lines = [
         "",
-        "# Part B — controlled compositions",
+        "# Part B — controlled compositions (source-reuse amendment)",
         "",
         f"- audio factorial families: {stats['audio_factorial_families']} "
-        f"({stats['audio_skipped_pairs']} pairs skipped: pool too small)",
+        f"({stats['audio_skipped_pairs']} pair/split skipped)",
         f"- stationary inc1 classes: {stationary}",
-        f"- overhang renders: {stats['overhang_renders']} (old class = {overhang_old})",
-        f"- vision composites: {stats['vision_composites']} ({stats['vision_skipped']} pair/split skipped)",
+        f"- overhang renders: {stats['overhang_renders']} "
+        f"({stats['overhang_skipped']} classes skipped; old class = {overhang_old})",
+        f"- vision composites: {stats['vision_composites']} "
+        f"({stats['vision_skipped']} pair/split skipped)",
+        "",
+        "## Source reuse (bootstrap groups; distinct sources + max reuse per role)",
     ]
+    for kind, roles in (("audio", ("o", "n", "bg")), ("overhang", ("o", "n")),
+                        ("vision", ("donor", "host"))):
+        for role in roles:
+            lines.append(f"- {kind}/{role}: {_fmt(f'{kind}_{role}')}")
     with open(EXP_DIR / "stats.md", "a") as f:
         f.write("\n".join(lines) + "\n")
 
@@ -836,9 +1017,10 @@ def _vision_init(vc: dict, derived: str) -> None:
 
 
 def _vision_worker(task: tuple) -> list[dict]:
-    o, n, split, idx, donor_id, target_id, imgdir = task
+    o, n, split, idx, donor_id, target_id, absent_id, imgdir = task
     frng = np.random.default_rng(R.family_seed((o, n), split, idx))
-    return _render_vision_family(_VC, o, n, split, idx, donor_id, target_id, frng, imgdir, _DERIVED)
+    return _render_vision_family(_VC, o, n, split, idx, donor_id, target_id, absent_id,
+                                 frng, imgdir, _DERIVED)
 
 
 def main() -> int:

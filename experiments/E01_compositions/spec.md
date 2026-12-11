@@ -44,3 +44,10 @@
 - CPU only. Use at most 16 processes (shared machine).
 - Commands: `uv run --env-file .env python experiments/E01_compositions/build.py --part {A,B} [--smoke]`; `uv run --env-file .env pytest -q tests/test_data.py`.
 - Artifacts: `experiments/E01_compositions/{streams.json,splits_summary.md,pairs.json,stats.md}`; part B adds manifests (CSV) plus renders and composites under `$N9_DATA/derived/E01/`.
+
+## Amendment (2026-12-11, research lead: "source reuse across families")
+- The spec does **not** require distinct stems per family: families may reuse sources.
+- Each family within a pair+split must be a distinct (o-source, n-source) combination (audio: background drawn balanced too). Sources are drawn by balanced round-robin over a seeded shuffle of each pool, so per-role usage counts differ by at most 1.
+- A pair+split is skipped only if the number of distinct possible combinations < the number of families required, or a pool is empty.
+- Applies to audio factorial, overhang and vision composites (donor/host pools). Source-ID disjointness across splits is unchanged.
+- Record per pair+split the number of distinct sources per role (bootstrap groups) and the max reuse count (in `partb_stats.json` and `stats.md`).

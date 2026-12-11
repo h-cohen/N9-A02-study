@@ -50,8 +50,13 @@ def _patched_weights(modules, weights, biases):
                 m.bias.data.copy_(b0)
 
 
-def ref_full_pass(bb: Backbone, params: CowParams, raw: torch.Tensor, p: int):
-    """Ordinary single-history forward with M_p and register r_p."""
+def ref_full_pass(bb: Backbone, params: CowParams, raw: torch.Tensor, p: int,
+                  head_mode: str = "register"):
+    """Ordinary single-history forward with M_p and register r_p.
+
+    ``head_mode`` selects the register readout (default) or mean-pooling over
+    the ``n`` patch states (the full pass has no version map, so phase ``p``
+    reads every patch)."""
     h0, pad, positions = bb.front_end(raw)
     B, n, d = h0.shape
     reg = params.registers[p - 1].to(h0.dtype).reshape(1, d)
@@ -78,7 +83,8 @@ def ref_full_pass(bb: Backbone, params: CowParams, raw: torch.Tensor, p: int):
                 l = bb.model.encoder.layers[layer]
                 x, _, _ = l(x, need_weights=False, pos_bias=pos_bias)
         x = x.transpose(0, 1)
-        return params.heads[p - 1](x[:, -1])
+        feat = x[:, :n].mean(dim=1) if head_mode == "pool" else x[:, -1]
+        return params.heads[p - 1](feat)
 
     # ViT
     seq = torch.cat([h0, reg.unsqueeze(0)], dim=1)
@@ -110,7 +116,8 @@ def ref_full_pass(bb: Backbone, params: CowParams, raw: torch.Tensor, p: int):
         for layer in range(bb.num_layers):
             x = bb.model.blocks[layer](x)
     x = bb.final_norm()(x)
-    return params.heads[p - 1](x[:, -1])
+    feat = x[:, :n].mean(dim=1) if head_mode == "pool" else x[:, -1]
+    return params.heads[p - 1](feat)
 
 
 def _batched_attn(bb, layer, Q, K, V, q_pos, k_pos):
@@ -263,8 +270,12 @@ def ref_restricted(bb: Backbone, params: CowParams, raw: torch.Tensor, V: torch.
     return params.heads[q - 1](reg_state.unsqueeze(0))
 
 
-def ref_pcdr(bb: Backbone, params: CowParams, raw: torch.Tensor, owner: torch.Tensor, P: int):
-    """Phase-causal owner-mask routing: one history per position (no forks)."""
+def ref_pcdr(bb: Backbone, params: CowParams, raw: torch.Tensor, owner: torch.Tensor, P: int,
+             head_mode: str = "register"):
+    """Phase-causal owner-mask routing: one history per position (no forks).
+
+    ``head_mode`` selects the register readout (default) or mean-pooling over
+    the positions phase ``r`` reads (owner <= r)."""
     h0, pad, positions = bb.front_end(raw)
     B, n, d = h0.shape
     states = [(int(k), int(owner[k]), False) for k in range(n)]
@@ -291,5 +302,11 @@ def ref_pcdr(bb: Backbone, params: CowParams, raw: torch.Tensor, owner: torch.Te
     x = _run_phases(bb, params, h0, states, phase_queries, phase_keys)
     outs = []
     for s in range(1, P + 1):
-        outs.append(params.heads[s - 1](x[n_patch + (s - 1)].unsqueeze(0)))
+        if head_mode == "pool":
+            k_idx = phase_keys[s]
+            k_idx = k_idx[k_idx < n_patch]          # patch states with owner <= s
+            feat = x[k_idx].mean(dim=0) if k_idx.numel() else torch.zeros(x.shape[1], device=x.device)
+        else:
+            feat = x[n_patch + (s - 1)]
+        outs.append(params.heads[s - 1](feat.unsqueeze(0)))
     return outs

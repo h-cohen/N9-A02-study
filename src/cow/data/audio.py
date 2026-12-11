@@ -97,3 +97,26 @@ def log_mel(samples: torch.Tensor, sr: int = TARGET_SR) -> np.ndarray:
         frame_shift=HOP_MS,
     )
     return fb.squeeze(0).numpy()
+
+
+# BEATs preprocessing normalization constants (E00 verify.md / BEATs.py).
+BEATS_FBANK_MEAN = 15.41663
+BEATS_FBANK_STD = 6.55582
+
+
+def beats_spectrum(samples: torch.Tensor, sr: int = TARGET_SR) -> np.ndarray:
+    """The exact BEATs input representation: ``(T, 128)`` fbank after ``x * 2**15``
+    scaling, kaldi fbank (128 mel, 16 kHz, 25/10 ms) and the BEATs normalization
+    ``(fbank - fbank_mean) / (2 * fbank_std)`` (review R1)."""
+    if sr != TARGET_SR:
+        samples = resample(samples, sr, TARGET_SR)
+    t = samples * (2.0 ** 15)
+    fb = kaldi.fbank(
+        t.unsqueeze(0),
+        num_mel_bins=N_MELS,
+        sample_frequency=TARGET_SR,
+        frame_length=FRAME_MS,
+        frame_shift=HOP_MS,
+    )
+    fb = (fb - BEATS_FBANK_MEAN) / (2.0 * BEATS_FBANK_STD)
+    return fb.squeeze(0).numpy()

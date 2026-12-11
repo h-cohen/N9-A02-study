@@ -1,0 +1,7168 @@
+{
+  "stats": {
+    "audio_factorial_families": 6080,
+    "audio_skipped_pairs": 0,
+    "stationary_classes": [
+      "Walk_and_footsteps",
+      "Subway_and_metro_and_underground",
+      "Crumpling_and_crinkling"
+    ],
+    "overhang_renders": 540,
+    "overhang_skipped": 0,
+    "vision_families": 13680,
+    "vision_composites": 43598,
+    "vision_skipped": 0,
+    "source_reuse": {
+      "audio_o": {
+        "distinct": {
+          "min": 15,
+          "median": 40.0
+        },
+        "max_reuse": {
+          "min": 1,
+          "median": 1.0
+        }
+      },
+      "audio_n": {
+        "distinct": {
+          "min": 15,
+          "median": 28.0
+        },
+        "max_reuse": {
+          "min": 1,
+          "median": 2.0
+        }
+      },
+      "audio_bg": {
+        "distinct": {
+          "min": 40,
+          "median": 40.0
+        },
+        "max_reuse": {
+          "min": 1,
+          "median": 1.0
+        }
+      },
+      "overhang_o": {
+        "distinct": {
+          "min": 30,
+          "median": 30.0
+        },
+        "max_reuse": {
+          "min": 1,
+          "median": 1.0
+        }
+      },
+      "overhang_n": {
+        "distinct": {
+          "min": 15,
+          "median": 30.0
+        },
+        "max_reuse": {
+          "min": 1,
+          "median": 1.0
+        }
+      },
+      "vision_donor": {
+        "distinct": {
+          "min": 9,
+          "median": 40.0
+        },
+        "max_reuse": {
+          "min": 1,
+          "median": 1.0
+        }
+      },
+      "vision_host": {
+        "distinct": {
+          "min": 40,
+          "median": 40.0
+        },
+        "max_reuse": {
+          "min": 1,
+          "median": 1.0
+        }
+      }
+    }
+  },
+  "skipped_audio": [],
+  "skipped_vision": [],
+  "overhang_skipped": [],
+  "stationary_classes": [
+    "Walk_and_footsteps",
+    "Subway_and_metro_and_underground",
+    "Crumpling_and_crinkling"
+  ],
+  "overhang_old": "Electric_guitar",
+  "source_stats": [
+    {
+      "kind": "audio",
+      "pair": "Zipper_(clothing)|Chewing_and_mastication",
+      "split": "dev",
+      "o": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "n": {
+        "distinct": 25,
+        "max_reuse": 2
+      },
+      "bg": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "audio",
+      "pair": "Zipper_(clothing)|Chewing_and_mastication",
+      "split": "test",
+      "o": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "n": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "bg": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "audio",
+      "pair": "Zipper_(clothing)|Walk_and_footsteps",
+      "split": "dev",
+      "o": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "n": {
+        "distinct": 28,
+        "max_reuse": 2
+      },
+      "bg": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "audio",
+      "pair": "Zipper_(clothing)|Walk_and_footsteps",
+      "split": "test",
+      "o": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "n": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "bg": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "audio",
+      "pair": "Zipper_(clothing)|Slam",
+      "split": "dev",
+      "o": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "n": {
+        "distinct": 19,
+        "max_reuse": 3
+      },
+      "bg": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "audio",
+      "pair": "Zipper_(clothing)|Slam",
+      "split": "test",
+      "o": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "n": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "bg": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "audio",
+      "pair": "Dishes_and_pots_and_pans|Chewing_and_mastication",
+      "split": "dev",
+      "o": {
+        "distinct": 17,
+        "max_reuse": 3
+      },
+      "n": {
+        "distinct": 25,
+        "max_reuse": 2
+      },
+      "bg": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "audio",
+      "pair": "Dishes_and_pots_and_pans|Chewing_and_mastication",
+      "split": "test",
+      "o": {
+        "distinct": 36,
+        "max_reuse": 2
+      },
+      "n": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "bg": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "audio",
+      "pair": "Dishes_and_pots_and_pans|Walk_and_footsteps",
+      "split": "dev",
+      "o": {
+        "distinct": 17,
+        "max_reuse": 3
+      },
+      "n": {
+        "distinct": 28,
+        "max_reuse": 2
+      },
+      "bg": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "audio",
+      "pair": "Dishes_and_pots_and_pans|Walk_and_footsteps",
+      "split": "test",
+      "o": {
+        "distinct": 36,
+        "max_reuse": 2
+      },
+      "n": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "bg": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "audio",
+      "pair": "Dishes_and_pots_and_pans|Slam",
+      "split": "dev",
+      "o": {
+        "distinct": 17,
+        "max_reuse": 3
+      },
+      "n": {
+        "distinct": 19,
+        "max_reuse": 3
+      },
+      "bg": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "audio",
+      "pair": "Dishes_and_pots_and_pans|Slam",
+      "split": "test",
+      "o": {
+        "distinct": 36,
+        "max_reuse": 2
+      },
+      "n": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "bg": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "audio",
+      "pair": "Rattle_(instrument)|Crumpling_and_crinkling",
+      "split": "dev",
+      "o": {
+        "distinct": 33,
+        "max_reuse": 2
+      },
+      "n": {
+        "distinct": 26,
+        "max_reuse": 2
+      },
+      "bg": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "audio",
+      "pair": "Rattle_(instrument)|Crumpling_and_crinkling",
+      "split": "test",
+      "o": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "n": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "bg": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "audio",
+      "pair": "Thump_and_thud|Chewing_and_mastication",
+      "split": "dev",
+      "o": {
+        "distinct": 37,
+        "max_reuse": 2
+      },
+      "n": {
+        "distinct": 25,
+        "max_reuse": 2
+      },
+      "bg": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "audio",
+      "pair": "Thump_and_thud|Chewing_and_mastication",
+      "split": "test",
+      "o": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "n": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "bg": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "audio",
+      "pair": "Thump_and_thud|Walk_and_footsteps",
+      "split": "dev",
+      "o": {
+        "distinct": 37,
+        "max_reuse": 2
+      },
+      "n": {
+        "distinct": 28,
+        "max_reuse": 2
+      },
+      "bg": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "audio",
+      "pair": "Thump_and_thud|Walk_and_footsteps",
+      "split": "test",
+      "o": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "n": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "bg": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "audio",
+      "pair": "Thump_and_thud|Slam",
+      "split": "dev",
+      "o": {
+        "distinct": 37,
+        "max_reuse": 2
+      },
+      "n": {
+        "distinct": 19,
+        "max_reuse": 3
+      },
+      "bg": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "audio",
+      "pair": "Thump_and_thud|Slam",
+      "split": "test",
+      "o": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "n": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "bg": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "audio",
+      "pair": "Camera|Chewing_and_mastication",
+      "split": "dev",
+      "o": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "n": {
+        "distinct": 25,
+        "max_reuse": 2
+      },
+      "bg": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "audio",
+      "pair": "Camera|Chewing_and_mastication",
+      "split": "test",
+      "o": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "n": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "bg": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "audio",
+      "pair": "Camera|Walk_and_footsteps",
+      "split": "dev",
+      "o": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "n": {
+        "distinct": 28,
+        "max_reuse": 2
+      },
+      "bg": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "audio",
+      "pair": "Camera|Walk_and_footsteps",
+      "split": "test",
+      "o": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "n": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "bg": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "audio",
+      "pair": "Camera|Crumpling_and_crinkling",
+      "split": "dev",
+      "o": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "n": {
+        "distinct": 26,
+        "max_reuse": 2
+      },
+      "bg": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "audio",
+      "pair": "Camera|Crumpling_and_crinkling",
+      "split": "test",
+      "o": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "n": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "bg": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "audio",
+      "pair": "Squeak|Crumpling_and_crinkling",
+      "split": "dev",
+      "o": {
+        "distinct": 16,
+        "max_reuse": 3
+      },
+      "n": {
+        "distinct": 26,
+        "max_reuse": 2
+      },
+      "bg": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "audio",
+      "pair": "Squeak|Crumpling_and_crinkling",
+      "split": "test",
+      "o": {
+        "distinct": 26,
+        "max_reuse": 2
+      },
+      "n": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "bg": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "audio",
+      "pair": "Bowed_string_instrument|Walk_and_footsteps",
+      "split": "dev",
+      "o": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "n": {
+        "distinct": 28,
+        "max_reuse": 2
+      },
+      "bg": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "audio",
+      "pair": "Bowed_string_instrument|Walk_and_footsteps",
+      "split": "test",
+      "o": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "n": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "bg": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "audio",
+      "pair": "Bowed_string_instrument|Slam",
+      "split": "dev",
+      "o": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "n": {
+        "distinct": 19,
+        "max_reuse": 3
+      },
+      "bg": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "audio",
+      "pair": "Bowed_string_instrument|Slam",
+      "split": "test",
+      "o": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "n": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "bg": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "audio",
+      "pair": "Female_speech_and_woman_speaking|Slam",
+      "split": "dev",
+      "o": {
+        "distinct": 15,
+        "max_reuse": 3
+      },
+      "n": {
+        "distinct": 19,
+        "max_reuse": 3
+      },
+      "bg": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "audio",
+      "pair": "Female_speech_and_woman_speaking|Slam",
+      "split": "test",
+      "o": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "n": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "bg": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "audio",
+      "pair": "Harp|Chewing_and_mastication",
+      "split": "dev",
+      "o": {
+        "distinct": 27,
+        "max_reuse": 2
+      },
+      "n": {
+        "distinct": 25,
+        "max_reuse": 2
+      },
+      "bg": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "audio",
+      "pair": "Harp|Chewing_and_mastication",
+      "split": "test",
+      "o": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "n": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "bg": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "audio",
+      "pair": "Harp|Walk_and_footsteps",
+      "split": "dev",
+      "o": {
+        "distinct": 27,
+        "max_reuse": 2
+      },
+      "n": {
+        "distinct": 28,
+        "max_reuse": 2
+      },
+      "bg": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "audio",
+      "pair": "Harp|Walk_and_footsteps",
+      "split": "test",
+      "o": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "n": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "bg": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "audio",
+      "pair": "Train|Subway_and_metro_and_underground",
+      "split": "dev",
+      "o": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "n": {
+        "distinct": 28,
+        "max_reuse": 2
+      },
+      "bg": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "audio",
+      "pair": "Train|Subway_and_metro_and_underground",
+      "split": "test",
+      "o": {
+        "distinct": 37,
+        "max_reuse": 2
+      },
+      "n": {
+        "distinct": 15,
+        "max_reuse": 3
+      },
+      "bg": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "audio",
+      "pair": "Coin_(dropping)|Crumpling_and_crinkling",
+      "split": "dev",
+      "o": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "n": {
+        "distinct": 26,
+        "max_reuse": 2
+      },
+      "bg": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "audio",
+      "pair": "Coin_(dropping)|Crumpling_and_crinkling",
+      "split": "test",
+      "o": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "n": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "bg": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "audio",
+      "pair": "Knock|Slam",
+      "split": "dev",
+      "o": {
+        "distinct": 31,
+        "max_reuse": 2
+      },
+      "n": {
+        "distinct": 19,
+        "max_reuse": 3
+      },
+      "bg": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "audio",
+      "pair": "Knock|Slam",
+      "split": "test",
+      "o": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "n": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "bg": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "audio",
+      "pair": "Cough|Chewing_and_mastication",
+      "split": "dev",
+      "o": {
+        "distinct": 38,
+        "max_reuse": 2
+      },
+      "n": {
+        "distinct": 25,
+        "max_reuse": 2
+      },
+      "bg": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "audio",
+      "pair": "Cough|Chewing_and_mastication",
+      "split": "test",
+      "o": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "n": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "bg": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "audio",
+      "pair": "Cough|Walk_and_footsteps",
+      "split": "dev",
+      "o": {
+        "distinct": 38,
+        "max_reuse": 2
+      },
+      "n": {
+        "distinct": 28,
+        "max_reuse": 2
+      },
+      "bg": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "audio",
+      "pair": "Cough|Walk_and_footsteps",
+      "split": "test",
+      "o": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "n": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "bg": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "audio",
+      "pair": "Cough|Slam",
+      "split": "dev",
+      "o": {
+        "distinct": 38,
+        "max_reuse": 2
+      },
+      "n": {
+        "distinct": 19,
+        "max_reuse": 3
+      },
+      "bg": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "audio",
+      "pair": "Cough|Slam",
+      "split": "test",
+      "o": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "n": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "bg": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "audio",
+      "pair": "Whoosh_and_swoosh_and_swish|Chewing_and_mastication",
+      "split": "dev",
+      "o": {
+        "distinct": 35,
+        "max_reuse": 2
+      },
+      "n": {
+        "distinct": 25,
+        "max_reuse": 2
+      },
+      "bg": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "audio",
+      "pair": "Whoosh_and_swoosh_and_swish|Chewing_and_mastication",
+      "split": "test",
+      "o": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "n": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "bg": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "audio",
+      "pair": "Whoosh_and_swoosh_and_swish|Walk_and_footsteps",
+      "split": "dev",
+      "o": {
+        "distinct": 35,
+        "max_reuse": 2
+      },
+      "n": {
+        "distinct": 28,
+        "max_reuse": 2
+      },
+      "bg": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "audio",
+      "pair": "Whoosh_and_swoosh_and_swish|Walk_and_footsteps",
+      "split": "test",
+      "o": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "n": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "bg": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "audio",
+      "pair": "Whoosh_and_swoosh_and_swish|Slam",
+      "split": "dev",
+      "o": {
+        "distinct": 35,
+        "max_reuse": 2
+      },
+      "n": {
+        "distinct": 19,
+        "max_reuse": 3
+      },
+      "bg": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "audio",
+      "pair": "Whoosh_and_swoosh_and_swish|Slam",
+      "split": "test",
+      "o": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "n": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "bg": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "audio",
+      "pair": "Tambourine|Chewing_and_mastication",
+      "split": "dev",
+      "o": {
+        "distinct": 33,
+        "max_reuse": 2
+      },
+      "n": {
+        "distinct": 25,
+        "max_reuse": 2
+      },
+      "bg": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "audio",
+      "pair": "Tambourine|Chewing_and_mastication",
+      "split": "test",
+      "o": {
+        "distinct": 39,
+        "max_reuse": 2
+      },
+      "n": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "bg": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "audio",
+      "pair": "Cutlery_and_silverware|Chewing_and_mastication",
+      "split": "dev",
+      "o": {
+        "distinct": 36,
+        "max_reuse": 2
+      },
+      "n": {
+        "distinct": 25,
+        "max_reuse": 2
+      },
+      "bg": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "audio",
+      "pair": "Cutlery_and_silverware|Chewing_and_mastication",
+      "split": "test",
+      "o": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "n": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "bg": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "audio",
+      "pair": "Cutlery_and_silverware|Crumpling_and_crinkling",
+      "split": "dev",
+      "o": {
+        "distinct": 36,
+        "max_reuse": 2
+      },
+      "n": {
+        "distinct": 26,
+        "max_reuse": 2
+      },
+      "bg": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "audio",
+      "pair": "Cutlery_and_silverware|Crumpling_and_crinkling",
+      "split": "test",
+      "o": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "n": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "bg": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "audio",
+      "pair": "Run|Chewing_and_mastication",
+      "split": "dev",
+      "o": {
+        "distinct": 26,
+        "max_reuse": 2
+      },
+      "n": {
+        "distinct": 25,
+        "max_reuse": 2
+      },
+      "bg": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "audio",
+      "pair": "Run|Chewing_and_mastication",
+      "split": "test",
+      "o": {
+        "distinct": 39,
+        "max_reuse": 2
+      },
+      "n": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "bg": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "audio",
+      "pair": "Run|Walk_and_footsteps",
+      "split": "dev",
+      "o": {
+        "distinct": 26,
+        "max_reuse": 2
+      },
+      "n": {
+        "distinct": 28,
+        "max_reuse": 2
+      },
+      "bg": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "audio",
+      "pair": "Run|Walk_and_footsteps",
+      "split": "test",
+      "o": {
+        "distinct": 39,
+        "max_reuse": 2
+      },
+      "n": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "bg": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "audio",
+      "pair": "Run|Slam",
+      "split": "dev",
+      "o": {
+        "distinct": 26,
+        "max_reuse": 2
+      },
+      "n": {
+        "distinct": 19,
+        "max_reuse": 3
+      },
+      "bg": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "audio",
+      "pair": "Run|Slam",
+      "split": "test",
+      "o": {
+        "distinct": 39,
+        "max_reuse": 2
+      },
+      "n": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "bg": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "audio",
+      "pair": "Tearing|Crumpling_and_crinkling",
+      "split": "dev",
+      "o": {
+        "distinct": 37,
+        "max_reuse": 2
+      },
+      "n": {
+        "distinct": 26,
+        "max_reuse": 2
+      },
+      "bg": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "audio",
+      "pair": "Tearing|Crumpling_and_crinkling",
+      "split": "test",
+      "o": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "n": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "bg": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "audio",
+      "pair": "Crackle|Chewing_and_mastication",
+      "split": "dev",
+      "o": {
+        "distinct": 16,
+        "max_reuse": 3
+      },
+      "n": {
+        "distinct": 25,
+        "max_reuse": 2
+      },
+      "bg": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "audio",
+      "pair": "Crackle|Chewing_and_mastication",
+      "split": "test",
+      "o": {
+        "distinct": 32,
+        "max_reuse": 2
+      },
+      "n": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "bg": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "audio",
+      "pair": "Crackle|Walk_and_footsteps",
+      "split": "dev",
+      "o": {
+        "distinct": 16,
+        "max_reuse": 3
+      },
+      "n": {
+        "distinct": 28,
+        "max_reuse": 2
+      },
+      "bg": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "audio",
+      "pair": "Crackle|Walk_and_footsteps",
+      "split": "test",
+      "o": {
+        "distinct": 32,
+        "max_reuse": 2
+      },
+      "n": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "bg": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "audio",
+      "pair": "Crackle|Slam",
+      "split": "dev",
+      "o": {
+        "distinct": 16,
+        "max_reuse": 3
+      },
+      "n": {
+        "distinct": 19,
+        "max_reuse": 3
+      },
+      "bg": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "audio",
+      "pair": "Crackle|Slam",
+      "split": "test",
+      "o": {
+        "distinct": 32,
+        "max_reuse": 2
+      },
+      "n": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "bg": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "audio",
+      "pair": "Organ|Subway_and_metro_and_underground",
+      "split": "dev",
+      "o": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "n": {
+        "distinct": 28,
+        "max_reuse": 2
+      },
+      "bg": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "audio",
+      "pair": "Organ|Subway_and_metro_and_underground",
+      "split": "test",
+      "o": {
+        "distinct": 25,
+        "max_reuse": 2
+      },
+      "n": {
+        "distinct": 15,
+        "max_reuse": 3
+      },
+      "bg": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "audio",
+      "pair": "Organ|Crumpling_and_crinkling",
+      "split": "dev",
+      "o": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "n": {
+        "distinct": 26,
+        "max_reuse": 2
+      },
+      "bg": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "audio",
+      "pair": "Organ|Crumpling_and_crinkling",
+      "split": "test",
+      "o": {
+        "distinct": 25,
+        "max_reuse": 2
+      },
+      "n": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "bg": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "audio",
+      "pair": "Zipper_(clothing)|Subway_and_metro_and_underground",
+      "split": "dev",
+      "o": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "n": {
+        "distinct": 28,
+        "max_reuse": 2
+      },
+      "bg": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "audio",
+      "pair": "Zipper_(clothing)|Subway_and_metro_and_underground",
+      "split": "test",
+      "o": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "n": {
+        "distinct": 15,
+        "max_reuse": 3
+      },
+      "bg": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "audio",
+      "pair": "Dishes_and_pots_and_pans|Subway_and_metro_and_underground",
+      "split": "dev",
+      "o": {
+        "distinct": 17,
+        "max_reuse": 3
+      },
+      "n": {
+        "distinct": 28,
+        "max_reuse": 2
+      },
+      "bg": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "audio",
+      "pair": "Dishes_and_pots_and_pans|Subway_and_metro_and_underground",
+      "split": "test",
+      "o": {
+        "distinct": 36,
+        "max_reuse": 2
+      },
+      "n": {
+        "distinct": 15,
+        "max_reuse": 3
+      },
+      "bg": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "audio",
+      "pair": "Trumpet|Subway_and_metro_and_underground",
+      "split": "dev",
+      "o": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "n": {
+        "distinct": 28,
+        "max_reuse": 2
+      },
+      "bg": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "audio",
+      "pair": "Trumpet|Subway_and_metro_and_underground",
+      "split": "test",
+      "o": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "n": {
+        "distinct": 15,
+        "max_reuse": 3
+      },
+      "bg": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "audio",
+      "pair": "Piano|Subway_and_metro_and_underground",
+      "split": "dev",
+      "o": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "n": {
+        "distinct": 28,
+        "max_reuse": 2
+      },
+      "bg": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "audio",
+      "pair": "Piano|Subway_and_metro_and_underground",
+      "split": "test",
+      "o": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "n": {
+        "distinct": 15,
+        "max_reuse": 3
+      },
+      "bg": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "audio",
+      "pair": "Rattle_(instrument)|Subway_and_metro_and_underground",
+      "split": "dev",
+      "o": {
+        "distinct": 33,
+        "max_reuse": 2
+      },
+      "n": {
+        "distinct": 28,
+        "max_reuse": 2
+      },
+      "bg": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "audio",
+      "pair": "Rattle_(instrument)|Subway_and_metro_and_underground",
+      "split": "test",
+      "o": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "n": {
+        "distinct": 15,
+        "max_reuse": 3
+      },
+      "bg": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "audio",
+      "pair": "Thump_and_thud|Subway_and_metro_and_underground",
+      "split": "dev",
+      "o": {
+        "distinct": 37,
+        "max_reuse": 2
+      },
+      "n": {
+        "distinct": 28,
+        "max_reuse": 2
+      },
+      "bg": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "audio",
+      "pair": "Thump_and_thud|Subway_and_metro_and_underground",
+      "split": "test",
+      "o": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "n": {
+        "distinct": 15,
+        "max_reuse": 3
+      },
+      "bg": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "audio",
+      "pair": "Camera|Subway_and_metro_and_underground",
+      "split": "dev",
+      "o": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "n": {
+        "distinct": 28,
+        "max_reuse": 2
+      },
+      "bg": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "audio",
+      "pair": "Camera|Subway_and_metro_and_underground",
+      "split": "test",
+      "o": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "n": {
+        "distinct": 15,
+        "max_reuse": 3
+      },
+      "bg": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "audio",
+      "pair": "Squeak|Subway_and_metro_and_underground",
+      "split": "dev",
+      "o": {
+        "distinct": 16,
+        "max_reuse": 3
+      },
+      "n": {
+        "distinct": 28,
+        "max_reuse": 2
+      },
+      "bg": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "audio",
+      "pair": "Squeak|Subway_and_metro_and_underground",
+      "split": "test",
+      "o": {
+        "distinct": 26,
+        "max_reuse": 2
+      },
+      "n": {
+        "distinct": 15,
+        "max_reuse": 3
+      },
+      "bg": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "audio",
+      "pair": "Bowed_string_instrument|Subway_and_metro_and_underground",
+      "split": "dev",
+      "o": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "n": {
+        "distinct": 28,
+        "max_reuse": 2
+      },
+      "bg": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "audio",
+      "pair": "Bowed_string_instrument|Subway_and_metro_and_underground",
+      "split": "test",
+      "o": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "n": {
+        "distinct": 15,
+        "max_reuse": 3
+      },
+      "bg": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "audio",
+      "pair": "Female_speech_and_woman_speaking|Subway_and_metro_and_underground",
+      "split": "dev",
+      "o": {
+        "distinct": 15,
+        "max_reuse": 3
+      },
+      "n": {
+        "distinct": 28,
+        "max_reuse": 2
+      },
+      "bg": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "audio",
+      "pair": "Female_speech_and_woman_speaking|Subway_and_metro_and_underground",
+      "split": "test",
+      "o": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "n": {
+        "distinct": 15,
+        "max_reuse": 3
+      },
+      "bg": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "audio",
+      "pair": "Harp|Subway_and_metro_and_underground",
+      "split": "dev",
+      "o": {
+        "distinct": 27,
+        "max_reuse": 2
+      },
+      "n": {
+        "distinct": 28,
+        "max_reuse": 2
+      },
+      "bg": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "audio",
+      "pair": "Harp|Subway_and_metro_and_underground",
+      "split": "test",
+      "o": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "n": {
+        "distinct": 15,
+        "max_reuse": 3
+      },
+      "bg": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "audio",
+      "pair": "Train|Chewing_and_mastication",
+      "split": "dev",
+      "o": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "n": {
+        "distinct": 25,
+        "max_reuse": 2
+      },
+      "bg": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "audio",
+      "pair": "Train|Chewing_and_mastication",
+      "split": "test",
+      "o": {
+        "distinct": 37,
+        "max_reuse": 2
+      },
+      "n": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "bg": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "audio",
+      "pair": "Train|Walk_and_footsteps",
+      "split": "dev",
+      "o": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "n": {
+        "distinct": 28,
+        "max_reuse": 2
+      },
+      "bg": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "audio",
+      "pair": "Train|Walk_and_footsteps",
+      "split": "test",
+      "o": {
+        "distinct": 37,
+        "max_reuse": 2
+      },
+      "n": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "bg": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "audio",
+      "pair": "Train|Slam",
+      "split": "dev",
+      "o": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "n": {
+        "distinct": 19,
+        "max_reuse": 3
+      },
+      "bg": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "audio",
+      "pair": "Train|Slam",
+      "split": "test",
+      "o": {
+        "distinct": 37,
+        "max_reuse": 2
+      },
+      "n": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "bg": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "audio",
+      "pair": "Train|Crumpling_and_crinkling",
+      "split": "dev",
+      "o": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "n": {
+        "distinct": 26,
+        "max_reuse": 2
+      },
+      "bg": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "audio",
+      "pair": "Train|Crumpling_and_crinkling",
+      "split": "test",
+      "o": {
+        "distinct": 37,
+        "max_reuse": 2
+      },
+      "n": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "bg": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "audio",
+      "pair": "Coin_(dropping)|Subway_and_metro_and_underground",
+      "split": "dev",
+      "o": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "n": {
+        "distinct": 28,
+        "max_reuse": 2
+      },
+      "bg": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "audio",
+      "pair": "Coin_(dropping)|Subway_and_metro_and_underground",
+      "split": "test",
+      "o": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "n": {
+        "distinct": 15,
+        "max_reuse": 3
+      },
+      "bg": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "audio",
+      "pair": "Knock|Subway_and_metro_and_underground",
+      "split": "dev",
+      "o": {
+        "distinct": 31,
+        "max_reuse": 2
+      },
+      "n": {
+        "distinct": 28,
+        "max_reuse": 2
+      },
+      "bg": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "audio",
+      "pair": "Knock|Subway_and_metro_and_underground",
+      "split": "test",
+      "o": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "n": {
+        "distinct": 15,
+        "max_reuse": 3
+      },
+      "bg": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "audio",
+      "pair": "Cough|Subway_and_metro_and_underground",
+      "split": "dev",
+      "o": {
+        "distinct": 38,
+        "max_reuse": 2
+      },
+      "n": {
+        "distinct": 28,
+        "max_reuse": 2
+      },
+      "bg": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "audio",
+      "pair": "Cough|Subway_and_metro_and_underground",
+      "split": "test",
+      "o": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "n": {
+        "distinct": 15,
+        "max_reuse": 3
+      },
+      "bg": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "audio",
+      "pair": "Whoosh_and_swoosh_and_swish|Subway_and_metro_and_underground",
+      "split": "dev",
+      "o": {
+        "distinct": 35,
+        "max_reuse": 2
+      },
+      "n": {
+        "distinct": 28,
+        "max_reuse": 2
+      },
+      "bg": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "audio",
+      "pair": "Whoosh_and_swoosh_and_swish|Subway_and_metro_and_underground",
+      "split": "test",
+      "o": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "n": {
+        "distinct": 15,
+        "max_reuse": 3
+      },
+      "bg": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "audio",
+      "pair": "Electric_guitar|Chewing_and_mastication",
+      "split": "dev",
+      "o": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "n": {
+        "distinct": 25,
+        "max_reuse": 2
+      },
+      "bg": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "audio",
+      "pair": "Electric_guitar|Chewing_and_mastication",
+      "split": "test",
+      "o": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "n": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "bg": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "audio",
+      "pair": "Electric_guitar|Crumpling_and_crinkling",
+      "split": "dev",
+      "o": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "n": {
+        "distinct": 26,
+        "max_reuse": 2
+      },
+      "bg": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "audio",
+      "pair": "Electric_guitar|Crumpling_and_crinkling",
+      "split": "test",
+      "o": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "n": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "bg": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "audio",
+      "pair": "Thunder|Subway_and_metro_and_underground",
+      "split": "dev",
+      "o": {
+        "distinct": 27,
+        "max_reuse": 2
+      },
+      "n": {
+        "distinct": 28,
+        "max_reuse": 2
+      },
+      "bg": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "audio",
+      "pair": "Thunder|Subway_and_metro_and_underground",
+      "split": "test",
+      "o": {
+        "distinct": 16,
+        "max_reuse": 3
+      },
+      "n": {
+        "distinct": 15,
+        "max_reuse": 3
+      },
+      "bg": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "audio",
+      "pair": "Tambourine|Subway_and_metro_and_underground",
+      "split": "dev",
+      "o": {
+        "distinct": 33,
+        "max_reuse": 2
+      },
+      "n": {
+        "distinct": 28,
+        "max_reuse": 2
+      },
+      "bg": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "audio",
+      "pair": "Tambourine|Subway_and_metro_and_underground",
+      "split": "test",
+      "o": {
+        "distinct": 39,
+        "max_reuse": 2
+      },
+      "n": {
+        "distinct": 15,
+        "max_reuse": 3
+      },
+      "bg": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "audio",
+      "pair": "Bass_guitar|Subway_and_metro_and_underground",
+      "split": "dev",
+      "o": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "n": {
+        "distinct": 28,
+        "max_reuse": 2
+      },
+      "bg": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "audio",
+      "pair": "Bass_guitar|Subway_and_metro_and_underground",
+      "split": "test",
+      "o": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "n": {
+        "distinct": 15,
+        "max_reuse": 3
+      },
+      "bg": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "audio",
+      "pair": "Bass_guitar|Crumpling_and_crinkling",
+      "split": "dev",
+      "o": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "n": {
+        "distinct": 26,
+        "max_reuse": 2
+      },
+      "bg": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "audio",
+      "pair": "Bass_guitar|Crumpling_and_crinkling",
+      "split": "test",
+      "o": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "n": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "bg": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "audio",
+      "pair": "Crash_cymbal|Subway_and_metro_and_underground",
+      "split": "dev",
+      "o": {
+        "distinct": 29,
+        "max_reuse": 2
+      },
+      "n": {
+        "distinct": 28,
+        "max_reuse": 2
+      },
+      "bg": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "audio",
+      "pair": "Crash_cymbal|Subway_and_metro_and_underground",
+      "split": "test",
+      "o": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "n": {
+        "distinct": 15,
+        "max_reuse": 3
+      },
+      "bg": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "audio",
+      "pair": "Gunshot_and_gunfire|Chewing_and_mastication",
+      "split": "dev",
+      "o": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "n": {
+        "distinct": 25,
+        "max_reuse": 2
+      },
+      "bg": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "audio",
+      "pair": "Gunshot_and_gunfire|Chewing_and_mastication",
+      "split": "test",
+      "o": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "n": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "bg": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "audio",
+      "pair": "Gunshot_and_gunfire|Walk_and_footsteps",
+      "split": "dev",
+      "o": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "n": {
+        "distinct": 28,
+        "max_reuse": 2
+      },
+      "bg": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "audio",
+      "pair": "Gunshot_and_gunfire|Walk_and_footsteps",
+      "split": "test",
+      "o": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "n": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "bg": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "audio",
+      "pair": "Gunshot_and_gunfire|Slam",
+      "split": "dev",
+      "o": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "n": {
+        "distinct": 19,
+        "max_reuse": 3
+      },
+      "bg": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "audio",
+      "pair": "Gunshot_and_gunfire|Slam",
+      "split": "test",
+      "o": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "n": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "bg": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "audio",
+      "pair": "Gunshot_and_gunfire|Crumpling_and_crinkling",
+      "split": "dev",
+      "o": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "n": {
+        "distinct": 26,
+        "max_reuse": 2
+      },
+      "bg": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "audio",
+      "pair": "Gunshot_and_gunfire|Crumpling_and_crinkling",
+      "split": "test",
+      "o": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "n": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "bg": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "audio",
+      "pair": "Cutlery_and_silverware|Subway_and_metro_and_underground",
+      "split": "dev",
+      "o": {
+        "distinct": 36,
+        "max_reuse": 2
+      },
+      "n": {
+        "distinct": 28,
+        "max_reuse": 2
+      },
+      "bg": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "audio",
+      "pair": "Cutlery_and_silverware|Subway_and_metro_and_underground",
+      "split": "test",
+      "o": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "n": {
+        "distinct": 15,
+        "max_reuse": 3
+      },
+      "bg": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "audio",
+      "pair": "Run|Subway_and_metro_and_underground",
+      "split": "dev",
+      "o": {
+        "distinct": 26,
+        "max_reuse": 2
+      },
+      "n": {
+        "distinct": 28,
+        "max_reuse": 2
+      },
+      "bg": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "audio",
+      "pair": "Run|Subway_and_metro_and_underground",
+      "split": "test",
+      "o": {
+        "distinct": 39,
+        "max_reuse": 2
+      },
+      "n": {
+        "distinct": 15,
+        "max_reuse": 3
+      },
+      "bg": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "audio",
+      "pair": "Tearing|Subway_and_metro_and_underground",
+      "split": "dev",
+      "o": {
+        "distinct": 37,
+        "max_reuse": 2
+      },
+      "n": {
+        "distinct": 28,
+        "max_reuse": 2
+      },
+      "bg": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "audio",
+      "pair": "Tearing|Subway_and_metro_and_underground",
+      "split": "test",
+      "o": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "n": {
+        "distinct": 15,
+        "max_reuse": 3
+      },
+      "bg": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "audio",
+      "pair": "Wind_instrument_and_woodwind_instrument|Subway_and_metro_and_underground",
+      "split": "dev",
+      "o": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "n": {
+        "distinct": 28,
+        "max_reuse": 2
+      },
+      "bg": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "audio",
+      "pair": "Wind_instrument_and_woodwind_instrument|Subway_and_metro_and_underground",
+      "split": "test",
+      "o": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "n": {
+        "distinct": 15,
+        "max_reuse": 3
+      },
+      "bg": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "audio",
+      "pair": "Acoustic_guitar|Subway_and_metro_and_underground",
+      "split": "dev",
+      "o": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "n": {
+        "distinct": 28,
+        "max_reuse": 2
+      },
+      "bg": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "audio",
+      "pair": "Acoustic_guitar|Subway_and_metro_and_underground",
+      "split": "test",
+      "o": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "n": {
+        "distinct": 15,
+        "max_reuse": 3
+      },
+      "bg": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "audio",
+      "pair": "Crackle|Subway_and_metro_and_underground",
+      "split": "dev",
+      "o": {
+        "distinct": 16,
+        "max_reuse": 3
+      },
+      "n": {
+        "distinct": 28,
+        "max_reuse": 2
+      },
+      "bg": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "audio",
+      "pair": "Crackle|Subway_and_metro_and_underground",
+      "split": "test",
+      "o": {
+        "distinct": 32,
+        "max_reuse": 2
+      },
+      "n": {
+        "distinct": 15,
+        "max_reuse": 3
+      },
+      "bg": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "overhang",
+      "pair": "Electric_guitar|Walk_and_footsteps",
+      "split": "test",
+      "o": {
+        "distinct": 30,
+        "max_reuse": 1
+      },
+      "n": {
+        "distinct": 30,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "overhang",
+      "pair": "Electric_guitar|Subway_and_metro_and_underground",
+      "split": "test",
+      "o": {
+        "distinct": 30,
+        "max_reuse": 1
+      },
+      "n": {
+        "distinct": 15,
+        "max_reuse": 2
+      }
+    },
+    {
+      "kind": "overhang",
+      "pair": "Electric_guitar|Crumpling_and_crinkling",
+      "split": "test",
+      "o": {
+        "distinct": 30,
+        "max_reuse": 1
+      },
+      "n": {
+        "distinct": 30,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "bird|giraffe",
+      "split": "dev",
+      "donor": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "bird|giraffe",
+      "split": "test",
+      "donor": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "bird|keyboard",
+      "split": "dev",
+      "donor": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "bird|keyboard",
+      "split": "test",
+      "donor": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "bird|laptop",
+      "split": "dev",
+      "donor": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "bird|laptop",
+      "split": "test",
+      "donor": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "boat|keyboard",
+      "split": "dev",
+      "donor": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "boat|keyboard",
+      "split": "test",
+      "donor": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "bottle|giraffe",
+      "split": "dev",
+      "donor": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "bottle|giraffe",
+      "split": "test",
+      "donor": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "bus|frisbee",
+      "split": "dev",
+      "donor": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "bus|frisbee",
+      "split": "test",
+      "donor": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "bus|giraffe",
+      "split": "dev",
+      "donor": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "bus|giraffe",
+      "split": "test",
+      "donor": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "bus|laptop",
+      "split": "dev",
+      "donor": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "bus|laptop",
+      "split": "test",
+      "donor": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "car|giraffe",
+      "split": "dev",
+      "donor": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "car|giraffe",
+      "split": "test",
+      "donor": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "car|hair drier",
+      "split": "dev",
+      "donor": {
+        "distinct": 18,
+        "max_reuse": 3
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "car|hair drier",
+      "split": "test",
+      "donor": {
+        "distinct": 9,
+        "max_reuse": 5
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "cat|hair drier",
+      "split": "dev",
+      "donor": {
+        "distinct": 18,
+        "max_reuse": 3
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "cat|hair drier",
+      "split": "test",
+      "donor": {
+        "distinct": 9,
+        "max_reuse": 5
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "cat|handbag",
+      "split": "dev",
+      "donor": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "cat|handbag",
+      "split": "test",
+      "donor": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "cat|keyboard",
+      "split": "dev",
+      "donor": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "cat|keyboard",
+      "split": "test",
+      "donor": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "cat|laptop",
+      "split": "dev",
+      "donor": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "cat|laptop",
+      "split": "test",
+      "donor": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "cat|microwave",
+      "split": "dev",
+      "donor": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "cat|microwave",
+      "split": "test",
+      "donor": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "chair|handbag",
+      "split": "dev",
+      "donor": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "chair|handbag",
+      "split": "test",
+      "donor": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "chair|laptop",
+      "split": "dev",
+      "donor": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "chair|laptop",
+      "split": "test",
+      "donor": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "cow|frisbee",
+      "split": "dev",
+      "donor": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "cow|frisbee",
+      "split": "test",
+      "donor": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "cow|kite",
+      "split": "dev",
+      "donor": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "cow|kite",
+      "split": "test",
+      "donor": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "cow|laptop",
+      "split": "dev",
+      "donor": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "cow|laptop",
+      "split": "test",
+      "donor": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "dining table|hair drier",
+      "split": "dev",
+      "donor": {
+        "distinct": 18,
+        "max_reuse": 3
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "dining table|hair drier",
+      "split": "test",
+      "donor": {
+        "distinct": 9,
+        "max_reuse": 5
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "dining table|handbag",
+      "split": "dev",
+      "donor": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "dining table|handbag",
+      "split": "test",
+      "donor": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "dining table|hot dog",
+      "split": "dev",
+      "donor": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "dining table|hot dog",
+      "split": "test",
+      "donor": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "dining table|keyboard",
+      "split": "dev",
+      "donor": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "dining table|keyboard",
+      "split": "test",
+      "donor": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "dining table|kite",
+      "split": "dev",
+      "donor": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "dining table|kite",
+      "split": "test",
+      "donor": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "dining table|knife",
+      "split": "dev",
+      "donor": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "dining table|knife",
+      "split": "test",
+      "donor": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "dining table|laptop",
+      "split": "dev",
+      "donor": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "dining table|laptop",
+      "split": "test",
+      "donor": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "dog|frisbee",
+      "split": "dev",
+      "donor": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "dog|frisbee",
+      "split": "test",
+      "donor": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "dog|hot dog",
+      "split": "dev",
+      "donor": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "dog|hot dog",
+      "split": "test",
+      "donor": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "motorcycle|handbag",
+      "split": "dev",
+      "donor": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "motorcycle|handbag",
+      "split": "test",
+      "donor": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "motorcycle|hot dog",
+      "split": "dev",
+      "donor": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "motorcycle|hot dog",
+      "split": "test",
+      "donor": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "motorcycle|kite",
+      "split": "dev",
+      "donor": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "motorcycle|kite",
+      "split": "test",
+      "donor": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "motorcycle|laptop",
+      "split": "dev",
+      "donor": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "motorcycle|laptop",
+      "split": "test",
+      "donor": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "person|frisbee",
+      "split": "dev",
+      "donor": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "person|frisbee",
+      "split": "test",
+      "donor": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "person|giraffe",
+      "split": "dev",
+      "donor": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "person|giraffe",
+      "split": "test",
+      "donor": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "person|hair drier",
+      "split": "dev",
+      "donor": {
+        "distinct": 18,
+        "max_reuse": 3
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "person|hair drier",
+      "split": "test",
+      "donor": {
+        "distinct": 9,
+        "max_reuse": 5
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "person|handbag",
+      "split": "dev",
+      "donor": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "person|handbag",
+      "split": "test",
+      "donor": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "person|hot dog",
+      "split": "dev",
+      "donor": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "person|hot dog",
+      "split": "test",
+      "donor": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "person|keyboard",
+      "split": "dev",
+      "donor": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "person|keyboard",
+      "split": "test",
+      "donor": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "person|kite",
+      "split": "dev",
+      "donor": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "person|kite",
+      "split": "test",
+      "donor": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "person|knife",
+      "split": "dev",
+      "donor": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "person|knife",
+      "split": "test",
+      "donor": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "person|laptop",
+      "split": "dev",
+      "donor": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "person|laptop",
+      "split": "test",
+      "donor": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "person|microwave",
+      "split": "dev",
+      "donor": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "person|microwave",
+      "split": "test",
+      "donor": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "potted plant|giraffe",
+      "split": "dev",
+      "donor": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "potted plant|giraffe",
+      "split": "test",
+      "donor": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "sheep|knife",
+      "split": "dev",
+      "donor": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "sheep|knife",
+      "split": "test",
+      "donor": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "couch|frisbee",
+      "split": "dev",
+      "donor": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "couch|frisbee",
+      "split": "test",
+      "donor": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "couch|handbag",
+      "split": "dev",
+      "donor": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "couch|handbag",
+      "split": "test",
+      "donor": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "couch|laptop",
+      "split": "dev",
+      "donor": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "couch|laptop",
+      "split": "test",
+      "donor": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "train|handbag",
+      "split": "dev",
+      "donor": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "train|handbag",
+      "split": "test",
+      "donor": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "train|kite",
+      "split": "dev",
+      "donor": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "train|kite",
+      "split": "test",
+      "donor": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "train|knife",
+      "split": "dev",
+      "donor": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "train|knife",
+      "split": "test",
+      "donor": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "train|laptop",
+      "split": "dev",
+      "donor": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "train|laptop",
+      "split": "test",
+      "donor": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "tv|laptop",
+      "split": "dev",
+      "donor": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "tv|laptop",
+      "split": "test",
+      "donor": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "apple|kite",
+      "split": "dev",
+      "donor": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "apple|kite",
+      "split": "test",
+      "donor": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "apple|laptop",
+      "split": "dev",
+      "donor": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "apple|laptop",
+      "split": "test",
+      "donor": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "backpack|handbag",
+      "split": "dev",
+      "donor": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "backpack|handbag",
+      "split": "test",
+      "donor": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "banana|frisbee",
+      "split": "dev",
+      "donor": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "banana|frisbee",
+      "split": "test",
+      "donor": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "baseball bat|knife",
+      "split": "dev",
+      "donor": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "baseball bat|knife",
+      "split": "test",
+      "donor": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "bear|giraffe",
+      "split": "dev",
+      "donor": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "bear|giraffe",
+      "split": "test",
+      "donor": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "bed|frisbee",
+      "split": "dev",
+      "donor": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "bed|frisbee",
+      "split": "test",
+      "donor": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "bed|handbag",
+      "split": "dev",
+      "donor": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "bed|handbag",
+      "split": "test",
+      "donor": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "bed|hot dog",
+      "split": "dev",
+      "donor": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "bed|hot dog",
+      "split": "test",
+      "donor": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "bed|laptop",
+      "split": "dev",
+      "donor": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "bed|laptop",
+      "split": "test",
+      "donor": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "bench|giraffe",
+      "split": "dev",
+      "donor": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "bench|giraffe",
+      "split": "test",
+      "donor": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "bench|handbag",
+      "split": "dev",
+      "donor": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "bench|handbag",
+      "split": "test",
+      "donor": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "bench|laptop",
+      "split": "dev",
+      "donor": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "bench|laptop",
+      "split": "test",
+      "donor": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "book|hair drier",
+      "split": "dev",
+      "donor": {
+        "distinct": 18,
+        "max_reuse": 3
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "book|hair drier",
+      "split": "test",
+      "donor": {
+        "distinct": 9,
+        "max_reuse": 5
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "bowl|giraffe",
+      "split": "dev",
+      "donor": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "bowl|giraffe",
+      "split": "test",
+      "donor": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "bowl|hot dog",
+      "split": "dev",
+      "donor": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "bowl|hot dog",
+      "split": "test",
+      "donor": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "broccoli|hot dog",
+      "split": "dev",
+      "donor": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "broccoli|hot dog",
+      "split": "test",
+      "donor": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "broccoli|laptop",
+      "split": "dev",
+      "donor": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "broccoli|laptop",
+      "split": "test",
+      "donor": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "cake|hot dog",
+      "split": "dev",
+      "donor": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "cake|hot dog",
+      "split": "test",
+      "donor": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "cake|knife",
+      "split": "dev",
+      "donor": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "cake|knife",
+      "split": "test",
+      "donor": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "carrot|giraffe",
+      "split": "dev",
+      "donor": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "carrot|giraffe",
+      "split": "test",
+      "donor": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "carrot|hot dog",
+      "split": "dev",
+      "donor": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "carrot|hot dog",
+      "split": "test",
+      "donor": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "cup|laptop",
+      "split": "dev",
+      "donor": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "cup|laptop",
+      "split": "test",
+      "donor": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "donut|hot dog",
+      "split": "dev",
+      "donor": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "donut|hot dog",
+      "split": "test",
+      "donor": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "elephant|giraffe",
+      "split": "dev",
+      "donor": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "elephant|giraffe",
+      "split": "test",
+      "donor": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "elephant|microwave",
+      "split": "dev",
+      "donor": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "elephant|microwave",
+      "split": "test",
+      "donor": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "fork|hot dog",
+      "split": "dev",
+      "donor": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "fork|hot dog",
+      "split": "test",
+      "donor": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "fork|knife",
+      "split": "dev",
+      "donor": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "fork|knife",
+      "split": "test",
+      "donor": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "airplane|frisbee",
+      "split": "dev",
+      "donor": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "airplane|frisbee",
+      "split": "test",
+      "donor": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "airplane|giraffe",
+      "split": "dev",
+      "donor": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "airplane|giraffe",
+      "split": "test",
+      "donor": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "airplane|hair drier",
+      "split": "dev",
+      "donor": {
+        "distinct": 18,
+        "max_reuse": 3
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "airplane|hair drier",
+      "split": "test",
+      "donor": {
+        "distinct": 9,
+        "max_reuse": 5
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "airplane|keyboard",
+      "split": "dev",
+      "donor": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "airplane|keyboard",
+      "split": "test",
+      "donor": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "airplane|knife",
+      "split": "dev",
+      "donor": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "airplane|knife",
+      "split": "test",
+      "donor": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "airplane|laptop",
+      "split": "dev",
+      "donor": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "airplane|laptop",
+      "split": "test",
+      "donor": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "bicycle|giraffe",
+      "split": "dev",
+      "donor": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "bicycle|giraffe",
+      "split": "test",
+      "donor": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "bicycle|keyboard",
+      "split": "dev",
+      "donor": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "bicycle|keyboard",
+      "split": "test",
+      "donor": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "bicycle|knife",
+      "split": "dev",
+      "donor": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "bicycle|knife",
+      "split": "test",
+      "donor": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "bicycle|microwave",
+      "split": "dev",
+      "donor": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "bicycle|microwave",
+      "split": "test",
+      "donor": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "boat|giraffe",
+      "split": "dev",
+      "donor": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "boat|giraffe",
+      "split": "test",
+      "donor": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "boat|hot dog",
+      "split": "dev",
+      "donor": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "boat|hot dog",
+      "split": "test",
+      "donor": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "boat|laptop",
+      "split": "dev",
+      "donor": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "boat|laptop",
+      "split": "test",
+      "donor": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "boat|microwave",
+      "split": "dev",
+      "donor": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "boat|microwave",
+      "split": "test",
+      "donor": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "bus|hot dog",
+      "split": "dev",
+      "donor": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "bus|hot dog",
+      "split": "test",
+      "donor": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "bus|keyboard",
+      "split": "dev",
+      "donor": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "bus|keyboard",
+      "split": "test",
+      "donor": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "bus|knife",
+      "split": "dev",
+      "donor": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "bus|knife",
+      "split": "test",
+      "donor": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "car|keyboard",
+      "split": "dev",
+      "donor": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "car|keyboard",
+      "split": "test",
+      "donor": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "cat|frisbee",
+      "split": "dev",
+      "donor": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "cat|frisbee",
+      "split": "test",
+      "donor": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "cat|giraffe",
+      "split": "dev",
+      "donor": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "cat|giraffe",
+      "split": "test",
+      "donor": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "cat|kite",
+      "split": "dev",
+      "donor": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "cat|kite",
+      "split": "test",
+      "donor": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "cow|hair drier",
+      "split": "dev",
+      "donor": {
+        "distinct": 18,
+        "max_reuse": 3
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "cow|hair drier",
+      "split": "test",
+      "donor": {
+        "distinct": 9,
+        "max_reuse": 5
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "cow|keyboard",
+      "split": "dev",
+      "donor": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "cow|keyboard",
+      "split": "test",
+      "donor": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "cow|knife",
+      "split": "dev",
+      "donor": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "cow|knife",
+      "split": "test",
+      "donor": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "dining table|giraffe",
+      "split": "dev",
+      "donor": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "dining table|giraffe",
+      "split": "test",
+      "donor": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "dog|giraffe",
+      "split": "dev",
+      "donor": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "dog|giraffe",
+      "split": "test",
+      "donor": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "horse|frisbee",
+      "split": "dev",
+      "donor": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "horse|frisbee",
+      "split": "test",
+      "donor": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "horse|giraffe",
+      "split": "dev",
+      "donor": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "horse|giraffe",
+      "split": "test",
+      "donor": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "horse|keyboard",
+      "split": "dev",
+      "donor": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "horse|keyboard",
+      "split": "test",
+      "donor": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "horse|kite",
+      "split": "dev",
+      "donor": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "horse|kite",
+      "split": "test",
+      "donor": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "horse|laptop",
+      "split": "dev",
+      "donor": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "horse|laptop",
+      "split": "test",
+      "donor": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "motorcycle|frisbee",
+      "split": "dev",
+      "donor": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "motorcycle|frisbee",
+      "split": "test",
+      "donor": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "motorcycle|keyboard",
+      "split": "dev",
+      "donor": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "motorcycle|keyboard",
+      "split": "test",
+      "donor": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "motorcycle|microwave",
+      "split": "dev",
+      "donor": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "motorcycle|microwave",
+      "split": "test",
+      "donor": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "potted plant|hair drier",
+      "split": "dev",
+      "donor": {
+        "distinct": 18,
+        "max_reuse": 3
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "potted plant|hair drier",
+      "split": "test",
+      "donor": {
+        "distinct": 9,
+        "max_reuse": 5
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "potted plant|kite",
+      "split": "dev",
+      "donor": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "potted plant|kite",
+      "split": "test",
+      "donor": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "sheep|giraffe",
+      "split": "dev",
+      "donor": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "sheep|giraffe",
+      "split": "test",
+      "donor": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "sheep|keyboard",
+      "split": "dev",
+      "donor": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "sheep|keyboard",
+      "split": "test",
+      "donor": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "sheep|kite",
+      "split": "dev",
+      "donor": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "sheep|kite",
+      "split": "test",
+      "donor": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "sheep|laptop",
+      "split": "dev",
+      "donor": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "sheep|laptop",
+      "split": "test",
+      "donor": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "couch|hair drier",
+      "split": "dev",
+      "donor": {
+        "distinct": 18,
+        "max_reuse": 3
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "couch|hair drier",
+      "split": "test",
+      "donor": {
+        "distinct": 9,
+        "max_reuse": 5
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "couch|kite",
+      "split": "dev",
+      "donor": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "couch|kite",
+      "split": "test",
+      "donor": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "train|hot dog",
+      "split": "dev",
+      "donor": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "train|hot dog",
+      "split": "test",
+      "donor": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "train|keyboard",
+      "split": "dev",
+      "donor": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "train|keyboard",
+      "split": "test",
+      "donor": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "tv|giraffe",
+      "split": "dev",
+      "donor": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "tv|giraffe",
+      "split": "test",
+      "donor": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "tv|hair drier",
+      "split": "dev",
+      "donor": {
+        "distinct": 18,
+        "max_reuse": 3
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "tv|hair drier",
+      "split": "test",
+      "donor": {
+        "distinct": 9,
+        "max_reuse": 5
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "tv|kite",
+      "split": "dev",
+      "donor": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "tv|kite",
+      "split": "test",
+      "donor": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "apple|hot dog",
+      "split": "dev",
+      "donor": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "apple|hot dog",
+      "split": "test",
+      "donor": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "backpack|hair drier",
+      "split": "dev",
+      "donor": {
+        "distinct": 18,
+        "max_reuse": 3
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "backpack|hair drier",
+      "split": "test",
+      "donor": {
+        "distinct": 9,
+        "max_reuse": 5
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "backpack|microwave",
+      "split": "dev",
+      "donor": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "backpack|microwave",
+      "split": "test",
+      "donor": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "banana|kite",
+      "split": "dev",
+      "donor": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "banana|kite",
+      "split": "test",
+      "donor": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "baseball bat|frisbee",
+      "split": "dev",
+      "donor": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "baseball bat|frisbee",
+      "split": "test",
+      "donor": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "baseball bat|hot dog",
+      "split": "dev",
+      "donor": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "baseball bat|hot dog",
+      "split": "test",
+      "donor": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "baseball bat|keyboard",
+      "split": "dev",
+      "donor": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "baseball bat|keyboard",
+      "split": "test",
+      "donor": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "baseball glove|frisbee",
+      "split": "dev",
+      "donor": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "baseball glove|frisbee",
+      "split": "test",
+      "donor": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "baseball glove|hot dog",
+      "split": "dev",
+      "donor": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "baseball glove|hot dog",
+      "split": "test",
+      "donor": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "baseball glove|kite",
+      "split": "dev",
+      "donor": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "baseball glove|kite",
+      "split": "test",
+      "donor": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "bear|frisbee",
+      "split": "dev",
+      "donor": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "bear|frisbee",
+      "split": "test",
+      "donor": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "bear|handbag",
+      "split": "dev",
+      "donor": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "bear|handbag",
+      "split": "test",
+      "donor": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "bear|knife",
+      "split": "dev",
+      "donor": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "bear|knife",
+      "split": "test",
+      "donor": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "bear|microwave",
+      "split": "dev",
+      "donor": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "bear|microwave",
+      "split": "test",
+      "donor": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "bed|giraffe",
+      "split": "dev",
+      "donor": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "bed|giraffe",
+      "split": "test",
+      "donor": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "bed|hair drier",
+      "split": "dev",
+      "donor": {
+        "distinct": 18,
+        "max_reuse": 3
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "bed|hair drier",
+      "split": "test",
+      "donor": {
+        "distinct": 9,
+        "max_reuse": 5
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "bench|hair drier",
+      "split": "dev",
+      "donor": {
+        "distinct": 18,
+        "max_reuse": 3
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "bench|hair drier",
+      "split": "test",
+      "donor": {
+        "distinct": 9,
+        "max_reuse": 5
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "bench|keyboard",
+      "split": "dev",
+      "donor": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "bench|keyboard",
+      "split": "test",
+      "donor": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "bench|microwave",
+      "split": "dev",
+      "donor": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "bench|microwave",
+      "split": "test",
+      "donor": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "book|frisbee",
+      "split": "dev",
+      "donor": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "book|frisbee",
+      "split": "test",
+      "donor": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "bowl|hair drier",
+      "split": "dev",
+      "donor": {
+        "distinct": 18,
+        "max_reuse": 3
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "bowl|hair drier",
+      "split": "test",
+      "donor": {
+        "distinct": 9,
+        "max_reuse": 5
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "bowl|kite",
+      "split": "dev",
+      "donor": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "bowl|kite",
+      "split": "test",
+      "donor": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "broccoli|keyboard",
+      "split": "dev",
+      "donor": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "broccoli|keyboard",
+      "split": "test",
+      "donor": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "cake|frisbee",
+      "split": "dev",
+      "donor": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "cake|frisbee",
+      "split": "test",
+      "donor": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "cake|kite",
+      "split": "dev",
+      "donor": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "cake|kite",
+      "split": "test",
+      "donor": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "carrot|handbag",
+      "split": "dev",
+      "donor": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "carrot|handbag",
+      "split": "test",
+      "donor": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "carrot|keyboard",
+      "split": "dev",
+      "donor": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "carrot|keyboard",
+      "split": "test",
+      "donor": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "carrot|microwave",
+      "split": "dev",
+      "donor": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "carrot|microwave",
+      "split": "test",
+      "donor": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "cell phone|hair drier",
+      "split": "dev",
+      "donor": {
+        "distinct": 18,
+        "max_reuse": 3
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "cell phone|hair drier",
+      "split": "test",
+      "donor": {
+        "distinct": 9,
+        "max_reuse": 5
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "cell phone|hot dog",
+      "split": "dev",
+      "donor": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "cell phone|hot dog",
+      "split": "test",
+      "donor": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "cell phone|kite",
+      "split": "dev",
+      "donor": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "cell phone|kite",
+      "split": "test",
+      "donor": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "clock|frisbee",
+      "split": "dev",
+      "donor": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "clock|frisbee",
+      "split": "test",
+      "donor": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "clock|hot dog",
+      "split": "dev",
+      "donor": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "clock|hot dog",
+      "split": "test",
+      "donor": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "clock|kite",
+      "split": "dev",
+      "donor": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "clock|kite",
+      "split": "test",
+      "donor": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "cup|kite",
+      "split": "dev",
+      "donor": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "cup|kite",
+      "split": "test",
+      "donor": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "donut|hair drier",
+      "split": "dev",
+      "donor": {
+        "distinct": 18,
+        "max_reuse": 3
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "donut|hair drier",
+      "split": "test",
+      "donor": {
+        "distinct": 9,
+        "max_reuse": 5
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "elephant|knife",
+      "split": "dev",
+      "donor": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "elephant|knife",
+      "split": "test",
+      "donor": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "fire hydrant|frisbee",
+      "split": "dev",
+      "donor": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "fire hydrant|frisbee",
+      "split": "test",
+      "donor": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "fire hydrant|hot dog",
+      "split": "dev",
+      "donor": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "fire hydrant|hot dog",
+      "split": "test",
+      "donor": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "fire hydrant|kite",
+      "split": "dev",
+      "donor": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "fire hydrant|kite",
+      "split": "test",
+      "donor": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "fire hydrant|microwave",
+      "split": "dev",
+      "donor": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "fire hydrant|microwave",
+      "split": "test",
+      "donor": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "fork|frisbee",
+      "split": "dev",
+      "donor": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "fork|frisbee",
+      "split": "test",
+      "donor": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "fork|microwave",
+      "split": "dev",
+      "donor": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    },
+    {
+      "kind": "vision",
+      "pair": "fork|microwave",
+      "split": "test",
+      "donor": {
+        "distinct": 40,
+        "max_reuse": 1
+      },
+      "host": {
+        "distinct": 40,
+        "max_reuse": 1
+      }
+    }
+  ]
+}
