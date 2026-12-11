@@ -1,7 +1,7 @@
 ---
 description: Implements and debugs experiment code, configs, tests, analysis and plots according to a spec.
 mode: all
-model: opencode-go/deepseek-v4-pro
+model: opencode/deepseek-v4.1-flash-free
 permission:
   edit:
     "*": allow

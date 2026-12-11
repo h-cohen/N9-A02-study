@@ -23,3 +23,4 @@ Run-sheet (Q0): at zero backward drift and a fixed latency budget, does sparse a
 ## Blockers / open questions
 - Official BEATs checkpoint identity still unverified (mirror sha recorded; optional user download to /data/hadar/n9-cow/ckpt/beats_official/).
 - Limitation to report: some pairs have few distinct sources (vision donor min 9, audio min 15).
+- Workers on FREE models until 2026-12-24 (paid OpenCode quota nearly used). Ask before using paid models.
