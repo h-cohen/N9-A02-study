@@ -72,13 +72,25 @@ def pack_states(V: torch.Tensor, pad: torch.Tensor, P: int, n_reg: int | None = 
 
 
 def _layer_merged(bb: Backbone, params: CowParams, layer: int, versions: torch.Tensor,
-                  lora_cache: dict):
-    cache: dict[tuple[str, int], tuple[torch.Tensor, torch.Tensor]] = {}
+                  lora_cache: dict, merge_mode: str = "merged"):
+    """Per-(key, version) projection for one layer.
+
+    Returns ``(W, b, adapters)`` tuples: for ``merge_mode='merged'`` ``W`` is
+    the merged ``W0 + sum B A`` and ``adapters`` is empty; for ``'onthefly'``
+    ``W`` is ``W0`` and ``adapters`` holds the active ``(A, B)`` (applied as
+    ``B(A(x))`` in ``_apply_proj``).
+    """
+    cache: dict[tuple[str, int], tuple] = {}
     present = sorted(set(versions.tolist()))
     for key in PROJ_KEYS:
         W0, b0 = bb.proj(layer, key)
         for s in present:
-            cache[(key, s)] = (merged_cached(params, key, W0, s, lora_cache), b0)
+            if merge_mode == "onthefly":
+                ads = (params.loras[key][:s] if params.adapter_mode == "cumulative"
+                       else [params.loras[key][s - 1]])
+                cache[(key, s)] = (W0, b0, ads)
+            else:
+                cache[(key, s)] = (merged_cached(params, key, W0, s, lora_cache), b0, ())
     return cache
 
 
@@ -87,8 +99,11 @@ def _apply_proj(merged, key: str, x: torch.Tensor, versions: torch.Tensor) -> to
     out = torch.empty((x.shape[0], out_dim), device=x.device, dtype=x.dtype)
     for s in sorted(set(versions.tolist())):
         idx = (versions == s).nonzero(as_tuple=True)[0]
-        W, b = merged[(key, s)]
-        out[idx] = F.linear(x[idx], W, b)
+        W, b, adapters = merged[(key, s)]
+        y = F.linear(x[idx], W, b)
+        for A, B in adapters:
+            y = y + F.linear(F.linear(x[idx], A), B)
+        out[idx] = y
     return out
 
 
@@ -130,8 +145,9 @@ def _attention(bb: Backbone, layer: int, x, versions, positions, allowed, merged
 
 def _versioned_layer(bb: Backbone, params: CowParams, layer: int,
                      x: torch.Tensor, versions: torch.Tensor, positions: torch.Tensor,
-                     allowed: torch.Tensor, lora_cache: dict) -> torch.Tensor:
-    merged = _layer_merged(bb, params, layer, versions, lora_cache)
+                     allowed: torch.Tensor, lora_cache: dict,
+                     merge_mode: str = "merged") -> torch.Tensor:
+    merged = _layer_merged(bb, params, layer, versions, lora_cache, merge_mode)
 
     if bb.pre_norm:
         # ViT: x = x + attn(norm1(x)); x = x + mlp(norm2(x))
@@ -159,7 +175,8 @@ def _versioned_layer(bb: Backbone, params: CowParams, layer: int,
 
 def versioned_states(bb: Backbone, params: CowParams, raw: torch.Tensor, V: torch.Tensor,
                      pad: torch.Tensor | None = None, perturb: torch.Tensor | None = None,
-                     exclude_registers: bool = False, n_reg: int | None = None):
+                     exclude_registers: bool = False, n_reg: int | None = None,
+                     merge_mode: str = "merged"):
     """Run the versioned pass and return the final packed states + metadata.
 
     Returns ``(x, positions, versions, is_reg, allowed, n_patch)`` where ``x``
@@ -190,7 +207,8 @@ def versioned_states(bb: Backbone, params: CowParams, raw: torch.Tensor, V: torc
 
     lora_cache = precompute_lora(params)
     for layer in range(bb.num_layers):
-        x = _versioned_layer(bb, params, layer, x, versions, positions, allowed, lora_cache)
+        x = _versioned_layer(bb, params, layer, x, versions, positions, allowed,
+                             lora_cache, merge_mode)
 
     fn = bb.final_norm()
     if fn is not None:
@@ -200,7 +218,8 @@ def versioned_states(bb: Backbone, params: CowParams, raw: torch.Tensor, V: torc
 
 def versioned_forward(bb: Backbone, params: CowParams, raw: torch.Tensor, V: torch.Tensor,
                       pad: torch.Tensor | None = None, head_mode: str = "register",
-                      perturb: torch.Tensor | None = None, exclude_registers: bool = False):
+                      perturb: torch.Tensor | None = None, exclude_registers: bool = False,
+                      merge_mode: str = "merged"):
     """Run the versioned pass and return ``[z_1, ..., z_P]`` logits.
 
     ``V`` is ``[1, n, P]`` bool; ``pad`` optional ``[1, n]`` bool; ``perturb``
@@ -209,7 +228,8 @@ def versioned_forward(bb: Backbone, params: CowParams, raw: torch.Tensor, V: tor
     ``[1, num_classes]`` tensors, one per phase.
     """
     x, positions, versions, is_reg, allowed, n_patch = versioned_states(
-        bb, params, raw, V, pad=pad, perturb=perturb, exclude_registers=exclude_registers)
+        bb, params, raw, V, pad=pad, perturb=perturb, exclude_registers=exclude_registers,
+        merge_mode=merge_mode)
     d = bb.dim
 
     # read outputs
@@ -219,7 +239,10 @@ def versioned_forward(bb: Backbone, params: CowParams, raw: torch.Tensor, V: tor
         if head_mode == "register":
             feat = reg_state
         elif head_mode == "pool":
-            idx = torch.nonzero(positions[:n_patch] != -1).squeeze(-1)
+            # mean over phase s's read set {h^(rho_s(k))_{k,L} : k visible to s}
+            # = exactly the patch keys phase s attends to, never other versions.
+            read = allowed[s - 1][:n_patch]
+            idx = torch.nonzero(read).squeeze(-1)
             feat = x[idx].mean(dim=0) if idx.numel() else torch.zeros(d, device=x.device)
         else:
             raise ValueError(head_mode)

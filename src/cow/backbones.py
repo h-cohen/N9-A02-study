@@ -56,7 +56,8 @@ class Backbone:
     def act(self, x: torch.Tensor) -> torch.Tensor:
         return F.gelu(x)
 
-    def register_init(self, gen: torch.Generator, scale: float) -> torch.Tensor:
+    def register_init(self, gen: torch.Generator, scale: float,
+                      dtype: torch.dtype = torch.float32) -> torch.Tensor:
         raise NotImplementedError
 
     def attention_bias(self, layer: int, q_pos: torch.Tensor, k_pos: torch.Tensor,
@@ -139,8 +140,14 @@ class BeatsBackbone(Backbone):
     def final_norm(self):
         return None
 
-    def register_init(self, gen, scale):
-        return torch.randn(self.dim, generator=gen) * scale
+    def register_init(self, gen: torch.Generator, scale: float,
+                      dtype: torch.dtype = torch.float32) -> torch.Tensor:
+        return torch.randn(self.dim, generator=gen, dtype=dtype) * scale
+
+    def act(self, x: torch.Tensor) -> torch.Tensor:
+        # BEATs uses the custom gelu (modules.py): F.gelu(x.float()).type_as(x),
+        # which is computed in fp32 even when the model runs in fp64.
+        return F.gelu(x.float()).type_as(x)
 
     def _bucket(self, rel: torch.Tensor) -> torch.Tensor:
         # Exact replica of backbone._relative_positions_bucket (bidirectional).
@@ -243,9 +250,9 @@ class VitBackbone(Backbone):
     def final_norm(self):
         return self.model.norm
 
-    def register_init(self, gen, scale):
-        base = (self.model.cls_token + self.model.pos_embed[:, 0]).reshape(self.dim)
-        return base + torch.randn(self.dim, generator=gen) * scale
+    def register_init(self, gen, scale, dtype: torch.dtype = torch.float32):
+        base = (self.model.cls_token + self.model.pos_embed[:, 0]).reshape(self.dim).to(dtype)
+        return base + torch.randn(self.dim, generator=gen, dtype=dtype) * scale
 
     def attention_bias(self, layer, q_pos, k_pos, q_scaled):
         return None

@@ -1,8 +1,9 @@
-"""Fixtures F0-F10 on both backbones.
+"""Fixtures F0-F10 + padding on both backbones.
 
-Uses small inputs (short waveform / 224 image) and a single draw so the suite
-stays fast.  The same checks run at full size and 3 draws via
-``experiments/E02_fixtures/run.py``.
+Equality fixtures pass/fail in float64 in their primary mode (cumulative +
+register); all their (adapter_mode, head_mode) combos are then checked in
+float32 (the exhaustive fp64 sweep runs in ``run.py``).  F7/F8/F10/PAD run in
+fp32.  Small inputs, one draw.
 """
 
 import os
@@ -37,18 +38,43 @@ def bb(request):
 
 
 @pytest.fixture(scope="session")
-def params(bb):
-    return make_params(bb, P=5, rank=16, num_classes=4, adapter_mode="cumulative", seed=0)
-
-
-@pytest.fixture(scope="session")
 def raw(bb):
     return fixtures.make_input(bb, 0, short=True)
 
 
-@pytest.mark.parametrize("fid", ["F0", "F1", "F2", "F3", "F4", "F5", "F6", "F7",
-                                 "F8", "F9", "F10"])
-def test_fixture(bb, params, raw, fid):
-    r, n = raw
-    out = fixtures.FIXTURES[fid](bb, params, r, n, seed=1)
-    assert out["pass"], out
+def _run(fn, bb, raw, n, seed, mode, head, dtype):
+    params = make_params(bb, P=5, rank=16, num_classes=4, adapter_mode=mode,
+                         seed=seed, dtype=dtype)
+    if head is None:
+        return fixtures.FIXTURES[fn](bb, params, raw, n, seed)
+    return fixtures.FIXTURES[fn](bb, params, raw, n, seed, head_mode=head)
+
+
+@pytest.mark.parametrize("fid", sorted(fixtures.FP64_FIXTURES))
+def test_equality_fp64(bb, raw, fid):
+    """Pass/fail at float64 (primary mode = first FIXTURE_MODES entry)."""
+    raw0, n = raw
+    mode, head = fixtures.FIXTURE_MODES[fid][0]
+    model = bb.model
+    model.double()
+    try:
+        r = _run(fid, bb, raw0.double(), n, 1, mode, head, torch.float64)
+    finally:
+        model.float()
+    assert r["pass"], (fid, r)
+
+
+@pytest.mark.parametrize("fid", ["F1", "F5", "F6", "F9"])
+def test_own_and_pool_modes(bb, raw, fid):
+    """All (adapter_mode, head_mode) combos in fp32."""
+    raw0, n = raw
+    for (mode, head) in fixtures.FIXTURE_MODES[fid]:
+        r = _run(fid, bb, raw0, n, 1, mode, head, torch.float32)
+        assert r["pass"], (fid, mode, head, r)
+
+
+@pytest.mark.parametrize("fid", ["F7", "F8", "F10", "PAD"])
+def test_exact_recorded(bb, raw, fid):
+    raw0, n = raw
+    r = _run(fid, bb, raw0, n, 1, "cumulative", None, torch.float32)
+    assert r["pass"], (fid, r)

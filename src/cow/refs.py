@@ -220,7 +220,8 @@ def _rho(Vn, k, r):
     return -1
 
 
-def ref_restricted(bb: Backbone, params: CowParams, raw: torch.Tensor, V: torch.Tensor, q: int):
+def ref_restricted(bb: Backbone, params: CowParams, raw: torch.Tensor, V: torch.Tensor, q: int,
+                   head_mode: str = "register"):
     """f_q(x; V^{<=q}) with an explicit read rule (for F1, part B)."""
     h0, pad, positions = bb.front_end(raw)
     B, n, d = h0.shape
@@ -253,6 +254,11 @@ def ref_restricted(bb: Backbone, params: CowParams, raw: torch.Tensor, V: torch.
     phase_keys = {r: torch.tensor(v) for r, v in phase_keys.items()}
 
     x = _run_phases(bb, params, h0, states, phase_queries, phase_keys)
+    if head_mode == "pool":
+        k_idx = phase_keys[q]
+        k_idx = k_idx[k_idx < n_patch]                 # patch states only (read set)
+        feat = x[k_idx].mean(dim=0) if k_idx.numel() else torch.zeros(x.shape[1], device=x.device)
+        return params.heads[q - 1](feat.unsqueeze(0))
     reg_state = x[n_patch + (q - 1)]
     return params.heads[q - 1](reg_state.unsqueeze(0))
 

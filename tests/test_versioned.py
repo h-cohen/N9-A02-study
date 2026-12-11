@@ -80,3 +80,26 @@ def test_pack_states_counts():
     r1 = allowed[0]
     assert int(r1.sum()) == 3
     assert int(r1[n_patch:].sum()) == 1
+
+
+def test_pool_read_set_excludes_other_versions():
+    """The pool head reads only phase r's read set {h^(rho_r(k))}, never other
+    versions.  A fork adds a second version at a position; phase 1's read set
+    still contains exactly one state per position (the version-1 state)."""
+    from cow.versioned import pack_states
+    # 2 positions, P=2: pos0 {1,2} (forked), pos1 {1}
+    V = torch.zeros(2, 2, dtype=torch.bool)
+    V[0, 0] = True
+    V[0, 1] = True
+    V[1, 0] = True
+    pad = torch.zeros(2, dtype=torch.bool)
+    pos, vers, is_reg, allowed, n_patch = pack_states(V, pad, 2)
+    # packed patch states: [pos0{v1}, pos0{v2}, pos1{v1}]
+    assert n_patch == 3
+    assert vers[:n_patch].tolist() == [1, 2, 1]
+    # phase 1 read set = {pos0{v1}, pos1{v1}} -- NOT pos0{v2}
+    read1 = allowed[0][:n_patch]
+    assert read1.tolist() == [True, False, True]
+    # phase 2 read set = {pos0{v2}, pos1{v1}}
+    read2 = allowed[1][:n_patch]
+    assert read2.tolist() == [False, True, True]

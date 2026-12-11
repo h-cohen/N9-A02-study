@@ -140,10 +140,12 @@ def make_params(
     adapter_mode: str,
     seed: int,
     scale: float = 0.02,
+    dtype: torch.dtype = torch.float32,
 ) -> CowParams:
     """Random per-phase parameters for the fixtures (LoRA / registers / heads).
 
     ``backbone`` provides ``dim``, ``ffn_dim`` and ``register_init(gen)``.
+    ``dtype`` selects float32 (reported) or float64 (pass/fail).
     """
     g = torch.Generator().manual_seed(seed)
     dim = backbone.dim
@@ -153,12 +155,12 @@ def make_params(
     for _ in range(P):
         for key in PROJ_KEYS:
             out_d, in_d = proj_dims(key, dim, ffn_dim)
-            A = torch.randn(rank, in_d, generator=g) * scale
-            B = torch.randn(out_d, rank, generator=g) * scale
+            A = torch.randn(rank, in_d, generator=g, dtype=dtype) * scale
+            B = torch.randn(out_d, rank, generator=g, dtype=dtype) * scale
             loras[key].append((A, B))
 
-    registers = [backbone.register_init(g, scale) for _ in range(P)]
-    heads = nn.ModuleList([Head(dim, num_classes) for _ in range(P)])
+    registers = [backbone.register_init(g, scale, dtype) for _ in range(P)]
+    heads = nn.ModuleList([Head(dim, num_classes).to(dtype) for _ in range(P)])
     # Randomize the head weights with the same generator.
     for h in heads:
         with torch.no_grad():
@@ -166,3 +168,17 @@ def make_params(
                 p.normal_(generator=g).mul_(scale)
 
     return CowParams(P, rank, dim, ffn_dim, num_classes, adapter_mode, loras, registers, heads)
+
+
+def truncate_params(params: CowParams, q: int) -> CowParams:
+    """A separate model instance with only phases <= q (the end-of-phase-q model).
+
+    Shares the phase 1..q values (LoRA / register / head) with ``params``.
+    """
+    return CowParams(
+        q, params.rank, params.dim, params.ffn_dim, params.num_classes,
+        params.adapter_mode,
+        {k: [list(t) for t in v[:q]] for k, v in params.loras.items()},
+        [r.clone() for r in params.registers[:q]],
+        nn.ModuleList(list(params.heads)[:q]),
+    )

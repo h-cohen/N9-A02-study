@@ -30,7 +30,8 @@ F0 determinism; all-visible restricted attention equals unrestricted (≤1e-6); 
 Run every fixture on both backbones, with random inputs (BEATs: random 10 s waveform; ViT: random 224 image), 3 random draws each, P=5 unless stated. For F1/F5/F6/F9 use random maps with mixed reuse/fork/claim at a moderate fork rate (~10% of positions per phase), including one draw where a claim makes some position invisible to phase 1.
 
 ## Settings
-- Seeds: 0, 1, 2. Precision: fp32 for all equality fixtures; F8 latency in both fp32 and the planned training dtype (bf16), both reported.
+- Seeds: 0, 1, 2. Precision (amended after review round 1): equality fixtures run in **float64** as the pass/fail check at the spec tolerances (exact identities should then hold to about 1e-12); fp32 max diffs are reported alongside, for information. F8 latency in fp32 and bf16, both reported.
+- Run the equality fixtures in both adapter modes (cumulative, own) and both head modes (register, pool).
 - Determinism: strict flags as in tests/test_backbones.py. Bitwise rates reported separately (Z5).
 - Compute: CPU for the equality fixtures if no GPU is idle. F8 latency only on a GPU that is idle for the whole measurement, with at least one other GPU left idle (AGENTS.md). Also fix the E00 GPU-test skip condition to require at least 2 idle GPUs.
 

@@ -1,7 +1,7 @@
 
 # Research template
 .env
-data/
+/data/
 experiments/*/runs/
 experiments/.agent_logs/
 wandb/
@@ -14,3 +14,4 @@ wandb/
 __pycache__/
 *.pyc
 .pytest_cache/
+experiments/E01_compositions/smoke/

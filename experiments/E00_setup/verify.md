@@ -332,3 +332,56 @@ mirror is **unverified**. Closing this needs a browser-based OneDrive download
 decision point (3) above.
 
 > **Note (orchestrator, after review round 2):** the CoW-local edit at `src/cow/beats/backbone.py:135-137` shifted that file by +2 lines. Every `backbone.py` line reference at or after 135 in this file is 2 lower than the current code (e.g. first attention is `:251`). Reference: upstream microsoft/unilm@31c5b904.
+
+---
+
+## FSD50K extraction
+
+**Claim.** The official FSD50K (Zenodo 4060432) dev + eval audio, vocabulary,
+ground truth and metadata are on disk, byte-identical to the source, and the
+counts match the dataset card (dev 40,966 / eval 10,231 clips, 200 classes).
+
+**Primary source.** `https://zenodo.org/api/records/4060432` (record metadata,
+`files[].checksum`), fetched 2026-12-10T23:48Z; `FSD50K.ground_truth/vocabulary.csv`;
+`FSD50K.ground_truth/{dev,eval}.csv`; `FSD50K.doc/LICENSE-DATASET`.
+
+**MD5 — all 11 downloaded files match the record** (`md5sum` vs `files[].checksum`):
+`dev_audio.z01` faa7cf4c…, `.z02` 8f9b6615…, `.z03` 1196ef47…, `.z04` d088ac4e…,
+`.z05` 81356521…, `dev_audio.zip` c480d119…; `eval_audio.z01` 3090670e…,
+`eval_audio.zip` 6fa47636…; `ground_truth.zip` ca27382c…, `metadata.zip` b9ea0c82…,
+`doc.zip` 3516162b…. No mismatch, nothing re-downloaded.
+
+**Why extraction had failed.** Python `zipfile` cannot read Info-ZIP *split*
+archives (`BadZipFile: zipfiles that span multiple disks are not supported`). The
+`FSD50K.dev_audio.full.zip` left by the download run was a plain `cat` of the six
+parts: it keeps the split markers (EOCD `disk=5`, `cddisk=5`) and per-disk
+central-directory offsets, so it is not a valid single-file archive — Info-ZIP
+`zip -T` rejects it too (`cannot update a split archive`). Fix: rebuild both full
+archives with `zip -s 0 <base>.zip --out <base>.full.zip`, then `zip -T` them
+(CRC of every member re-read) before extracting. No split part was modified or
+removed.
+
+**Result.** Extracted into `$N9_DATA/fsd50k/` (`/data/hadar/n9-cow/data/fsd50k/`):
+
+| item | check | value |
+|---|---|---|
+| `FSD50K.dev_audio/` | `*.wav` count | **40,966** (expected 40,966) |
+| `FSD50K.eval_audio/` | `*.wav` count | **10,231** (expected 10,231) |
+| `FSD50K.ground_truth/vocabulary.csv` | data rows | **200** classes (index 0–199) |
+| `FSD50K.ground_truth/dev.csv` / `eval.csv` | rows incl. header | 40,967 / 10,232 |
+| zero-byte or unreadable wavs | `find -size 0`, `wave.open` spot-check | 0; spot-checks 44.1 kHz mono, 3.5–10.6 s |
+| rebuilt `dev_audio.full.zip` / `eval_audio.full.zip` | `zip -T` | OK (18,413,167,867 / 6,258,939,299 B) |
+
+Also extracted: `FSD50K.metadata/` (clip info JSON, collection vocab, pnp ratings),
+`FSD50K.ground_truth/`, `FSD50K.doc/` (README + `LICENSE-DATASET`). Disk: 79 GB
+total (46 GB archives kept + 24 GB dev audio + 8.3 GB eval audio + 34 MB metadata).
+Run log: `experiments/E00_setup/runs/E00_setup_20261210-2350_extract_fsd50k/log.txt`.
+
+**Licence.** `FSD50K.doc/LICENSE-DATASET:2-3`: "FSD50K as a whole is released
+under … Attribution 4.0 International (CC BY 4.0)". Audio is Freesound-sourced;
+per-clip licences are in `FSD50K.metadata/` (`pp_pnp_ratings_FSD50K.json`,
+`collection/collection_{dev,eval}.csv`) — relevant to VERIFY item 5/6.
+
+**Matches spec?** Yes: the §Data FSD50K line is satisfied (official dev + eval +
+vocabulary + ground truth under `$N9_DATA/fsd50k/`), and VERIFY item 5's class
+count (200) is confirmed from the shipped vocabulary. No class choice made.
