@@ -27,4 +27,4 @@ Q0: at zero backward drift and a fixed latency budget, does sparse access to his
 - None blocking. Waiting on the user at the E03 stop: audio adaptation probe? O-fit replacement for CoW-FC?
 - E02b packed inference is required before any latency claim (reference pass 36-150x frozen).
 - Workers: implement + ops on opencode-go/deepseek-v4.1-flash, review on opencode-go/minimax-m3.1-flash (the user's choice; monthly quota resets 2026-12-24).
-- Not pushed: commits after 69e409c are local only, until the user approves a push.
+- Pushed: origin/main = dcc052b (2026-12-14).
