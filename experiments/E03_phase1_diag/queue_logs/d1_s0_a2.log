@@ -1,0 +1,28 @@
+warning: Found both a `uv.toml` file and a `[tool.uv]` section in an adjacent `pyproject.toml`. The following fields from `[tool.uv]` will be ignored in favor of the `uv.toml` file:
+- index
+/home/hadar/projects/N9-A02/N9-A02-study/.venv/lib/python3.12/site-packages/torch/nn/utils/weight_norm.py:143: FutureWarning: `torch.nn.utils.weight_norm` is deprecated in favor of `torch.nn.utils.parametrizations.weight_norm`.
+  WeightNorm.apply(module, name, dim)
+
+DIAG FAILED: OutOfMemoryError: CUDA out of memory. Tried to allocate 8.65 GiB. GPU 0 has a total capacity of 44.42 GiB of which 250.69 MiB is free. Including non-PyTorch memory, this process has 44.17 GiB memory in use. Of the allocated memory 43.77 GiB is allocated by PyTorch, and 54.13 MiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://pytorch.org/docs/stable/notes/cuda.html#environment-variables)
+Traceback (most recent call last):
+  File "/home/hadar/projects/N9-A02/N9-A02-study/experiments/E03_phase1_diag/diag.py", line 831, in <module>
+    main()
+  File "/home/hadar/projects/N9-A02/N9-A02-study/experiments/E03_phase1_diag/diag.py", line 723, in main
+    metrics = run_d1(args, streams)
+              ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hadar/projects/N9-A02/N9-A02-study/experiments/E03_phase1_diag/diag.py", line 805, in run_d1
+    rep = D1.run_d1(bb, modelA, ofit, pairs, device=args.device,
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hadar/projects/N9-A02/N9-A02-study/src/cow/diag/d1.py", line 148, in run_d1
+    base_full = full_attention_adapted_batch(bb, p2_zero, h0, claim)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hadar/projects/N9-A02/N9-A02-study/src/cow/diag/common.py", line 166, in full_attention_adapted_batch
+    q, k, v = proj("q", xa), proj("k", xa), proj("v", xa)
+              ^^^^^^^^^^^^^
+  File "/home/hadar/projects/N9-A02/N9-A02-study/src/cow/diag/common.py", line 164, in proj
+    return _adapt_proj(params, cache1, cache2, layer, key, bb, inp, claim_full)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hadar/projects/N9-A02/N9-A02-study/src/cow/diag/common.py", line 129, in _adapt_proj
+    return y1 + (y2 - y1) * claim.unsqueeze(-1).to(y1.dtype)
+                ~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+torch.OutOfMemoryError: CUDA out of memory. Tried to allocate 8.65 GiB. GPU 0 has a total capacity of 44.42 GiB of which 250.69 MiB is free. Including non-PyTorch memory, this process has 44.17 GiB memory in use. Of the allocated memory 43.77 GiB is allocated by PyTorch, and 54.13 MiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://pytorch.org/docs/stable/notes/cuda.html#environment-variables)

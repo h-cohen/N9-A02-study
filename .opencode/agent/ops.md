@@ -1,7 +1,7 @@
 ---
 description: Launches, monitors and records experiment runs; parses logs and results into compact digests.
 mode: all
-model: opencode/deepseek-v4.1-flash-free
+model: opencode-go/deepseek-v4.1-flash
 permission:
   edit:
     "*": deny

@@ -1,0 +1,24 @@
+{
+  "audio": {
+    "dir": "/data/hadar/n9-cow/data/derived/E03/audio16k",
+    "n": 17009,
+    "n_built": 14954,
+    "gb": 6.84,
+    "build_seconds": 2032.8
+  },
+  "total_seconds": 2077.6,
+  "vision_train": {
+    "path": "/data/hadar/n9-cow/data/derived/E03/cache/vision_train.npy",
+    "n": 95168,
+    "bytes": 14325448832,
+    "gb": 14.33,
+    "build_seconds": 38.4
+  },
+  "vision_dev": {
+    "path": "/data/hadar/n9-cow/data/derived/E03/cache/vision_dev.npy",
+    "n": 12039,
+    "bytes": 1812206720,
+    "gb": 1.81,
+    "build_seconds": 6.4
+  }
+}

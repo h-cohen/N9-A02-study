@@ -1,0 +1,11 @@
+warning: Found both a `uv.toml` file and a `[tool.uv]` section in an adjacent `pyproject.toml`. The following fields from `[tool.uv]` will be ignored in favor of the `uv.toml` file:
+- index
+[  30.3s] vision/A seed=0 n_train=95168 n_dev=12039 n_tokens=196
+/home/hadar/projects/N9-A02/N9-A02-study/src/cow/train/data.py:220: UserWarning: The given NumPy array is not writable, and PyTorch does not support non-writable tensors. This means writing to this tensor will result in undefined behavior. You may want to copy the array to protect its data or make it writable before converting it to a tensor. This type of warning will be suppressed for the rest of this program. (Triggered internally at /pytorch/torch/csrc/utils/tensor_numpy.cpp:203.)
+  x = torch.from_numpy(np.ascontiguousarray(img224)).permute(2, 0, 1).float() / 255.0
+{
+  "run_id": "E03_phase1_diag_20261211-2011_visionA_s0",
+  "status": "ok",
+  "best_dev_map": 0.7961668881983408,
+  "duration_sec": 26852.8
+}

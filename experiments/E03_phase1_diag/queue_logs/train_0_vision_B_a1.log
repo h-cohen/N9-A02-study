@@ -1,0 +1,312 @@
+warning: Found both a `uv.toml` file and a `[tool.uv]` section in an adjacent `pyproject.toml`. The following fields from `[tool.uv]` will be ignored in favor of the `uv.toml` file:
+- index
+[  20.6s] vision/B seed=0 n_train=95168 n_dev=12039 n_tokens=196
+/home/hadar/projects/N9-A02/N9-A02-study/src/cow/train/data.py:220: UserWarning: The given NumPy array is not writable, and PyTorch does not support non-writable tensors. This means writing to this tensor will result in undefined behavior. You may want to copy the array to protect its data or make it writable before converting it to a tensor. This type of warning will be suppressed for the rest of this program. (Triggered internally at /pytorch/torch/csrc/utils/tensor_numpy.cpp:203.)
+  x = torch.from_numpy(np.ascontiguousarray(img224)).permute(2, 0, 1).float() / 255.0
+[E03_phase1_diag_20261212-0430_visionB_s0] start variant=B epochs=20 steps/epoch=2974 inputs=synchronous
+[E03_phase1_diag_20261212-0430_visionB_s0] epoch 1/20 batch 200/2974 1s 0.004 s/batch loss 0.3186
+[E03_phase1_diag_20261212-0430_visionB_s0] epoch 1/20 batch 400/2974 1s 0.003 s/batch loss 0.2196
+[E03_phase1_diag_20261212-0430_visionB_s0] epoch 1/20 batch 600/2974 2s 0.003 s/batch loss 0.1794
+[E03_phase1_diag_20261212-0430_visionB_s0] epoch 1/20 batch 800/2974 3s 0.003 s/batch loss 0.1575
+[E03_phase1_diag_20261212-0430_visionB_s0] epoch 1/20 batch 1000/2974 3s 0.003 s/batch loss 0.1440
+[E03_phase1_diag_20261212-0430_visionB_s0] epoch 1/20 batch 1200/2974 4s 0.003 s/batch loss 0.1352
+[E03_phase1_diag_20261212-0430_visionB_s0] epoch 1/20 batch 1400/2974 4s 0.003 s/batch loss 0.1285
+[E03_phase1_diag_20261212-0430_visionB_s0] epoch 1/20 batch 1600/2974 5s 0.003 s/batch loss 0.1238
+[E03_phase1_diag_20261212-0430_visionB_s0] epoch 1/20 batch 1800/2974 6s 0.003 s/batch loss 0.1199
+[E03_phase1_diag_20261212-0430_visionB_s0] epoch 1/20 batch 2000/2974 6s 0.003 s/batch loss 0.1168
+[E03_phase1_diag_20261212-0430_visionB_s0] epoch 1/20 batch 2200/2974 7s 0.003 s/batch loss 0.1142
+[E03_phase1_diag_20261212-0430_visionB_s0] epoch 1/20 batch 2400/2974 7s 0.003 s/batch loss 0.1119
+[E03_phase1_diag_20261212-0430_visionB_s0] epoch 1/20 batch 2600/2974 8s 0.003 s/batch loss 0.1100
+[E03_phase1_diag_20261212-0430_visionB_s0] epoch 1/20 batch 2800/2974 9s 0.003 s/batch loss 0.1085
+[E03_phase1_diag_20261212-0430_visionB_s0] epoch 1/20 done loss 0.1073 dev_mAP 0.6767 wall 9.2s best 0.6767@1
+[E03_phase1_diag_20261212-0430_visionB_s0] epoch 2/20 batch 200/2974 1s 0.003 s/batch loss 0.0832
+[E03_phase1_diag_20261212-0430_visionB_s0] epoch 2/20 batch 400/2974 1s 0.003 s/batch loss 0.0835
+[E03_phase1_diag_20261212-0430_visionB_s0] epoch 2/20 batch 600/2974 2s 0.003 s/batch loss 0.0828
+[E03_phase1_diag_20261212-0430_visionB_s0] epoch 2/20 batch 800/2974 3s 0.003 s/batch loss 0.0828
+[E03_phase1_diag_20261212-0430_visionB_s0] epoch 2/20 batch 1000/2974 3s 0.003 s/batch loss 0.0828
+[E03_phase1_diag_20261212-0430_visionB_s0] epoch 2/20 batch 1200/2974 4s 0.003 s/batch loss 0.0832
+[E03_phase1_diag_20261212-0430_visionB_s0] epoch 2/20 batch 1400/2974 4s 0.003 s/batch loss 0.0831
+[E03_phase1_diag_20261212-0430_visionB_s0] epoch 2/20 batch 1600/2974 5s 0.003 s/batch loss 0.0832
+[E03_phase1_diag_20261212-0430_visionB_s0] epoch 2/20 batch 1800/2974 6s 0.003 s/batch loss 0.0834
+[E03_phase1_diag_20261212-0430_visionB_s0] epoch 2/20 batch 2000/2974 6s 0.003 s/batch loss 0.0834
+[E03_phase1_diag_20261212-0430_visionB_s0] epoch 2/20 batch 2200/2974 7s 0.003 s/batch loss 0.0834
+[E03_phase1_diag_20261212-0430_visionB_s0] epoch 2/20 batch 2400/2974 7s 0.003 s/batch loss 0.0832
+[E03_phase1_diag_20261212-0430_visionB_s0] epoch 2/20 batch 2600/2974 8s 0.003 s/batch loss 0.0832
+[E03_phase1_diag_20261212-0430_visionB_s0] epoch 2/20 batch 2800/2974 8s 0.003 s/batch loss 0.0833
+[E03_phase1_diag_20261212-0430_visionB_s0] epoch 2/20 done loss 0.0831 dev_mAP 0.6933 wall 8.9s best 0.6933@2
+[E03_phase1_diag_20261212-0430_visionB_s0] epoch 3/20 batch 200/2974 1s 0.003 s/batch loss 0.0763
+[E03_phase1_diag_20261212-0430_visionB_s0] epoch 3/20 batch 400/2974 1s 0.003 s/batch loss 0.0766
+[E03_phase1_diag_20261212-0430_visionB_s0] epoch 3/20 batch 600/2974 2s 0.003 s/batch loss 0.0767
+[E03_phase1_diag_20261212-0430_visionB_s0] epoch 3/20 batch 800/2974 2s 0.003 s/batch loss 0.0767
+[E03_phase1_diag_20261212-0430_visionB_s0] epoch 3/20 batch 1000/2974 3s 0.003 s/batch loss 0.0771
+[E03_phase1_diag_20261212-0430_visionB_s0] epoch 3/20 batch 1200/2974 3s 0.003 s/batch loss 0.0772
+[E03_phase1_diag_20261212-0430_visionB_s0] epoch 3/20 batch 1400/2974 4s 0.003 s/batch loss 0.0772
+[E03_phase1_diag_20261212-0430_visionB_s0] epoch 3/20 batch 1600/2974 5s 0.003 s/batch loss 0.0773
+[E03_phase1_diag_20261212-0430_visionB_s0] epoch 3/20 batch 1800/2974 5s 0.003 s/batch loss 0.0775
+[E03_phase1_diag_20261212-0430_visionB_s0] epoch 3/20 batch 2000/2974 6s 0.003 s/batch loss 0.0775
+[E03_phase1_diag_20261212-0430_visionB_s0] epoch 3/20 batch 2200/2974 6s 0.003 s/batch loss 0.0776
+[E03_phase1_diag_20261212-0430_visionB_s0] epoch 3/20 batch 2400/2974 7s 0.003 s/batch loss 0.0777
+[E03_phase1_diag_20261212-0430_visionB_s0] epoch 3/20 batch 2600/2974 8s 0.003 s/batch loss 0.0776
+[E03_phase1_diag_20261212-0430_visionB_s0] epoch 3/20 batch 2800/2974 8s 0.003 s/batch loss 0.0778
+[E03_phase1_diag_20261212-0430_visionB_s0] epoch 3/20 done loss 0.0778 dev_mAP 0.7005 wall 8.6s best 0.7005@3
+[E03_phase1_diag_20261212-0430_visionB_s0] epoch 4/20 batch 200/2974 1s 0.003 s/batch loss 0.0705
+[E03_phase1_diag_20261212-0430_visionB_s0] epoch 4/20 batch 400/2974 1s 0.003 s/batch loss 0.0712
+[E03_phase1_diag_20261212-0430_visionB_s0] epoch 4/20 batch 600/2974 2s 0.003 s/batch loss 0.0722
+[E03_phase1_diag_20261212-0430_visionB_s0] epoch 4/20 batch 800/2974 2s 0.003 s/batch loss 0.0723
+[E03_phase1_diag_20261212-0430_visionB_s0] epoch 4/20 batch 1000/2974 3s 0.003 s/batch loss 0.0723
+[E03_phase1_diag_20261212-0430_visionB_s0] epoch 4/20 batch 1200/2974 4s 0.003 s/batch loss 0.0725
+[E03_phase1_diag_20261212-0430_visionB_s0] epoch 4/20 batch 1400/2974 4s 0.003 s/batch loss 0.0726
+[E03_phase1_diag_20261212-0430_visionB_s0] epoch 4/20 batch 1600/2974 5s 0.003 s/batch loss 0.0726
+[E03_phase1_diag_20261212-0430_visionB_s0] epoch 4/20 batch 1800/2974 5s 0.003 s/batch loss 0.0726
+[E03_phase1_diag_20261212-0430_visionB_s0] epoch 4/20 batch 2000/2974 6s 0.003 s/batch loss 0.0726
+[E03_phase1_diag_20261212-0430_visionB_s0] epoch 4/20 batch 2200/2974 6s 0.003 s/batch loss 0.0728
+[E03_phase1_diag_20261212-0430_visionB_s0] epoch 4/20 batch 2400/2974 7s 0.003 s/batch loss 0.0730
+[E03_phase1_diag_20261212-0430_visionB_s0] epoch 4/20 batch 2600/2974 8s 0.003 s/batch loss 0.0731
+[E03_phase1_diag_20261212-0430_visionB_s0] epoch 4/20 batch 2800/2974 8s 0.003 s/batch loss 0.0731
+[E03_phase1_diag_20261212-0430_visionB_s0] epoch 4/20 done loss 0.0733 dev_mAP 0.6994 wall 8.7s best 0.7005@3
+[E03_phase1_diag_20261212-0430_visionB_s0] epoch 5/20 batch 200/2974 1s 0.003 s/batch loss 0.0658
+[E03_phase1_diag_20261212-0430_visionB_s0] epoch 5/20 batch 400/2974 1s 0.003 s/batch loss 0.0654
+[E03_phase1_diag_20261212-0430_visionB_s0] epoch 5/20 batch 600/2974 2s 0.003 s/batch loss 0.0659
+[E03_phase1_diag_20261212-0430_visionB_s0] epoch 5/20 batch 800/2974 2s 0.003 s/batch loss 0.0665
+[E03_phase1_diag_20261212-0430_visionB_s0] epoch 5/20 batch 1000/2974 3s 0.003 s/batch loss 0.0667
+[E03_phase1_diag_20261212-0430_visionB_s0] epoch 5/20 batch 1200/2974 4s 0.003 s/batch loss 0.0672
+[E03_phase1_diag_20261212-0430_visionB_s0] epoch 5/20 batch 1400/2974 4s 0.003 s/batch loss 0.0673
+[E03_phase1_diag_20261212-0430_visionB_s0] epoch 5/20 batch 1600/2974 5s 0.003 s/batch loss 0.0674
+[E03_phase1_diag_20261212-0430_visionB_s0] epoch 5/20 batch 1800/2974 5s 0.003 s/batch loss 0.0674
+[E03_phase1_diag_20261212-0430_visionB_s0] epoch 5/20 batch 2000/2974 6s 0.003 s/batch loss 0.0677
+[E03_phase1_diag_20261212-0430_visionB_s0] epoch 5/20 batch 2200/2974 6s 0.003 s/batch loss 0.0679
+[E03_phase1_diag_20261212-0430_visionB_s0] epoch 5/20 batch 2400/2974 7s 0.003 s/batch loss 0.0680
+[E03_phase1_diag_20261212-0430_visionB_s0] epoch 5/20 batch 2600/2974 8s 0.003 s/batch loss 0.0681
+[E03_phase1_diag_20261212-0430_visionB_s0] epoch 5/20 batch 2800/2974 8s 0.003 s/batch loss 0.0683
+[E03_phase1_diag_20261212-0430_visionB_s0] epoch 5/20 done loss 0.0684 dev_mAP 0.6953 wall 8.7s best 0.7005@3
+[E03_phase1_diag_20261212-0430_visionB_s0] epoch 6/20 batch 200/2974 1s 0.003 s/batch loss 0.0592
+[E03_phase1_diag_20261212-0430_visionB_s0] epoch 6/20 batch 400/2974 1s 0.003 s/batch loss 0.0603
+[E03_phase1_diag_20261212-0430_visionB_s0] epoch 6/20 batch 600/2974 2s 0.003 s/batch loss 0.0611
+[E03_phase1_diag_20261212-0430_visionB_s0] epoch 6/20 batch 800/2974 2s 0.003 s/batch loss 0.0615
+[E03_phase1_diag_20261212-0430_visionB_s0] epoch 6/20 batch 1000/2974 3s 0.003 s/batch loss 0.0617
+[E03_phase1_diag_20261212-0430_visionB_s0] epoch 6/20 batch 1200/2974 4s 0.003 s/batch loss 0.0618
+[E03_phase1_diag_20261212-0430_visionB_s0] epoch 6/20 batch 1400/2974 4s 0.003 s/batch loss 0.0620
+[E03_phase1_diag_20261212-0430_visionB_s0] epoch 6/20 batch 1600/2974 5s 0.003 s/batch loss 0.0621
+[E03_phase1_diag_20261212-0430_visionB_s0] epoch 6/20 batch 1800/2974 5s 0.003 s/batch loss 0.0622
+[E03_phase1_diag_20261212-0430_visionB_s0] epoch 6/20 batch 2000/2974 6s 0.003 s/batch loss 0.0622
+[E03_phase1_diag_20261212-0430_visionB_s0] epoch 6/20 batch 2200/2974 6s 0.003 s/batch loss 0.0624
+[E03_phase1_diag_20261212-0430_visionB_s0] epoch 6/20 batch 2400/2974 7s 0.003 s/batch loss 0.0625
+[E03_phase1_diag_20261212-0430_visionB_s0] epoch 6/20 batch 2600/2974 8s 0.003 s/batch loss 0.0625
+[E03_phase1_diag_20261212-0430_visionB_s0] epoch 6/20 batch 2800/2974 8s 0.003 s/batch loss 0.0627
+[E03_phase1_diag_20261212-0430_visionB_s0] epoch 6/20 done loss 0.0628 dev_mAP 0.6914 wall 8.7s best 0.7005@3
+[E03_phase1_diag_20261212-0430_visionB_s0] epoch 7/20 batch 200/2974 1s 0.003 s/batch loss 0.0543
+[E03_phase1_diag_20261212-0430_visionB_s0] epoch 7/20 batch 400/2974 1s 0.003 s/batch loss 0.0546
+[E03_phase1_diag_20261212-0430_visionB_s0] epoch 7/20 batch 600/2974 2s 0.003 s/batch loss 0.0546
+[E03_phase1_diag_20261212-0430_visionB_s0] epoch 7/20 batch 800/2974 2s 0.003 s/batch loss 0.0547
+[E03_phase1_diag_20261212-0430_visionB_s0] epoch 7/20 batch 1000/2974 3s 0.003 s/batch loss 0.0547
+[E03_phase1_diag_20261212-0430_visionB_s0] epoch 7/20 batch 1200/2974 4s 0.003 s/batch loss 0.0548
+[E03_phase1_diag_20261212-0430_visionB_s0] epoch 7/20 batch 1400/2974 4s 0.003 s/batch loss 0.0549
+[E03_phase1_diag_20261212-0430_visionB_s0] epoch 7/20 batch 1600/2974 5s 0.003 s/batch loss 0.0552
+[E03_phase1_diag_20261212-0430_visionB_s0] epoch 7/20 batch 1800/2974 5s 0.003 s/batch loss 0.0553
+[E03_phase1_diag_20261212-0430_visionB_s0] epoch 7/20 batch 2000/2974 6s 0.003 s/batch loss 0.0556
+[E03_phase1_diag_20261212-0430_visionB_s0] epoch 7/20 batch 2200/2974 7s 0.003 s/batch loss 0.0558
+[E03_phase1_diag_20261212-0430_visionB_s0] epoch 7/20 batch 2400/2974 7s 0.003 s/batch loss 0.0559
+[E03_phase1_diag_20261212-0430_visionB_s0] epoch 7/20 batch 2600/2974 8s 0.003 s/batch loss 0.0560
+[E03_phase1_diag_20261212-0430_visionB_s0] epoch 7/20 batch 2800/2974 9s 0.003 s/batch loss 0.0561
+[E03_phase1_diag_20261212-0430_visionB_s0] epoch 7/20 done loss 0.0563 dev_mAP 0.6865 wall 9.1s best 0.7005@3
+[E03_phase1_diag_20261212-0430_visionB_s0] epoch 8/20 batch 200/2974 1s 0.003 s/batch loss 0.0474
+[E03_phase1_diag_20261212-0430_visionB_s0] epoch 8/20 batch 400/2974 1s 0.003 s/batch loss 0.0474
+[E03_phase1_diag_20261212-0430_visionB_s0] epoch 8/20 batch 600/2974 2s 0.003 s/batch loss 0.0475
+[E03_phase1_diag_20261212-0430_visionB_s0] epoch 8/20 batch 800/2974 2s 0.003 s/batch loss 0.0478
+[E03_phase1_diag_20261212-0430_visionB_s0] epoch 8/20 batch 1000/2974 3s 0.003 s/batch loss 0.0478
+[E03_phase1_diag_20261212-0430_visionB_s0] epoch 8/20 batch 1200/2974 4s 0.003 s/batch loss 0.0482
+[E03_phase1_diag_20261212-0430_visionB_s0] epoch 8/20 batch 1400/2974 4s 0.003 s/batch loss 0.0484
+[E03_phase1_diag_20261212-0430_visionB_s0] epoch 8/20 batch 1600/2974 5s 0.003 s/batch loss 0.0485
+[E03_phase1_diag_20261212-0430_visionB_s0] epoch 8/20 batch 1800/2974 6s 0.003 s/batch loss 0.0486
+[E03_phase1_diag_20261212-0430_visionB_s0] epoch 8/20 batch 2000/2974 6s 0.003 s/batch loss 0.0488
+[E03_phase1_diag_20261212-0430_visionB_s0] epoch 8/20 batch 2200/2974 7s 0.003 s/batch loss 0.0490
+[E03_phase1_diag_20261212-0430_visionB_s0] epoch 8/20 batch 2400/2974 7s 0.003 s/batch loss 0.0491
+[E03_phase1_diag_20261212-0430_visionB_s0] epoch 8/20 batch 2600/2974 8s 0.003 s/batch loss 0.0492
+[E03_phase1_diag_20261212-0430_visionB_s0] epoch 8/20 batch 2800/2974 9s 0.003 s/batch loss 0.0493
+[E03_phase1_diag_20261212-0430_visionB_s0] epoch 8/20 done loss 0.0494 dev_mAP 0.6763 wall 9.0s best 0.7005@3
+[E03_phase1_diag_20261212-0430_visionB_s0] epoch 9/20 batch 200/2974 1s 0.003 s/batch loss 0.0398
+[E03_phase1_diag_20261212-0430_visionB_s0] epoch 9/20 batch 400/2974 1s 0.003 s/batch loss 0.0401
+[E03_phase1_diag_20261212-0430_visionB_s0] epoch 9/20 batch 600/2974 2s 0.003 s/batch loss 0.0403
+[E03_phase1_diag_20261212-0430_visionB_s0] epoch 9/20 batch 800/2974 3s 0.003 s/batch loss 0.0404
+[E03_phase1_diag_20261212-0430_visionB_s0] epoch 9/20 batch 1000/2974 3s 0.003 s/batch loss 0.0409
+[E03_phase1_diag_20261212-0430_visionB_s0] epoch 9/20 batch 1200/2974 4s 0.003 s/batch loss 0.0412
+[E03_phase1_diag_20261212-0430_visionB_s0] epoch 9/20 batch 1400/2974 4s 0.003 s/batch loss 0.0415
+[E03_phase1_diag_20261212-0430_visionB_s0] epoch 9/20 batch 1600/2974 5s 0.003 s/batch loss 0.0415
+[E03_phase1_diag_20261212-0430_visionB_s0] epoch 9/20 batch 1800/2974 5s 0.003 s/batch loss 0.0417
+[E03_phase1_diag_20261212-0430_visionB_s0] epoch 9/20 batch 2000/2974 6s 0.003 s/batch loss 0.0418
+[E03_phase1_diag_20261212-0430_visionB_s0] epoch 9/20 batch 2200/2974 7s 0.003 s/batch loss 0.0419
+[E03_phase1_diag_20261212-0430_visionB_s0] epoch 9/20 batch 2400/2974 7s 0.003 s/batch loss 0.0420
+[E03_phase1_diag_20261212-0430_visionB_s0] epoch 9/20 batch 2600/2974 8s 0.003 s/batch loss 0.0422
+[E03_phase1_diag_20261212-0430_visionB_s0] epoch 9/20 batch 2800/2974 9s 0.003 s/batch loss 0.0424
+[E03_phase1_diag_20261212-0430_visionB_s0] epoch 9/20 done loss 0.0425 dev_mAP 0.6746 wall 9.1s best 0.7005@3
+[E03_phase1_diag_20261212-0430_visionB_s0] epoch 10/20 batch 200/2974 1s 0.003 s/batch loss 0.0339
+[E03_phase1_diag_20261212-0430_visionB_s0] epoch 10/20 batch 400/2974 1s 0.003 s/batch loss 0.0338
+[E03_phase1_diag_20261212-0430_visionB_s0] epoch 10/20 batch 600/2974 2s 0.003 s/batch loss 0.0340
+[E03_phase1_diag_20261212-0430_visionB_s0] epoch 10/20 batch 800/2974 3s 0.003 s/batch loss 0.0342
+[E03_phase1_diag_20261212-0430_visionB_s0] epoch 10/20 batch 1000/2974 3s 0.003 s/batch loss 0.0343
+[E03_phase1_diag_20261212-0430_visionB_s0] epoch 10/20 batch 1200/2974 4s 0.003 s/batch loss 0.0345
+[E03_phase1_diag_20261212-0430_visionB_s0] epoch 10/20 batch 1400/2974 4s 0.003 s/batch loss 0.0347
+[E03_phase1_diag_20261212-0430_visionB_s0] epoch 10/20 batch 1600/2974 5s 0.003 s/batch loss 0.0347
+[E03_phase1_diag_20261212-0430_visionB_s0] epoch 10/20 batch 1800/2974 5s 0.003 s/batch loss 0.0349
+[E03_phase1_diag_20261212-0430_visionB_s0] epoch 10/20 batch 2000/2974 6s 0.003 s/batch loss 0.0351
+[E03_phase1_diag_20261212-0430_visionB_s0] epoch 10/20 batch 2200/2974 7s 0.003 s/batch loss 0.0352
+[E03_phase1_diag_20261212-0430_visionB_s0] epoch 10/20 batch 2400/2974 7s 0.003 s/batch loss 0.0354
+[E03_phase1_diag_20261212-0430_visionB_s0] epoch 10/20 batch 2600/2974 8s 0.003 s/batch loss 0.0356
+[E03_phase1_diag_20261212-0430_visionB_s0] epoch 10/20 batch 2800/2974 8s 0.003 s/batch loss 0.0357
+[E03_phase1_diag_20261212-0430_visionB_s0] epoch 10/20 done loss 0.0358 dev_mAP 0.6722 wall 8.8s best 0.7005@3
+[E03_phase1_diag_20261212-0430_visionB_s0] epoch 11/20 batch 200/2974 1s 0.003 s/batch loss 0.0283
+[E03_phase1_diag_20261212-0430_visionB_s0] epoch 11/20 batch 400/2974 1s 0.003 s/batch loss 0.0280
+[E03_phase1_diag_20261212-0430_visionB_s0] epoch 11/20 batch 600/2974 2s 0.003 s/batch loss 0.0281
+[E03_phase1_diag_20261212-0430_visionB_s0] epoch 11/20 batch 800/2974 2s 0.003 s/batch loss 0.0281
+[E03_phase1_diag_20261212-0430_visionB_s0] epoch 11/20 batch 1000/2974 3s 0.003 s/batch loss 0.0283
+[E03_phase1_diag_20261212-0430_visionB_s0] epoch 11/20 batch 1200/2974 3s 0.003 s/batch loss 0.0284
+[E03_phase1_diag_20261212-0430_visionB_s0] epoch 11/20 batch 1400/2974 4s 0.003 s/batch loss 0.0287
+[E03_phase1_diag_20261212-0430_visionB_s0] epoch 11/20 batch 1600/2974 5s 0.003 s/batch loss 0.0287
+[E03_phase1_diag_20261212-0430_visionB_s0] epoch 11/20 batch 1800/2974 5s 0.003 s/batch loss 0.0288
+[E03_phase1_diag_20261212-0430_visionB_s0] epoch 11/20 batch 2000/2974 6s 0.003 s/batch loss 0.0289
+[E03_phase1_diag_20261212-0430_visionB_s0] epoch 11/20 batch 2200/2974 6s 0.003 s/batch loss 0.0291
+[E03_phase1_diag_20261212-0430_visionB_s0] epoch 11/20 batch 2400/2974 7s 0.003 s/batch loss 0.0292
+[E03_phase1_diag_20261212-0430_visionB_s0] epoch 11/20 batch 2600/2974 7s 0.003 s/batch loss 0.0293
+[E03_phase1_diag_20261212-0430_visionB_s0] epoch 11/20 batch 2800/2974 8s 0.003 s/batch loss 0.0294
+[E03_phase1_diag_20261212-0430_visionB_s0] epoch 11/20 done loss 0.0295 dev_mAP 0.6682 wall 8.5s best 0.7005@3
+[E03_phase1_diag_20261212-0430_visionB_s0] epoch 12/20 batch 200/2974 1s 0.003 s/batch loss 0.0223
+[E03_phase1_diag_20261212-0430_visionB_s0] epoch 12/20 batch 400/2974 1s 0.003 s/batch loss 0.0222
+[E03_phase1_diag_20261212-0430_visionB_s0] epoch 12/20 batch 600/2974 2s 0.003 s/batch loss 0.0224
+[E03_phase1_diag_20261212-0430_visionB_s0] epoch 12/20 batch 800/2974 2s 0.003 s/batch loss 0.0225
+[E03_phase1_diag_20261212-0430_visionB_s0] epoch 12/20 batch 1000/2974 3s 0.003 s/batch loss 0.0228
+[E03_phase1_diag_20261212-0430_visionB_s0] epoch 12/20 batch 1200/2974 3s 0.003 s/batch loss 0.0229
+[E03_phase1_diag_20261212-0430_visionB_s0] epoch 12/20 batch 1400/2974 4s 0.003 s/batch loss 0.0231
+[E03_phase1_diag_20261212-0430_visionB_s0] epoch 12/20 batch 1600/2974 5s 0.003 s/batch loss 0.0233
+[E03_phase1_diag_20261212-0430_visionB_s0] epoch 12/20 batch 1800/2974 5s 0.003 s/batch loss 0.0234
+[E03_phase1_diag_20261212-0430_visionB_s0] epoch 12/20 batch 2000/2974 6s 0.003 s/batch loss 0.0235
+[E03_phase1_diag_20261212-0430_visionB_s0] epoch 12/20 batch 2200/2974 6s 0.003 s/batch loss 0.0236
+[E03_phase1_diag_20261212-0430_visionB_s0] epoch 12/20 batch 2400/2974 7s 0.003 s/batch loss 0.0236
+[E03_phase1_diag_20261212-0430_visionB_s0] epoch 12/20 batch 2600/2974 8s 0.003 s/batch loss 0.0237
+[E03_phase1_diag_20261212-0430_visionB_s0] epoch 12/20 batch 2800/2974 8s 0.003 s/batch loss 0.0237
+[E03_phase1_diag_20261212-0430_visionB_s0] epoch 12/20 done loss 0.0238 dev_mAP 0.6662 wall 8.7s best 0.7005@3
+[E03_phase1_diag_20261212-0430_visionB_s0] epoch 13/20 batch 200/2974 1s 0.003 s/batch loss 0.0184
+[E03_phase1_diag_20261212-0430_visionB_s0] epoch 13/20 batch 400/2974 1s 0.003 s/batch loss 0.0181
+[E03_phase1_diag_20261212-0430_visionB_s0] epoch 13/20 batch 600/2974 2s 0.003 s/batch loss 0.0182
+[E03_phase1_diag_20261212-0430_visionB_s0] epoch 13/20 batch 800/2974 2s 0.003 s/batch loss 0.0181
+[E03_phase1_diag_20261212-0430_visionB_s0] epoch 13/20 batch 1000/2974 3s 0.003 s/batch loss 0.0182
+[E03_phase1_diag_20261212-0430_visionB_s0] epoch 13/20 batch 1200/2974 4s 0.003 s/batch loss 0.0184
+[E03_phase1_diag_20261212-0430_visionB_s0] epoch 13/20 batch 1400/2974 4s 0.003 s/batch loss 0.0184
+[E03_phase1_diag_20261212-0430_visionB_s0] epoch 13/20 batch 1600/2974 5s 0.003 s/batch loss 0.0185
+[E03_phase1_diag_20261212-0430_visionB_s0] epoch 13/20 batch 1800/2974 6s 0.003 s/batch loss 0.0185
+[E03_phase1_diag_20261212-0430_visionB_s0] epoch 13/20 batch 2000/2974 6s 0.003 s/batch loss 0.0186
+[E03_phase1_diag_20261212-0430_visionB_s0] epoch 13/20 batch 2200/2974 7s 0.003 s/batch loss 0.0187
+[E03_phase1_diag_20261212-0430_visionB_s0] epoch 13/20 batch 2400/2974 7s 0.003 s/batch loss 0.0188
+[E03_phase1_diag_20261212-0430_visionB_s0] epoch 13/20 batch 2600/2974 8s 0.003 s/batch loss 0.0188
+[E03_phase1_diag_20261212-0430_visionB_s0] epoch 13/20 batch 2800/2974 8s 0.003 s/batch loss 0.0188
+[E03_phase1_diag_20261212-0430_visionB_s0] epoch 13/20 done loss 0.0189 dev_mAP 0.6644 wall 8.9s best 0.7005@3
+[E03_phase1_diag_20261212-0430_visionB_s0] epoch 14/20 batch 200/2974 1s 0.003 s/batch loss 0.0143
+[E03_phase1_diag_20261212-0430_visionB_s0] epoch 14/20 batch 400/2974 1s 0.003 s/batch loss 0.0144
+[E03_phase1_diag_20261212-0430_visionB_s0] epoch 14/20 batch 600/2974 2s 0.003 s/batch loss 0.0144
+[E03_phase1_diag_20261212-0430_visionB_s0] epoch 14/20 batch 800/2974 2s 0.003 s/batch loss 0.0144
+[E03_phase1_diag_20261212-0430_visionB_s0] epoch 14/20 batch 1000/2974 3s 0.003 s/batch loss 0.0145
+[E03_phase1_diag_20261212-0430_visionB_s0] epoch 14/20 batch 1200/2974 3s 0.003 s/batch loss 0.0144
+[E03_phase1_diag_20261212-0430_visionB_s0] epoch 14/20 batch 1400/2974 4s 0.003 s/batch loss 0.0144
+[E03_phase1_diag_20261212-0430_visionB_s0] epoch 14/20 batch 1600/2974 5s 0.003 s/batch loss 0.0145
+[E03_phase1_diag_20261212-0430_visionB_s0] epoch 14/20 batch 1800/2974 5s 0.003 s/batch loss 0.0146
+[E03_phase1_diag_20261212-0430_visionB_s0] epoch 14/20 batch 2000/2974 6s 0.003 s/batch loss 0.0146
+[E03_phase1_diag_20261212-0430_visionB_s0] epoch 14/20 batch 2200/2974 6s 0.003 s/batch loss 0.0147
+[E03_phase1_diag_20261212-0430_visionB_s0] epoch 14/20 batch 2400/2974 7s 0.003 s/batch loss 0.0148
+[E03_phase1_diag_20261212-0430_visionB_s0] epoch 14/20 batch 2600/2974 7s 0.003 s/batch loss 0.0148
+[E03_phase1_diag_20261212-0430_visionB_s0] epoch 14/20 batch 2800/2974 8s 0.003 s/batch loss 0.0148
+[E03_phase1_diag_20261212-0430_visionB_s0] epoch 14/20 done loss 0.0149 dev_mAP 0.6658 wall 8.5s best 0.7005@3
+[E03_phase1_diag_20261212-0430_visionB_s0] epoch 15/20 batch 200/2974 1s 0.003 s/batch loss 0.0115
+[E03_phase1_diag_20261212-0430_visionB_s0] epoch 15/20 batch 400/2974 1s 0.003 s/batch loss 0.0113
+[E03_phase1_diag_20261212-0430_visionB_s0] epoch 15/20 batch 600/2974 2s 0.003 s/batch loss 0.0112
+[E03_phase1_diag_20261212-0430_visionB_s0] epoch 15/20 batch 800/2974 2s 0.003 s/batch loss 0.0113
+[E03_phase1_diag_20261212-0430_visionB_s0] epoch 15/20 batch 1000/2974 3s 0.003 s/batch loss 0.0113
+[E03_phase1_diag_20261212-0430_visionB_s0] epoch 15/20 batch 1200/2974 3s 0.003 s/batch loss 0.0113
+[E03_phase1_diag_20261212-0430_visionB_s0] epoch 15/20 batch 1400/2974 4s 0.003 s/batch loss 0.0113
+[E03_phase1_diag_20261212-0430_visionB_s0] epoch 15/20 batch 1600/2974 5s 0.003 s/batch loss 0.0114
+[E03_phase1_diag_20261212-0430_visionB_s0] epoch 15/20 batch 1800/2974 5s 0.003 s/batch loss 0.0115
+[E03_phase1_diag_20261212-0430_visionB_s0] epoch 15/20 batch 2000/2974 6s 0.003 s/batch loss 0.0116
+[E03_phase1_diag_20261212-0430_visionB_s0] epoch 15/20 batch 2200/2974 6s 0.003 s/batch loss 0.0116
+[E03_phase1_diag_20261212-0430_visionB_s0] epoch 15/20 batch 2400/2974 7s 0.003 s/batch loss 0.0116
+[E03_phase1_diag_20261212-0430_visionB_s0] epoch 15/20 batch 2600/2974 7s 0.003 s/batch loss 0.0116
+[E03_phase1_diag_20261212-0430_visionB_s0] epoch 15/20 batch 2800/2974 8s 0.003 s/batch loss 0.0117
+[E03_phase1_diag_20261212-0430_visionB_s0] epoch 15/20 done loss 0.0117 dev_mAP 0.6672 wall 8.5s best 0.7005@3
+[E03_phase1_diag_20261212-0430_visionB_s0] epoch 16/20 batch 200/2974 1s 0.003 s/batch loss 0.0091
+[E03_phase1_diag_20261212-0430_visionB_s0] epoch 16/20 batch 400/2974 1s 0.003 s/batch loss 0.0092
+[E03_phase1_diag_20261212-0430_visionB_s0] epoch 16/20 batch 600/2974 2s 0.003 s/batch loss 0.0091
+[E03_phase1_diag_20261212-0430_visionB_s0] epoch 16/20 batch 800/2974 2s 0.003 s/batch loss 0.0092
+[E03_phase1_diag_20261212-0430_visionB_s0] epoch 16/20 batch 1000/2974 3s 0.003 s/batch loss 0.0092
+[E03_phase1_diag_20261212-0430_visionB_s0] epoch 16/20 batch 1200/2974 3s 0.003 s/batch loss 0.0092
+[E03_phase1_diag_20261212-0430_visionB_s0] epoch 16/20 batch 1400/2974 4s 0.003 s/batch loss 0.0092
+[E03_phase1_diag_20261212-0430_visionB_s0] epoch 16/20 batch 1600/2974 5s 0.003 s/batch loss 0.0093
+[E03_phase1_diag_20261212-0430_visionB_s0] epoch 16/20 batch 1800/2974 5s 0.003 s/batch loss 0.0093
+[E03_phase1_diag_20261212-0430_visionB_s0] epoch 16/20 batch 2000/2974 6s 0.003 s/batch loss 0.0093
+[E03_phase1_diag_20261212-0430_visionB_s0] epoch 16/20 batch 2200/2974 6s 0.003 s/batch loss 0.0093
+[E03_phase1_diag_20261212-0430_visionB_s0] epoch 16/20 batch 2400/2974 7s 0.003 s/batch loss 0.0093
+[E03_phase1_diag_20261212-0430_visionB_s0] epoch 16/20 batch 2600/2974 8s 0.003 s/batch loss 0.0093
+[E03_phase1_diag_20261212-0430_visionB_s0] epoch 16/20 batch 2800/2974 8s 0.003 s/batch loss 0.0093
+[E03_phase1_diag_20261212-0430_visionB_s0] epoch 16/20 done loss 0.0093 dev_mAP 0.6661 wall 8.9s best 0.7005@3
+[E03_phase1_diag_20261212-0430_visionB_s0] epoch 17/20 batch 200/2974 1s 0.003 s/batch loss 0.0075
+[E03_phase1_diag_20261212-0430_visionB_s0] epoch 17/20 batch 400/2974 1s 0.003 s/batch loss 0.0075
+[E03_phase1_diag_20261212-0430_visionB_s0] epoch 17/20 batch 600/2974 2s 0.003 s/batch loss 0.0076
+[E03_phase1_diag_20261212-0430_visionB_s0] epoch 17/20 batch 800/2974 2s 0.003 s/batch loss 0.0076
+[E03_phase1_diag_20261212-0430_visionB_s0] epoch 17/20 batch 1000/2974 3s 0.003 s/batch loss 0.0076
+[E03_phase1_diag_20261212-0430_visionB_s0] epoch 17/20 batch 1200/2974 4s 0.003 s/batch loss 0.0076
+[E03_phase1_diag_20261212-0430_visionB_s0] epoch 17/20 batch 1400/2974 4s 0.003 s/batch loss 0.0076
+[E03_phase1_diag_20261212-0430_visionB_s0] epoch 17/20 batch 1600/2974 5s 0.003 s/batch loss 0.0076
+[E03_phase1_diag_20261212-0430_visionB_s0] epoch 17/20 batch 1800/2974 6s 0.003 s/batch loss 0.0077
+[E03_phase1_diag_20261212-0430_visionB_s0] epoch 17/20 batch 2000/2974 6s 0.003 s/batch loss 0.0077
+[E03_phase1_diag_20261212-0430_visionB_s0] epoch 17/20 batch 2200/2974 7s 0.003 s/batch loss 0.0077
+[E03_phase1_diag_20261212-0430_visionB_s0] epoch 17/20 batch 2400/2974 8s 0.003 s/batch loss 0.0077
+[E03_phase1_diag_20261212-0430_visionB_s0] epoch 17/20 batch 2600/2974 8s 0.003 s/batch loss 0.0077
+[E03_phase1_diag_20261212-0430_visionB_s0] epoch 17/20 batch 2800/2974 9s 0.003 s/batch loss 0.0077
+[E03_phase1_diag_20261212-0430_visionB_s0] epoch 17/20 done loss 0.0077 dev_mAP 0.6666 wall 9.7s best 0.7005@3
+[E03_phase1_diag_20261212-0430_visionB_s0] epoch 18/20 batch 200/2974 1s 0.003 s/batch loss 0.0069
+[E03_phase1_diag_20261212-0430_visionB_s0] epoch 18/20 batch 400/2974 1s 0.003 s/batch loss 0.0068
+[E03_phase1_diag_20261212-0430_visionB_s0] epoch 18/20 batch 600/2974 2s 0.003 s/batch loss 0.0068
+[E03_phase1_diag_20261212-0430_visionB_s0] epoch 18/20 batch 800/2974 2s 0.003 s/batch loss 0.0067
+[E03_phase1_diag_20261212-0430_visionB_s0] epoch 18/20 batch 1000/2974 3s 0.003 s/batch loss 0.0067
+[E03_phase1_diag_20261212-0430_visionB_s0] epoch 18/20 batch 1200/2974 3s 0.003 s/batch loss 0.0067
+[E03_phase1_diag_20261212-0430_visionB_s0] epoch 18/20 batch 1400/2974 4s 0.003 s/batch loss 0.0067
+[E03_phase1_diag_20261212-0430_visionB_s0] epoch 18/20 batch 1600/2974 5s 0.003 s/batch loss 0.0067
+[E03_phase1_diag_20261212-0430_visionB_s0] epoch 18/20 batch 1800/2974 5s 0.003 s/batch loss 0.0067
+[E03_phase1_diag_20261212-0430_visionB_s0] epoch 18/20 batch 2000/2974 6s 0.003 s/batch loss 0.0067
+[E03_phase1_diag_20261212-0430_visionB_s0] epoch 18/20 batch 2200/2974 6s 0.003 s/batch loss 0.0067
+[E03_phase1_diag_20261212-0430_visionB_s0] epoch 18/20 batch 2400/2974 7s 0.003 s/batch loss 0.0068
+[E03_phase1_diag_20261212-0430_visionB_s0] epoch 18/20 batch 2600/2974 7s 0.003 s/batch loss 0.0068
+[E03_phase1_diag_20261212-0430_visionB_s0] epoch 18/20 batch 2800/2974 8s 0.003 s/batch loss 0.0068
+[E03_phase1_diag_20261212-0430_visionB_s0] epoch 18/20 done loss 0.0067 dev_mAP 0.6674 wall 8.5s best 0.7005@3
+[E03_phase1_diag_20261212-0430_visionB_s0] epoch 19/20 batch 200/2974 1s 0.003 s/batch loss 0.0060
+[E03_phase1_diag_20261212-0430_visionB_s0] epoch 19/20 batch 400/2974 1s 0.003 s/batch loss 0.0060
+[E03_phase1_diag_20261212-0430_visionB_s0] epoch 19/20 batch 600/2974 2s 0.003 s/batch loss 0.0061
+[E03_phase1_diag_20261212-0430_visionB_s0] epoch 19/20 batch 800/2974 2s 0.003 s/batch loss 0.0061
+[E03_phase1_diag_20261212-0430_visionB_s0] epoch 19/20 batch 1000/2974 3s 0.003 s/batch loss 0.0061
+[E03_phase1_diag_20261212-0430_visionB_s0] epoch 19/20 batch 1200/2974 3s 0.003 s/batch loss 0.0061
+[E03_phase1_diag_20261212-0430_visionB_s0] epoch 19/20 batch 1400/2974 4s 0.003 s/batch loss 0.0061
+[E03_phase1_diag_20261212-0430_visionB_s0] epoch 19/20 batch 1600/2974 5s 0.003 s/batch loss 0.0061
+[E03_phase1_diag_20261212-0430_visionB_s0] epoch 19/20 batch 1800/2974 5s 0.003 s/batch loss 0.0061
+[E03_phase1_diag_20261212-0430_visionB_s0] epoch 19/20 batch 2000/2974 6s 0.003 s/batch loss 0.0062
+[E03_phase1_diag_20261212-0430_visionB_s0] epoch 19/20 batch 2200/2974 6s 0.003 s/batch loss 0.0062
+[E03_phase1_diag_20261212-0430_visionB_s0] epoch 19/20 batch 2400/2974 7s 0.003 s/batch loss 0.0062
+[E03_phase1_diag_20261212-0430_visionB_s0] epoch 19/20 batch 2600/2974 7s 0.003 s/batch loss 0.0062
+[E03_phase1_diag_20261212-0430_visionB_s0] epoch 19/20 batch 2800/2974 8s 0.003 s/batch loss 0.0062
+[E03_phase1_diag_20261212-0430_visionB_s0] epoch 19/20 done loss 0.0062 dev_mAP 0.6673 wall 8.5s best 0.7005@3
+[E03_phase1_diag_20261212-0430_visionB_s0] epoch 20/20 batch 200/2974 1s 0.003 s/batch loss 0.0062
+[E03_phase1_diag_20261212-0430_visionB_s0] epoch 20/20 batch 400/2974 1s 0.003 s/batch loss 0.0061
+[E03_phase1_diag_20261212-0430_visionB_s0] epoch 20/20 batch 600/2974 2s 0.003 s/batch loss 0.0060
+[E03_phase1_diag_20261212-0430_visionB_s0] epoch 20/20 batch 800/2974 2s 0.003 s/batch loss 0.0060
+[E03_phase1_diag_20261212-0430_visionB_s0] epoch 20/20 batch 1000/2974 3s 0.003 s/batch loss 0.0060
+[E03_phase1_diag_20261212-0430_visionB_s0] epoch 20/20 batch 1200/2974 3s 0.003 s/batch loss 0.0059
+[E03_phase1_diag_20261212-0430_visionB_s0] epoch 20/20 batch 1400/2974 4s 0.003 s/batch loss 0.0059
+[E03_phase1_diag_20261212-0430_visionB_s0] epoch 20/20 batch 1600/2974 5s 0.003 s/batch loss 0.0060
+[E03_phase1_diag_20261212-0430_visionB_s0] epoch 20/20 batch 1800/2974 5s 0.003 s/batch loss 0.0060
+[E03_phase1_diag_20261212-0430_visionB_s0] epoch 20/20 batch 2000/2974 6s 0.003 s/batch loss 0.0060
+[E03_phase1_diag_20261212-0430_visionB_s0] epoch 20/20 batch 2200/2974 6s 0.003 s/batch loss 0.0060
+[E03_phase1_diag_20261212-0430_visionB_s0] epoch 20/20 batch 2400/2974 7s 0.003 s/batch loss 0.0060
+[E03_phase1_diag_20261212-0430_visionB_s0] epoch 20/20 batch 2600/2974 7s 0.003 s/batch loss 0.0060
+[E03_phase1_diag_20261212-0430_visionB_s0] epoch 20/20 batch 2800/2974 8s 0.003 s/batch loss 0.0060
+[E03_phase1_diag_20261212-0430_visionB_s0] epoch 20/20 done loss 0.0059 dev_mAP 0.6675 wall 8.5s best 0.7005@3
+{
+  "run_id": "E03_phase1_diag_20261212-0430_visionB_s0",
+  "status": "ok",
+  "best_dev_map": 0.7004507138625569,
+  "duration_sec": 2053.9
+}

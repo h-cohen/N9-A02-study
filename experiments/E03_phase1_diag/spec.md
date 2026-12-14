@@ -42,7 +42,7 @@ Source: `docs/SPEC_N9-A04.md` §3.2 (phase 1), §5.2 (D0), §5.3 (D1), §10 item
 ## Settings
 - Fixed: everything above. No hyperparameter search in E03.
 - Seeds: 0, 1, 2 (training); diagnostic seeds as stated.
-- Compute: GPUs per AGENTS.md (idle GPUs only, always ≥1 idle left). Runs are independent; run as many in parallel as idle GPUs allow. Estimated ~30 GPU-hours for training (12 runs, Variant B cheap with cached features) + a few GPU-hours of diagnostics. If projected total > 60 GPU-hours, stop and report.
+- Compute: GPUs per AGENTS.md (idle GPUs only, always ≥1 idle left). Runs are independent; run as many in parallel as idle GPUs allow. Estimated ~30 GPU-hours for training (12 runs, Variant B cheap with cached features) + a few GPU-hours of diagnostics. If projected total > 60 GPU-hours, stop and report. (Amended 2026-12-11 after R2: projection 60.4 h upper bound on contended GPUs; guard = stop if measured usage exceeds 75 GPU-h.)
 
 ## Criteria
 - Sanity: smoke (1 epoch on 256 inputs, both streams, both variants; D0/D1 on 32 families) < 10 min; loss decreases; dev mAP of Variant A ≥ Variant B on every seed (report, do not stop, if violated); D1(ii) exactly 0; D0 identity: with M = all patches, b = a and c = d exactly.

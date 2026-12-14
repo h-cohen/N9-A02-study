@@ -1,7 +1,7 @@
 ---
 description: Independent, read-only review of an experiment implementation against its spec.
 mode: all
-model: opencode/mimo-v2.6-flash-free
+model: opencode-go/minimax-m3.1-flash
 permission:
   edit: deny
 ---

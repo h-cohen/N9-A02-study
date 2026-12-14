@@ -1,0 +1,11 @@
+warning: Found both a `uv.toml` file and a `[tool.uv]` section in an adjacent `pyproject.toml`. The following fields from `[tool.uv]` will be ignored in favor of the `uv.toml` file:
+- index
+/home/hadar/projects/N9-A02/N9-A02-study/.venv/lib/python3.12/site-packages/torch/nn/utils/weight_norm.py:143: FutureWarning: `torch.nn.utils.weight_norm` is deprecated in favor of `torch.nn.utils.parametrizations.weight_norm`.
+  WeightNorm.apply(module, name, dim)
+/home/hadar/projects/N9-A02/N9-A02-study/.venv/lib/python3.12/site-packages/sklearn/mixture/_base.py:291: ConvergenceWarning: Best performing initialization did not converge. Try different init parameters, or increase max_iter, tol, or check for degenerate data.
+  warnings.warn(
+{"which": "ofit", "stream": "audio", "n_pos_patches": 200000, "n_neg_patches": 200000, "n_pos_inputs": 512, "n_neg_inputs": 512, "gmm": "sklearn.mixture.GaussianMixture(covariance_type='diag', n_components=16, random_state=0)"}
+/home/hadar/projects/N9-A02/N9-A02-study/src/cow/train/data.py:220: UserWarning: The given NumPy array is not writable, and PyTorch does not support non-writable tensors. This means writing to this tensor will result in undefined behavior. You may want to copy the array to protect its data or make it writable before converting it to a tensor. This type of warning will be suppressed for the rest of this program. (Triggered internally at /pytorch/torch/csrc/utils/tensor_numpy.cpp:203.)
+  x = torch.from_numpy(np.ascontiguousarray(img224)).permute(2, 0, 1).float() / 255.0
+{"which": "ofit", "stream": "vision", "n_pos_patches": 100352, "n_neg_patches": 100352, "n_pos_inputs": 512, "n_neg_inputs": 512, "gmm": "sklearn.mixture.GaussianMixture(covariance_type='diag', n_components=16, random_state=0)"}
+[done 8692.7s] run_id=E03_phase1_diag_20261211-1947_ofit

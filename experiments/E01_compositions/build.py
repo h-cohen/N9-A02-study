@@ -946,7 +946,7 @@ def _render_vision_family(vc, o, n, split, idx, donor_img_id, target_img_id, abs
     seed = R.family_seed((o, n), split, idx)
     rows: list[dict] = []
 
-    def _emit(kind, composite, pasted, occ, px, py, tform_):
+    def _emit(kind, composite, pasted, occ, px, py, tform_, absent_image=""):
         _Image.fromarray(composite).save(os.path.join(out_dir, f"{kind}.png"))
         rec = C.per_patch_records(old_mask_224, pasted)
         np.savez_compressed(os.path.join(out_dir, f"{kind}_patches.npz"),
@@ -956,7 +956,10 @@ def _render_vision_family(vc, o, n, split, idx, donor_img_id, target_img_id, abs
                      "split": split, "index": idx, "seed": seed, "kind": kind,
                      "donor_image": donor_img_id, "target_image": target_img_id,
                      "coverage": round(coverage, 6), "occlusion": round(occ, 6),
-                     "x": px, "y": py, "transform": tform_, "out_dir": out_dir})
+                     "x": px, "y": py, "transform": tform_, "out_dir": out_dir,
+                     # host image the old-absent composite was pasted onto
+                     # (manifest only; "" for composites that keep the old class)
+                     "absent_image": absent_image})
 
     for bin_idx, occ_bin in enumerate(C.OCCLUSION_BINS):
         r = C.make_composite(target_224, old_mask_224, donor_rgb, donor_mask, coverage, occ_bin, frng)
@@ -971,7 +974,7 @@ def _render_vision_family(vc, o, n, split, idx, donor_img_id, target_img_id, abs
                              donor_rgb, donor_mask, coverage, (0.0, 0.0), frng)
         if r is not None:
             _emit("old_absent", r["composite"], r["pasted_mask"], r["occlusion"],
-                  r["x"], r["y"], atform)
+                  r["x"], r["y"], atform, absent_image=str(absent_img_id))
     return rows
 
 
