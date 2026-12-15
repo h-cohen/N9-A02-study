@@ -240,17 +240,45 @@ def aggregate_seeds(per_seed, n_boot: int = 2000, boot_seed: int = 0):
         return {k: float(np.nanmean([v[k] for v in vals])) for k in D1_KEYS}
 
     groups = list(dict.fromkeys(r["group"] for r in ref))
-    by_group = [{g: [i for i, r in enumerate(recs) if r["group"] == g] for g in groups}
-                for recs in per_seed]
+    group_idx = {g: i for i, g in enumerate(groups)}
+    n_groups = len(groups)
+
+    # Per-seed per-group nan-aware sums and finite counts for every metric.
+    stats = []
+    for recs in per_seed:
+        gid = np.asarray([group_idx[r["group"]] for r in recs], dtype=np.intp)
+        mat = np.zeros((n_groups, 2 * len(D1_KEYS)), dtype=np.float64)
+        for j, k in enumerate(D1_KEYS):
+            v = np.asarray([r[k] for r in recs], dtype=np.float64)
+            ok = ~np.isnan(v)
+            mat[:, 2 * j] = np.bincount(gid[ok], weights=v[ok],
+                                        minlength=n_groups)
+            mat[:, 2 * j + 1] = np.bincount(gid[ok], minlength=n_groups)
+        stats.append(mat)
+
+    vals = {k: np.empty(n_boot, dtype=np.float64) for k in D1_KEYS}
     rng = np.random.default_rng(boot_seed)
-    vals = {k: [] for k in D1_KEYS}
-    for _ in range(n_boot):
-        pick = rng.choice(len(groups), size=len(groups), replace=True)
-        idx_by_seed = [[i for j in pick for i in by_group[s][groups[j]]]
-                       for s in range(n_seeds)]
-        m = mean_over_seeds(idx_by_seed)
+    chunk = 128
+    for start in range(0, n_boot, chunk):
+        nb = min(chunk, n_boot - start)
+        picks = np.stack([rng.choice(n_groups, size=n_groups, replace=True)
+                          for _ in range(nb)])
+        W = np.empty((nb, n_groups), dtype=np.float64)
+        for row in range(nb):
+            W[row] = np.bincount(picks[row], minlength=n_groups)
+        per_key = {k: [] for k in D1_KEYS}
+        for mat in stats:
+            wm = W @ mat
+            for j, k in enumerate(D1_KEYS):
+                s_sum = wm[:, 2 * j]
+                s_cnt = wm[:, 2 * j + 1]
+                per_key[k].append(np.where(s_cnt > 0,
+                                           s_sum / np.where(s_cnt > 0, s_cnt, 1.0),
+                                           np.nan))
         for k in D1_KEYS:
-            vals[k].append(m[k])
+            vals[k][start:start + nb] = np.nanmean(
+                np.stack(per_key[k], axis=0), axis=0)
+
     all_idx = list(range(len(ref)))
     ci = {}
     for k, v in vals.items():

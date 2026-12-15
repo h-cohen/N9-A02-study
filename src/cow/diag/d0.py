@@ -27,7 +27,7 @@ import zlib
 import numpy as np
 import torch
 
-from cow.train.metrics import class_balanced_brier_n
+from cow.train.metrics import class_balanced_brier_n, sigmoid
 from cow.train.model import plain_forward
 from cow.diag.common import make_p2_params, phase1_cow_params
 
@@ -312,6 +312,59 @@ def run_d0_frozen(bb, modelB, pairs, device="cpu"):
             "n_pairs": len(pairs)}
 
 
+def _brier_group_sums(logits, labels, group_ids, n_groups):
+    """Per-group Brier sums per class and label pool, shape ``[G, 2*C]``.
+
+    Column ``2*c`` sums positives of class ``c``, ``2*c+1`` sums negatives,
+    matching ``class_balanced_brier_n`` (labels other than 0/1 ignored).
+    """
+    logits = np.asarray(logits, dtype=np.float64)
+    labels = np.asarray(labels, dtype=np.float64)
+    assert logits.shape == labels.shape and logits.ndim == 2
+    brier = (sigmoid(logits) - labels) ** 2
+    out = np.zeros((n_groups, 2 * labels.shape[1]), dtype=np.float64)
+    for c in range(labels.shape[1]):
+        pos = labels[:, c] == 1
+        neg = labels[:, c] == 0
+        if pos.any():
+            out[:, 2 * c] = np.bincount(group_ids[pos], weights=brier[pos, c],
+                                        minlength=n_groups)
+        if neg.any():
+            out[:, 2 * c + 1] = np.bincount(group_ids[neg], weights=brier[neg, c],
+                                            minlength=n_groups)
+    return out
+
+
+def _label_group_counts(labels, group_ids, n_groups):
+    """Per-group positive/negative counts per class, shape ``[G, 2*C]``."""
+    labels = np.asarray(labels, dtype=np.float64)
+    out = np.zeros((n_groups, 2 * labels.shape[1]), dtype=np.float64)
+    for c in range(labels.shape[1]):
+        pos = labels[:, c] == 1
+        neg = labels[:, c] == 0
+        if pos.any():
+            out[:, 2 * c] = np.bincount(group_ids[pos], minlength=n_groups)
+        if neg.any():
+            out[:, 2 * c + 1] = np.bincount(group_ids[neg], minlength=n_groups)
+    return out
+
+
+def _weighted_class_balanced_brier(weighted_sums, weighted_counts):
+    """Class-balanced Brier from weighted per-group sufficient statistics."""
+    nb = weighted_sums.shape[0]
+    n_cls = weighted_sums.shape[1] // 2
+    ws = weighted_sums.reshape(nb, n_cls, 2)
+    wc = weighted_counts.reshape(nb, n_cls, 2)
+    pos_cnt, neg_cnt = wc[..., 0], wc[..., 1]
+    defined = (pos_cnt > 0) & (neg_cnt > 0)
+    safe_pos = np.where(defined, pos_cnt, 1.0)
+    safe_neg = np.where(defined, neg_cnt, 1.0)
+    per_class = 0.5 * (ws[..., 0] / safe_pos + ws[..., 1] / safe_neg)
+    n_def = defined.sum(axis=1)
+    total = np.where(defined, per_class, 0.0).sum(axis=1)
+    return np.where(n_def > 0, total / np.maximum(n_def, 1), np.nan)
+
+
 def aggregate_seeds(per_seed, n_boot: int = N_BOOT, boot_seed: int = BOOT_SEED):
     """Mean over training seeds with a family-clustered bootstrap CI.
 
@@ -328,9 +381,9 @@ def aggregate_seeds(per_seed, n_boot: int = N_BOOT, boot_seed: int = BOOT_SEED):
                [(r["group"], r["stratum"]) for r in ref], (
             f"seed {s} was evaluated on different pairs than seed 0")
 
-    by_group = [{g: [i for i, r in enumerate(recs) if r["group"] == g]
-                 for g in dict.fromkeys(r["group"] for r in recs)}
-                for recs in per_seed]
+    groups = list(dict.fromkeys(r["group"] for r in ref))
+    group_idx = {g: i for i, g in enumerate(groups)}
+    n_groups = len(groups)
     strata = {}
     for i, r in enumerate(ref):
         strata.setdefault(r["stratum"], []).append(i)
@@ -341,37 +394,93 @@ def aggregate_seeds(per_seed, n_boot: int = N_BOOT, boot_seed: int = BOOT_SEED):
         return {k: float(np.nanmean([v[k] for v in vals])) for k in LOSS_KEYS}, \
             vals[0]["n_defined"]
 
-    def boot(idx_lists, mask):
-        groups = list(by_group[0])
-        if n_boot <= 0 or not groups:
+    # Precompute per-seed per-group sufficient statistics (Brier sums/counts).
+    n_cls = len(ref[0]["labels"]) if ref else 0
+    seed_data = []
+    for recs in per_seed:
+        labels = np.asarray([r["labels"] for r in recs], dtype=np.float64)
+        assert labels.shape[1] == n_cls, "seeds disagree on class count"
+        gid = np.asarray([group_idx[r["group"]] for r in recs], dtype=np.intp)
+        seed_data.append({"recs": recs, "labels": labels, "gid": gid})
+
+    def stats_for(idx, mask):
+        """Per-seed sufficient statistics restricted to the pairs ``idx``."""
+        stats = []
+        for sd in seed_data:
+            recs = sd["recs"]
+            labels = sd["labels"][idx]
+            gid = sd["gid"][idx]
+            counts = _label_group_counts(labels, gid, n_groups)
+            sums_a = _brier_group_sums([recs[i]["a"] for i in idx], labels,
+                                       gid, n_groups)
+            sums_d = _brier_group_sums([recs[i]["d"] for i in idx], labels,
+                                       gid, n_groups)
+            sums_b = _brier_group_sums([recs[i]["b"][mask] for i in idx],
+                                       labels, gid, n_groups)
+            sums_c = _brier_group_sums([recs[i]["c"][mask] for i in idx],
+                                       labels, gid, n_groups)
+            stats.append((counts, sums_a, sums_d, sums_b, sums_c))
+        return stats
+
+    def boot(mask, idx, group_ids):
+        if n_boot <= 0 or len(group_ids) == 0:
             return {k: None for k in LOSS_KEYS}
+        stats = stats_for(idx, mask)
+        vals = {k: np.empty(n_boot, dtype=np.float64) for k in LOSS_KEYS}
         rng = np.random.default_rng(boot_seed)
-        vals = {k: [] for k in LOSS_KEYS}
-        for _ in range(n_boot):
-            pick = rng.choice(len(groups), size=len(groups), replace=True)
-            idx_by_seed = [[i for j in pick for i in by_group[s][groups[j]]]
-                           for s in range(n_seeds)]
-            m, _ = mean_over_seeds(idx_by_seed, mask)
+        chunk = 128
+        group_ids = np.asarray(group_ids, dtype=np.intp)
+        for start in range(0, n_boot, chunk):
+            nb = min(chunk, n_boot - start)
+            picks = np.stack([rng.choice(len(group_ids), size=len(group_ids),
+                                        replace=True)
+                              for _ in range(nb)])
+            W = np.zeros((nb, n_groups), dtype=np.float64)
+            for row in range(nb):
+                W[row, group_ids] = np.bincount(picks[row],
+                                                minlength=len(group_ids))
+            per_key = {k: [] for k in LOSS_KEYS}
+            for counts, sums_a, sums_d, sums_b, sums_c in stats:
+                wc = W @ counts
+                a = _weighted_class_balanced_brier(W @ sums_a, wc)
+                b = _weighted_class_balanced_brier(W @ sums_b, wc)
+                c = _weighted_class_balanced_brier(W @ sums_c, wc)
+                d = _weighted_class_balanced_brier(W @ sums_d, wc)
+                terms = {"a": a, "b": b, "c": c, "d": d,
+                         "evidence_loss": b - a, "interference": c - b,
+                         "restriction_cost": c - d,
+                         "interaction": (c - d) - (b - a),
+                         "physical_loss": d - a}
+                for k in LOSS_KEYS:
+                    per_key[k].append(terms[k])
             for k in LOSS_KEYS:
-                vals[k].append(m[k])
+                vals[k][start:start + nb] = np.nanmean(
+                    np.stack(per_key[k], axis=0), axis=0)
         out = {}
-        for k, v in vals.items():
-            arr = np.asarray(v, dtype=np.float64)
+        for k, arr in vals.items():
             ok = np.isfinite(arr)
             out[k] = ([float(np.percentile(arr[ok], 2.5)),
                        float(np.percentile(arr[ok], 97.5))] if ok.sum() >= 2 else None)
         return out
 
+    def copy_ci(ci):
+        return {k: (list(v) if v is not None else None) for k, v in ci.items()}
+
     out = {"n_seeds": n_seeds, "n_pairs": len(ref),
            "seeds": list(range(n_seeds)), "per_mask": {}}
+    all_groups = list(range(n_groups))
     for mask in MASK_TYPES:
         overall, n_def = mean_over_seeds([all_idx] * n_seeds, mask)
-        block = {"overall": overall, "overall_ci95": boot([all_idx] * n_seeds, mask),
+        ci = boot(mask, all_idx, all_groups)
+        block = {"overall": overall, "overall_ci95": copy_ci(ci),
                  "n_defined": n_def, "strata": {}}
         for name, idx in strata.items():
             m, nd = mean_over_seeds([idx] * n_seeds, mask)
+            stratum_groups = list(dict.fromkeys(
+                group_idx[ref[i]["group"]] for i in idx))
+            sci = boot(mask, idx, stratum_groups)
             block["strata"][name] = {"n_pairs": len(idx), "metrics": m,
-                                     "ci95": boot([idx] * n_seeds, mask),
+                                     "ci95": copy_ci(sci),
                                      "n_defined": nd}
         out["per_mask"][mask] = block
     return out
