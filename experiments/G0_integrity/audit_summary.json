@@ -1,0 +1,826 @@
+{
+  "audit": "G0 split-integrity audit (spec v2.4 \u00a7R1.2, \u00a7S1)",
+  "evidence": {},
+  "files": {},
+  "cross_split_source_overlap": {
+    "any_nonzero": false,
+    "nonzero": {},
+    "n_role_pairs_checked": 42,
+    "by_modality_split_pair": {
+      "audio:train-dev": {
+        "role_pairs": 6,
+        "max_overlap": 0,
+        "total_overlap_counts": 0
+      },
+      "audio:train-test": {
+        "role_pairs": 10,
+        "max_overlap": 0,
+        "total_overlap_counts": 0
+      },
+      "audio:dev-test": {
+        "role_pairs": 15,
+        "max_overlap": 0,
+        "total_overlap_counts": 0
+      },
+      "vision:train-dev": {
+        "role_pairs": 3,
+        "max_overlap": 0,
+        "total_overlap_counts": 0
+      },
+      "vision:train-test": {
+        "role_pairs": 2,
+        "max_overlap": 0,
+        "total_overlap_counts": 0
+      },
+      "vision:dev-test": {
+        "role_pairs": 6,
+        "max_overlap": 0,
+        "total_overlap_counts": 0
+      }
+    },
+    "uploader_level": {
+      "available": true,
+      "n_clips_with_uploader": 51197,
+      "split_pairs": {
+        "train_dev": {
+          "n_shared_uploaders_union": 235,
+          "role_pairs_nonzero": [
+            {
+              "role_a": "train_stem",
+              "role_b": "old_source",
+              "n_shared_uploaders": 155
+            },
+            {
+              "role_a": "train_stem",
+              "role_b": "new_source",
+              "n_shared_uploaders": 11
+            },
+            {
+              "role_a": "train_stem",
+              "role_b": "background",
+              "n_shared_uploaders": 28
+            },
+            {
+              "role_a": "train_background",
+              "role_b": "old_source",
+              "n_shared_uploaders": 91
+            },
+            {
+              "role_a": "train_background",
+              "role_b": "new_source",
+              "n_shared_uploaders": 16
+            },
+            {
+              "role_a": "train_background",
+              "role_b": "background",
+              "n_shared_uploaders": 30
+            }
+          ]
+        },
+        "train_test": {
+          "n_shared_uploaders_union": 0,
+          "role_pairs_nonzero": []
+        },
+        "dev_test": {
+          "n_shared_uploaders_union": 0,
+          "role_pairs_nonzero": []
+        }
+      }
+    },
+    "note_vision_test_background": "vision_families.csv test-split old_absent rows have empty absent_image (rerecord_absent_hosts.py copied test rows verbatim); E01 build.py draws absent pools from the same split's pool (all_ids[split]), so cross-split overlap is impossible by construction, but per-ID test background counts cannot be enumerated from the CSV."
+  },
+  "loader_inventory": {
+    "n_calls": 20,
+    "test_split_loader_calls": 0,
+    "evidence": "code paths enumerated + _guard_path + cache_manifest counts"
+  },
+  "cache_manifest_check": {
+    "vision_train_n": 95168,
+    "vision_train_expected": 95168,
+    "vision_dev_n": 12039,
+    "vision_dev_expected": 12039,
+    "audio_n": 17009,
+    "audio_expected_unique_train_dev": 17009,
+    "audio_expected_concat": 17009,
+    "audio_n_built": 14954,
+    "test_split_in_manifest": false
+  },
+  "phase1_items": {
+    "audio_train": 12839,
+    "audio_dev": 4170,
+    "vision_train": 95168,
+    "vision_dev": 12039,
+    "audio_dev_negative_clips": null
+  },
+  "phase1_training_id_sets": {
+    "audio": {
+      "n_unique_train": 12839,
+      "n_unique_dev": 4170,
+      "n_training_runs": 19
+    },
+    "vision": {
+      "n_unique_train": 95168,
+      "n_unique_dev": 12039,
+      "n_training_runs": 14
+    }
+  },
+  "d1_ii_500_subsets": {
+    "n_rows_including_draws": 5000,
+    "per_modality": {
+      "audio": {
+        "n_unique_inputs": 500,
+        "first_indices": [
+          15,
+          30,
+          38,
+          46,
+          47,
+          58,
+          84,
+          92,
+          93,
+          124
+        ],
+        "last_indices": [
+          5993,
+          6001,
+          6002,
+          6010,
+          6011,
+          6044,
+          6048,
+          6055,
+          6063,
+          6076
+        ],
+        "draw_seeds": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "identical_across_draws": true,
+        "subset_of_full_attention_arm": true,
+        "runs": [
+          "E03_phase1_diag_20261214-0730_d1",
+          "E03_phase1_diag_20261214-0801_d1",
+          "E03_phase1_diag_20261214-0825_d1"
+        ]
+      },
+      "vision": {
+        "n_unique_inputs": 500,
+        "first_indices": [
+          59,
+          115,
+          136,
+          171,
+          179,
+          213,
+          316,
+          343,
+          351,
+          358
+        ],
+        "last_indices": [
+          21443,
+          21491,
+          21508,
+          21536,
+          21589,
+          21606,
+          21631,
+          21673,
+          21681,
+          21700
+        ],
+        "draw_seeds": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "identical_across_draws": true,
+        "subset_of_full_attention_arm": true,
+        "runs": [
+          "E03_phase1_diag_20261214-0730_d1",
+          "E03_phase1_diag_20261214-0801_d1",
+          "E03_phase1_diag_20261214-0825_d1"
+        ]
+      }
+    }
+  },
+  "d1_records_checks": {
+    "E03_phase1_diag_20261214-0730_d1": {
+      "audio": {
+        "n_records": 6080,
+        "n_ii_finite": 500,
+        "ii_indices_match_rng0_500": true,
+        "group_order_matches_dev_manifest": true
+      },
+      "vision": {
+        "n_records": 21703,
+        "n_ii_finite": 500,
+        "ii_indices_match_rng0_500": true,
+        "group_order_matches_dev_manifest": true
+      }
+    },
+    "E03_phase1_diag_20261214-0801_d1": {
+      "audio": {
+        "n_records": 6080,
+        "n_ii_finite": 500,
+        "ii_indices_match_rng0_500": true,
+        "group_order_matches_dev_manifest": true
+      },
+      "vision": {
+        "n_records": 21703,
+        "n_ii_finite": 500,
+        "ii_indices_match_rng0_500": true,
+        "group_order_matches_dev_manifest": true
+      }
+    },
+    "E03_phase1_diag_20261214-0825_d1": {
+      "audio": {
+        "n_records": 6080,
+        "n_ii_finite": 500,
+        "ii_indices_match_rng0_500": true,
+        "group_order_matches_dev_manifest": true
+      },
+      "vision": {
+        "n_records": 21703,
+        "n_ii_finite": 500,
+        "ii_indices_match_rng0_500": true,
+        "group_order_matches_dev_manifest": true
+      }
+    }
+  },
+  "d0_records_checks": {
+    "E03_phase1_diag_20261214-2042_d0": {
+      "audio": {
+        "n_records": 6080,
+        "group_order_matches_dev_manifest": true
+      },
+      "vision": {
+        "n_records": 21703,
+        "group_order_matches_dev_manifest": true
+      }
+    },
+    "E03_phase1_diag_20261214-2220_d0": {
+      "audio": {
+        "n_records": 6080,
+        "group_order_matches_dev_manifest": true
+      },
+      "vision": {
+        "n_records": 21703,
+        "group_order_matches_dev_manifest": true
+      }
+    },
+    "E03_phase1_diag_20261214-2252_d0": {
+      "audio": {
+        "n_records": 6080,
+        "group_order_matches_dev_manifest": true
+      },
+      "vision": {
+        "n_records": 21703,
+        "group_order_matches_dev_manifest": true
+      }
+    }
+  },
+  "ofit_fit_pools": {
+    "runs": {
+      "E03_phase1_diag_20261211-1511_ofit_smoke": {
+        "audio": {
+          "n_inputs_sampled_pos": 8,
+          "n_inputs_sampled_neg": 8,
+          "n_unique_pos": 8,
+          "n_unique_neg": 8,
+          "n_overlap_pos_neg": 0,
+          "overlap_examples": [],
+          "n_inputs_contributing_patches_pos": 8,
+          "n_inputs_contributing_patches_neg": 8,
+          "n_patches_used_per_pool": 3968,
+          "test_split_ids": 0
+        },
+        "vision": {
+          "n_inputs_sampled_pos": 8,
+          "n_inputs_sampled_neg": 8,
+          "n_unique_pos": 8,
+          "n_unique_neg": 8,
+          "n_overlap_pos_neg": 0,
+          "overlap_examples": [],
+          "n_inputs_contributing_patches_pos": 8,
+          "n_inputs_contributing_patches_neg": 8,
+          "n_patches_used_per_pool": 1568,
+          "test_split_ids": 0
+        }
+      },
+      "E03_phase1_diag_20261211-1649_ofit_smoke": {
+        "audio": {
+          "n_inputs_sampled_pos": 8,
+          "n_inputs_sampled_neg": 8,
+          "n_unique_pos": 8,
+          "n_unique_neg": 8,
+          "n_overlap_pos_neg": 0,
+          "overlap_examples": [],
+          "n_inputs_contributing_patches_pos": 8,
+          "n_inputs_contributing_patches_neg": 8,
+          "n_patches_used_per_pool": 3968,
+          "test_split_ids": 0
+        },
+        "vision": {
+          "n_inputs_sampled_pos": 8,
+          "n_inputs_sampled_neg": 8,
+          "n_unique_pos": 8,
+          "n_unique_neg": 8,
+          "n_overlap_pos_neg": 0,
+          "overlap_examples": [],
+          "n_inputs_contributing_patches_pos": 8,
+          "n_inputs_contributing_patches_neg": 8,
+          "n_patches_used_per_pool": 1568,
+          "test_split_ids": 0
+        }
+      },
+      "E03_phase1_diag_20261211-1805_ofit_smoke": {
+        "audio": {
+          "n_inputs_sampled_pos": 8,
+          "n_inputs_sampled_neg": 8,
+          "n_unique_pos": 8,
+          "n_unique_neg": 8,
+          "n_overlap_pos_neg": 0,
+          "overlap_examples": [],
+          "n_inputs_contributing_patches_pos": 8,
+          "n_inputs_contributing_patches_neg": 8,
+          "n_patches_used_per_pool": 3968,
+          "test_split_ids": 0
+        },
+        "vision": {
+          "n_inputs_sampled_pos": 8,
+          "n_inputs_sampled_neg": 8,
+          "n_unique_pos": 8,
+          "n_unique_neg": 8,
+          "n_overlap_pos_neg": 0,
+          "overlap_examples": [],
+          "n_inputs_contributing_patches_pos": 8,
+          "n_inputs_contributing_patches_neg": 8,
+          "n_patches_used_per_pool": 1568,
+          "test_split_ids": 0
+        }
+      },
+      "E03_phase1_diag_20261211-1814_ofit_smoke": {
+        "audio": {
+          "n_inputs_sampled_pos": 8,
+          "n_inputs_sampled_neg": 8,
+          "n_unique_pos": 8,
+          "n_unique_neg": 8,
+          "n_overlap_pos_neg": 0,
+          "overlap_examples": [],
+          "n_inputs_contributing_patches_pos": 8,
+          "n_inputs_contributing_patches_neg": 8,
+          "n_patches_used_per_pool": 3968,
+          "test_split_ids": 0
+        },
+        "vision": {
+          "n_inputs_sampled_pos": 8,
+          "n_inputs_sampled_neg": 8,
+          "n_unique_pos": 8,
+          "n_unique_neg": 8,
+          "n_overlap_pos_neg": 0,
+          "overlap_examples": [],
+          "n_inputs_contributing_patches_pos": 8,
+          "n_inputs_contributing_patches_neg": 8,
+          "n_patches_used_per_pool": 1568,
+          "test_split_ids": 0
+        }
+      },
+      "E03_phase1_diag_20261211-1841_ofit_smoke": {
+        "audio": {
+          "n_inputs_sampled_pos": 8,
+          "n_inputs_sampled_neg": 8,
+          "n_unique_pos": 8,
+          "n_unique_neg": 8,
+          "n_overlap_pos_neg": 0,
+          "overlap_examples": [],
+          "n_inputs_contributing_patches_pos": 8,
+          "n_inputs_contributing_patches_neg": 8,
+          "n_patches_used_per_pool": 3968,
+          "test_split_ids": 0
+        },
+        "vision": {
+          "n_inputs_sampled_pos": 8,
+          "n_inputs_sampled_neg": 8,
+          "n_unique_pos": 8,
+          "n_unique_neg": 8,
+          "n_overlap_pos_neg": 0,
+          "overlap_examples": [],
+          "n_inputs_contributing_patches_pos": 8,
+          "n_inputs_contributing_patches_neg": 8,
+          "n_patches_used_per_pool": 1568,
+          "test_split_ids": 0
+        }
+      },
+      "E03_phase1_diag_20261211-1935_ofit_smoke": {
+        "audio": {
+          "n_inputs_sampled_pos": 8,
+          "n_inputs_sampled_neg": 8,
+          "n_unique_pos": 8,
+          "n_unique_neg": 8,
+          "n_overlap_pos_neg": 0,
+          "overlap_examples": [],
+          "n_inputs_contributing_patches_pos": 8,
+          "n_inputs_contributing_patches_neg": 8,
+          "n_patches_used_per_pool": 3968,
+          "test_split_ids": 0
+        },
+        "vision": {
+          "n_inputs_sampled_pos": 8,
+          "n_inputs_sampled_neg": 8,
+          "n_unique_pos": 8,
+          "n_unique_neg": 8,
+          "n_overlap_pos_neg": 0,
+          "overlap_examples": [],
+          "n_inputs_contributing_patches_pos": 8,
+          "n_inputs_contributing_patches_neg": 8,
+          "n_patches_used_per_pool": 1568,
+          "test_split_ids": 0
+        }
+      },
+      "E03_phase1_diag_20261211-1947_ofit": {
+        "audio": {
+          "n_inputs_sampled_pos": 512,
+          "n_inputs_sampled_neg": 512,
+          "n_unique_pos": 512,
+          "n_unique_neg": 512,
+          "n_overlap_pos_neg": 11,
+          "overlap_examples": [
+            "11573",
+            "126232",
+            "141176",
+            "194781",
+            "234573"
+          ],
+          "n_inputs_contributing_patches_pos": 404,
+          "n_inputs_contributing_patches_neg": 404,
+          "n_patches_used_per_pool": 200000,
+          "test_split_ids": 0
+        },
+        "vision": {
+          "n_inputs_sampled_pos": 512,
+          "n_inputs_sampled_neg": 512,
+          "n_unique_pos": 512,
+          "n_unique_neg": 512,
+          "n_overlap_pos_neg": 1,
+          "overlap_examples": [
+            "231534"
+          ],
+          "n_inputs_contributing_patches_pos": 512,
+          "n_inputs_contributing_patches_neg": 512,
+          "n_patches_used_per_pool": 100352,
+          "test_split_ids": 0
+        }
+      },
+      "E03_phase1_diag_20261213-2124_ofit_smoke": {
+        "audio": {
+          "n_inputs_sampled_pos": 8,
+          "n_inputs_sampled_neg": 8,
+          "n_unique_pos": 8,
+          "n_unique_neg": 8,
+          "n_overlap_pos_neg": 0,
+          "overlap_examples": [],
+          "n_inputs_contributing_patches_pos": 8,
+          "n_inputs_contributing_patches_neg": 8,
+          "n_patches_used_per_pool": 3968,
+          "test_split_ids": 0
+        },
+        "vision": {
+          "n_inputs_sampled_pos": 8,
+          "n_inputs_sampled_neg": 8,
+          "n_unique_pos": 8,
+          "n_unique_neg": 8,
+          "n_overlap_pos_neg": 0,
+          "overlap_examples": [],
+          "n_inputs_contributing_patches_pos": 8,
+          "n_inputs_contributing_patches_neg": 8,
+          "n_patches_used_per_pool": 1568,
+          "test_split_ids": 0
+        }
+      }
+    }
+  },
+  "aggregate_runs": {
+    "E03_phase1_diag_20261211-1712_aggregate_d1": {
+      "which": "d1",
+      "seeds": [
+        0
+      ],
+      "source_records_runs": [
+        "E03_phase1_diag_20261214-0730_d1"
+      ],
+      "splits": [
+        "dev"
+      ],
+      "new_loader_calls": 0
+    },
+    "E03_phase1_diag_20261211-1738_aggregate_d0": {
+      "which": "d0",
+      "seeds": [
+        0
+      ],
+      "source_records_runs": [
+        "E03_phase1_diag_20261214-2042_d0"
+      ],
+      "splits": [
+        "dev"
+      ],
+      "new_loader_calls": 0
+    },
+    "E03_phase1_diag_20261211-1740_aggregate_d0": {
+      "which": "d0",
+      "seeds": [
+        0
+      ],
+      "source_records_runs": [
+        "E03_phase1_diag_20261214-2042_d0"
+      ],
+      "splits": [
+        "dev"
+      ],
+      "new_loader_calls": 0
+    },
+    "E03_phase1_diag_20261211-1740_aggregate_d1": {
+      "which": "d1",
+      "seeds": [
+        0
+      ],
+      "source_records_runs": [
+        "E03_phase1_diag_20261214-0730_d1"
+      ],
+      "splits": [
+        "dev"
+      ],
+      "new_loader_calls": 0
+    },
+    "E03_phase1_diag_20261211-1910_aggregate_d0": {
+      "which": "d0",
+      "seeds": [
+        0
+      ],
+      "source_records_runs": [
+        "E03_phase1_diag_20261214-2042_d0"
+      ],
+      "splits": [
+        "dev"
+      ],
+      "new_loader_calls": 0
+    },
+    "E03_phase1_diag_20261211-1912_aggregate_d1": {
+      "which": "d1",
+      "seeds": [
+        0
+      ],
+      "source_records_runs": [
+        "E03_phase1_diag_20261214-0730_d1"
+      ],
+      "splits": [
+        "dev"
+      ],
+      "new_loader_calls": 0
+    },
+    "E03_phase1_diag_20261211-1927_aggregate_d1": {
+      "which": "d1",
+      "seeds": [
+        0
+      ],
+      "source_records_runs": [
+        "E03_phase1_diag_20261214-0730_d1"
+      ],
+      "splits": [
+        "dev"
+      ],
+      "new_loader_calls": 0
+    },
+    "E03_phase1_diag_20261214-0923_aggregate_d1": {
+      "which": "d1",
+      "seeds": [
+        0,
+        1,
+        2
+      ],
+      "source_records_runs": [
+        "E03_phase1_diag_20261214-0730_d1",
+        "E03_phase1_diag_20261214-0801_d1",
+        "E03_phase1_diag_20261214-0825_d1"
+      ],
+      "splits": [
+        "dev"
+      ],
+      "new_loader_calls": 0
+    },
+    "E03_phase1_diag_20261215-0010_aggregate_d0": {
+      "which": "d0",
+      "seeds": [
+        0,
+        1,
+        2
+      ],
+      "source_records_runs": [
+        "E03_phase1_diag_20261214-2042_d0",
+        "E03_phase1_diag_20261214-2220_d0",
+        "E03_phase1_diag_20261214-2252_d0"
+      ],
+      "splits": [
+        "dev"
+      ],
+      "new_loader_calls": 0
+    },
+    "E03_phase1_diag_20261215-0252_aggregate_d0": {
+      "which": "d0",
+      "seeds": [
+        0,
+        1,
+        2
+      ],
+      "source_records_runs": [
+        "E03_phase1_diag_20261214-2042_d0",
+        "E03_phase1_diag_20261214-2220_d0",
+        "E03_phase1_diag_20261214-2252_d0"
+      ],
+      "splits": [
+        "dev"
+      ],
+      "new_loader_calls": 0
+    },
+    "E03_phase1_diag_20261215-0305_aggregate_d0": {
+      "which": "d0",
+      "seeds": [
+        0,
+        1,
+        2
+      ],
+      "source_records_runs": [
+        "E03_phase1_diag_20261214-2042_d0",
+        "E03_phase1_diag_20261214-2220_d0",
+        "E03_phase1_diag_20261214-2252_d0"
+      ],
+      "splits": [
+        "dev"
+      ],
+      "new_loader_calls": 0
+    },
+    "E03_phase1_diag_20261215-0310_aggregate_d0": {
+      "which": "d0",
+      "seeds": [
+        0,
+        1,
+        2
+      ],
+      "source_records_runs": [
+        "E03_phase1_diag_20261214-2042_d0",
+        "E03_phase1_diag_20261214-2220_d0",
+        "E03_phase1_diag_20261214-2252_d0"
+      ],
+      "splits": [
+        "dev"
+      ],
+      "new_loader_calls": 0
+    }
+  },
+  "runs_overview": {
+    "total_run_dirs": 113,
+    "by_kind": {
+      "train": 33,
+      "ofit": 8,
+      "d0": 27,
+      "d1": 18,
+      "aggregate_d1": 5,
+      "timing_?": 6,
+      "aggregate_d0": 7,
+      "timing_train": 4,
+      "timing_d0": 2,
+      "timing_d1": 3
+    },
+    "by_status": {
+      "ok": 76,
+      "failed": 13,
+      "no_results_line": 3,
+      "ok_contaminated": 9,
+      "superseded": 12
+    },
+    "valid_non_smoke_d0": [
+      {
+        "run_id": "E03_phase1_diag_20261214-1501_d0",
+        "seed": 0,
+        "status": "ok",
+        "n_pairs_reported": {
+          "audio": 6080,
+          "vision": 21703
+        }
+      },
+      {
+        "run_id": "E03_phase1_diag_20261214-1623_d0",
+        "seed": 1,
+        "status": "ok",
+        "n_pairs_reported": {
+          "audio": 6080,
+          "vision": 21703
+        }
+      },
+      {
+        "run_id": "E03_phase1_diag_20261214-1836_d0",
+        "seed": 2,
+        "status": "ok",
+        "n_pairs_reported": {
+          "audio": 6080,
+          "vision": 21703
+        }
+      },
+      {
+        "run_id": "E03_phase1_diag_20261214-2042_d0",
+        "seed": 0,
+        "status": "ok",
+        "n_pairs_reported": {
+          "audio": 6080,
+          "vision": 21703
+        }
+      },
+      {
+        "run_id": "E03_phase1_diag_20261214-2220_d0",
+        "seed": 1,
+        "status": "ok",
+        "n_pairs_reported": {
+          "audio": 6080,
+          "vision": 21703
+        }
+      },
+      {
+        "run_id": "E03_phase1_diag_20261214-2252_d0",
+        "seed": 2,
+        "status": "ok",
+        "n_pairs_reported": {
+          "audio": 6080,
+          "vision": 21703
+        }
+      }
+    ],
+    "valid_non_smoke_d1": [
+      {
+        "run_id": "E03_phase1_diag_20261214-0730_d1",
+        "seed": 0,
+        "status": "ok",
+        "n_inputs_reported": {
+          "audio": 6080,
+          "vision": 21703
+        }
+      },
+      {
+        "run_id": "E03_phase1_diag_20261214-0801_d1",
+        "seed": 1,
+        "status": "ok",
+        "n_inputs_reported": {
+          "audio": 6080,
+          "vision": 21703
+        }
+      },
+      {
+        "run_id": "E03_phase1_diag_20261214-0825_d1",
+        "seed": 2,
+        "status": "ok",
+        "n_inputs_reported": {
+          "audio": 6080,
+          "vision": 21703
+        }
+      }
+    ]
+  },
+  "d1_expected_counts": {
+    "audio": 6080,
+    "vision": 21703,
+    "audio_families": 3040,
+    "vision_families": 6840,
+    "audio_family_total_all_splits": 6080,
+    "audio_family_dev": 3040,
+    "audio_family_test": 3040,
+    "vision_family_dev": 6840,
+    "vision_family_test": 6840,
+    "vision_rows_dev": 21703,
+    "vision_rows_test": 21895,
+    "overhang_renders_rows": 540,
+    "overhang_families": 90
+  },
+  "test_split_use": {
+    "training_loader_test_ids": 0,
+    "checkpoint_selection_test_ids": 0,
+    "ofit_test_ids": 0,
+    "d0_test_ids": 0,
+    "d1_test_ids": 0,
+    "d1_ii_test_ids": 0,
+    "evidence": "loader_inventory.csv (code file:line); runs_index.csv (config n_train/n_dev); cache_manifest counts; D1 records group order matched dev manifests; D0 final records checked with --verify-d0-records if enabled"
+  },
+  "provenance_note": "E03 code never opens test paths (src/cow/train/data.py:30-48 guard). E01 part B builds test compositions from test-split pools, but no E03 loader reads split=='test' rows.",
+  "classification": {
+    "row": 1,
+    "label": "D1 (and every other diagnostic) used dev data only",
+    "caveat": "at best row 1 from the E03 run evidence; cross-split source overlap is zero for recorded sources (see cross_split_source_overlap); vision test old_absent background hosts are not recorded in the CSV, but E01 draws them from the same split pool (build.py:773).",
+    "superseded_note": "E01 part B creation of test manifests is data construction, not an E03 loader call."
+  }
+}

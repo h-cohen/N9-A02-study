@@ -1,0 +1,21 @@
+script,function,line,modality,split,loader,used_by
+src/cow/train/data.py,audio_phase1_items,100-119,audio,train,streams.phase_clips['0'].clips,all training runs; checkpoint selection uses dev below
+src/cow/train/data.py,audio_phase1_items,100-119,audio,dev,FSD50K.ground_truth/dev.csv rows split=='val',all training runs (dev mAP checkpoint selection); caches
+src/cow/train/data.py,vision_phase1_items,187-206,vision,train,streams.vision.splits['train'] (>=1 base class),all training runs; cache build
+src/cow/train/data.py,vision_phase1_items,187-206,vision,dev,streams.vision.splits['dev'] (all),all training runs (dev mAP checkpoint selection); cache build
+src/cow/train/data.py,_guard_path,30-48,both,test,blocks eval.csv/eval_audio/instances_val2017/val2017 paths,all E03 loaders
+src/cow/train/data.py,load_audio_16k,129-143,audio,train+dev,derived/E03/audio16k or FSD50K.dev_audio,training/dev/diagnostics
+src/cow/train/data.py,load_vision_tensor,209-222,vision,train+dev_hash,coco/train2017,training/dev/diagnostics
+experiments/E03_phase1_diag/train.py,main,175-209,both,train+dev,td.audio/vision_phase1_items('train'/'dev'),all phase-1 training runs
+experiments/E03_phase1_diag/train.py,main,214-234,both,train+dev,"tc.{Vision,Audio}Source split='train'/'dev' on the same items",non-smoke A/Cache runs
+src/cow/train/trainer.py,train,276-289,both,dev,dev_items/dev_source -> dev mAP -> best_epoch checkpoint,all training runs
+experiments/E03_phase1_diag/build_caches.py,main,47-76,both,train+dev,vision train/dev caches; audio train+dev 16k cache,cache_manifest.json
+src/cow/diag/common.py,load_audio_families/load_vision_families,230-260,both,dev,audio_families.csv / vision_families.csv rows split=='dev',all D0/D1 runs; timing probes use the same dev families
+experiments/E03_phase1_diag/diag.py,build_pairs,234-277,both,dev,"C.load_{audio,vision}_families (dev only)",all D0 runs (incl. Variant B in same pairs)
+experiments/E03_phase1_diag/diag.py,build_d1_pairs,281-302,both,dev,"C.load_{audio,vision}_families (dev only)",all D1 runs
+experiments/E03_phase1_diag/diag.py,fit_ofit,140-164,audio,train,audio_inc1_train_fnames (inc1 train stems) + ALL FSD50K train clips (dev.csv split=='train'),O-fit audio GMM (positive/negative pools)
+experiments/E03_phase1_diag/diag.py,fit_ofit,155-164,vision,train,_vision_inc1_images (inc1 in train split) + all streams.vision.splits['train'],O-fit vision GMM (positive/negative pools)
+src/cow/diag/d1.py,run_d1,131-142,both,dev,"claimed_inputs/calibrate_scale on dev pairs; ii_idx=RNG(0).choice(N,500)","all D1 runs; calibration 64 dev inputs, ii subset 500 dev inputs"
+src/cow/diag/d0.py,run_d0/run_d0_frozen,228-315,both,dev,pairs built from dev families; O-fit/random/oracle masks on dev y,all D0 runs (A and B)
+experiments/E03_phase1_diag/timing.py,_loaders/time_*,"143-167,280-325",both,train+dev,td.phase1_items train/dev; DG.build_pairs/build_d1_pairs dev,timing probes only (no scientific score)
+experiments/E03_phase1_diag/diag.py,_load_seed_records/run_aggregate,340-390,both,dev,reads runs/*/records.json (dev diagnostics only),aggregate D0/D1 runs
