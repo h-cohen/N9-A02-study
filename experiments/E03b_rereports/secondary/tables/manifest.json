@@ -1,0 +1,25 @@
+{
+  "runs": [
+    "E03_phase1_diag_20261214-2042_d0",
+    "E03_phase1_diag_20261214-2220_d0",
+    "E03_phase1_diag_20261214-2252_d0"
+  ],
+  "seeds": [
+    0,
+    1,
+    2
+  ],
+  "n_families": 3040,
+  "n_pairs": 6080,
+  "n_boot": 2000,
+  "boot_seed": 0,
+  "beats_clips_per_class": 8,
+  "raw_gap": 0.023091064503698158,
+  "raw_gap_ci": [
+    0.015569032088952203,
+    0.03075603720681674
+  ],
+  "outcome": "per-pair additive class-balanced Brier (d-a) contribution, normalized per stratum so stratum means equal D0 physical_loss, averaged over 3 seeds",
+  "cluster": "D0 group = o_source|n_source",
+  "old_conf_variant": "D0 a on old pair u='10' (old + background, new absent)"
+}

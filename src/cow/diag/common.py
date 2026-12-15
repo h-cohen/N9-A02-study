@@ -129,15 +129,61 @@ def _adapt_proj(params, cache1, cache2, layer, key, bb, x, claim):
     return y1 + (y2 - y1) * claim.unsqueeze(-1).to(y1.dtype)
 
 
-def full_attention_adapted_batch(bb, params: CowParams, h0, claim):
-    """Batched D1 (i): one adapted full-attention forward for ``B`` inputs.
+def attention_mask_for_mode(mode: str, n: int, claim_full: torch.Tensor) -> torch.Tensor:
+    """Token-key visibility ``[B, N, N]`` for the read-map variants.
+
+    Tokens are the ``n`` patches (version 2 if claimed, else 1) followed by the
+    phase-1 register (version 1).  ``N = n + 1``.
+
+    - ``dense``: every query reads every key (D1 (i) full attention).
+    - ``restricted``: a version-1 query reads only version-1 keys (unclaimed
+      patches and the phase-1 register); a version-2 query reads every key.
+      This is the P=2 read rule with claimed patches version-2-only and visible
+      patches version-1-only (D0 restriction map), no phase-2 register.
+    - ``fork_only``: a version-1 (old) query reads only version-2 (claimed /
+      forked) patch states plus its own phase-1 register key -- no base patch
+      reads; a version-2 query reads every key.  Because the read map changes
+      the attention pattern, all base (unclaimed) patch states are likewise
+      recomputed under this fork-only read map; ``fork_only - intact`` is
+      therefore a "fork-only read-map" effect, not a clean leak measure.
+    """
+    B, N = claim_full.shape
+    device = claim_full.device
+    if mode == "dense":
+        return torch.ones((B, N, N), dtype=torch.bool, device=device)
+    assert mode in ("restricted", "fork_only"), mode
+    key_ver = torch.where(claim_full, 2, 1)                # [B, N]
+    query_ver = key_ver                                  # each token queries its own version
+    is_reg = torch.zeros(N, dtype=torch.bool, device=device)
+    is_reg[n] = True
+    allowed = torch.ones((B, N, N), dtype=torch.bool, device=device)
+    if mode == "restricted":
+        old_row = key_ver == 1                           # [B, N] keys per batch
+        # broadcast query x key for version-1 queries, version-2 queries all
+        allowed = torch.where((query_ver == 1).unsqueeze(-1), old_row.unsqueeze(1),
+                              torch.ones((B, N, N), dtype=torch.bool, device=device))
+    else:  # fork_only
+        fork_keys = (key_ver == 2) | is_reg.reshape(1, N)  # [B, N] keys
+        allowed = torch.where((query_ver == 1).unsqueeze(-1), fork_keys.unsqueeze(1),
+                              torch.ones((B, N, N), dtype=torch.bool, device=device))
+    return allowed
+
+
+def full_attention_adapted_batch(bb, params: CowParams, h0, claim, mode: str = "dense",
+                                 return_layers: bool = False):
+    """Batched adapted forward for ``B`` inputs under ``mode`` (D1 / D1 re-report).
 
     ``h0`` is ``[B, n, d]`` (fp32 front end) and ``claim`` is ``[B, n]`` bool.
     Claimed patches use ``M_2 = W0 + D1 + D2`` (cumulative), unclaimed patches
-    and the register use ``M_1``; every state attends to every state (dense,
-    no phase-2 register).  Exactly the math of ``full_attention_states``
-    (checked in ``tests/test_diag.py::test_adapted_batch_matches_per_input``).
-    Returns phase-1 logits ``[B, C]``.
+    and the register use ``M_1``; no phase-2 register.  ``mode`` selects the
+    attention read mask (see :func:`attention_mask_for_mode`): ``dense`` is the
+    original D1 (i) full-attention path (unchanged); ``restricted`` and
+    ``fork_only`` are the D1 re-report read maps.  Returns phase-1 logits
+    ``[B, C]``; with ``return_layers`` returns ``(logits, layer_outs)`` where
+    ``layer_outs[k]`` is the packed state ``[B, n+1, d]`` after block ``k``
+    (before the final norm; input excluded).  Exactly the math of
+    ``full_attention_states`` for ``mode='dense'`` (checked in
+    ``tests/test_diag.py::test_adapted_batch_matches_per_input``).
     """
     B, n, d = h0.shape
     claim = claim.to(device=h0.device, dtype=torch.bool)
@@ -153,6 +199,8 @@ def full_attention_adapted_batch(bb, params: CowParams, h0, claim):
     cache2 = precompute_lora(params)
     H, hd = bb.num_heads, bb.head_dim
     N = n + 1
+    allowed = None if mode == "dense" else attention_mask_for_mode(mode, n, claim_full)
+    layer_outs = []
 
     for layer in range(bb.num_layers):
         if bb.pre_norm:
@@ -170,6 +218,8 @@ def full_attention_adapted_batch(bb, params: CowParams, h0, claim):
         qs = qb * bb.scale
         qs = qs * (1.0 / bb.alpha)
         logits = qs @ kb.transpose(-1, -2)                  # [B, H, N, N]
+        if allowed is not None:
+            logits = logits.masked_fill(~allowed.unsqueeze(1), float("-inf"))
         if bb.subtract_max:
             logits = (logits - logits.max(dim=-1, keepdim=True).values) * bb.alpha
         bias = bb.attention_bias(layer, positions, positions, qs)
@@ -191,16 +241,69 @@ def full_attention_adapted_batch(bb, params: CowParams, h0, claim):
             h = bb.act(proj("fc1", x))
             x = residual * bb.deep_norm_alpha + proj("fc2", h)
             x = bb.mlp_norm(layer)(x)
+        if return_layers:
+            layer_outs.append(x)
 
     fn = bb.final_norm()
     if fn is not None:
         x = fn(x)
     head = params.heads[0]
-    return head(x[:, -1].to(head.fc1_weight.dtype))
+    logits = head(x[:, -1].to(head.fc1_weight.dtype))
+    if return_layers:
+        return logits, layer_outs
+    return logits
 
 
 AUDIO_TOKENS = {10.0: 496, 4.0: 192}   # 10 s : 4 s smoke
 VISION_TOKENS = 196                    # 14 x 14 patches
+AUDIO_SR = 16000
+AUDIO_FRAME_LEN = 400                  # 25 ms at 16 kHz
+AUDIO_FRAME_SHIFT = 160                # 10 ms at 16 kHz
+AUDIO_PATCH_SIZE = 16
+AUDIO_FREQ_PATCHES = 128 // AUDIO_PATCH_SIZE   # 8 mel patches per time patch
+
+
+def audio_valid_support(n_samples: int, n_tokens: int, *,
+                        sr: int = AUDIO_SR,
+                        frame_len: int = AUDIO_FRAME_LEN,
+                        frame_shift: int = AUDIO_FRAME_SHIFT,
+                        patch_size: int = AUDIO_PATCH_SIZE,
+                        freq_patches: int = AUDIO_FREQ_PATCHES) -> np.ndarray:
+    """Non-padded BEATs patch-token support for a clip of ``n_samples`` samples.
+
+    BEATs ``preprocess`` uses kaldi fbank frames
+    ``frames = 1 + (n_samples - frame_len) // frame_shift`` (0 if the clip is
+    shorter than one frame) and patches the time axis by ``patch_size`` with
+    ``time_patches = frames // patch_size``; the ``freq_patches = 128 // 16 = 8``
+    frequency patches are flattened time-major (``token = t * freq_patches + f``)
+    as in ``BeatsBackbone.front_end``.  Patches whose time position is at or
+    beyond ``time_patches`` correspond to zero padding and are invalid.
+    """
+    assert n_samples >= 0 and n_tokens >= 0
+    if n_samples < frame_len:
+        frames = 0
+    else:
+        frames = 1 + (n_samples - frame_len) // frame_shift
+    time_patches = frames // patch_size
+    expected = time_patches * freq_patches
+    assert expected <= n_tokens, (
+        f"clip of {n_samples} samples ({sr} Hz) has {expected} non-padded "
+        f"tokens, more than n_tokens={n_tokens}")
+    t = np.arange(n_tokens, dtype=np.int64) // freq_patches
+    return t < time_patches
+
+
+def vision_valid_support(n_tokens: int, grid_shape=(14, 14)) -> np.ndarray:
+    """Valid ViT patch-token support: all patches valid (no padding/mask).
+
+    Verified in ``VitBackbone.front_end``: inputs are fixed 3x224x224 tensors
+    (E01 composites resized shorter-side 224 and center-cropped), ``patch_embed``
+    with 16x16 patches yields exactly ``14*14 = 196`` tokens and ``front_end``
+    returns a padding mask of all-False; no real token mask exists in E03/E03b.
+    """
+    H, W = int(grid_shape[0]), int(grid_shape[1])
+    assert H * W == n_tokens, (grid_shape, n_tokens)
+    return np.ones(n_tokens, dtype=bool)
 
 
 def assert_tokens(bb, stream: str, target_seconds: float | None, device="cpu"):

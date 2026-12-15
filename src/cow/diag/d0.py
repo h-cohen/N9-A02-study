@@ -32,6 +32,7 @@ from cow.train.model import plain_forward
 from cow.diag.common import make_p2_params, phase1_cow_params
 
 MASK_TYPES = ("orc", "ofit", "random")
+D0R_MASK_TYPES = ("orc", "ofit", "random", "rand_oc", "shape")
 N_BOOT = 2000
 BOOT_SEED = 0
 RESTRICTION_TOL = 1e-4
@@ -55,22 +56,134 @@ def random_claim(count: int, n: int, pair_id, base_seed: int = 0) -> np.ndarray:
     return m
 
 
-def _claim_masks(ofit, y_patches, p, random_seed):
+def shape_claim(oracle_claim, n, pair_id, valid_support=None, grid_shape=None,
+                base_seed=0):
+    """Shape-matched contiguous control mask (D0 re-report, §R1.4).
+
+    A translated contiguous block (2D rectangle on a ``grid_shape`` patch grid,
+    otherwise a 1D interval) with the oracle mask's coverage count, placed
+    wholly inside ``valid_support``.  When no valid contiguous placement exists
+    (e.g. a vision oracle count with no factorisation fitting the grid), fall
+    back to a seeded random permutation of ``valid_support`` positions with the
+    same count; the returned mode is then ``"permuted"`` (flagged per input).
+    Matches the oracle on count and valid support exactly (asserted).
+    """
+    oracle = np.asarray(oracle_claim, dtype=bool)
+    assert oracle.shape == (n,), f"oracle_claim must be [{n}], got {oracle.shape}"
+    valid = (np.ones(n, dtype=bool) if valid_support is None
+             else np.asarray(valid_support, dtype=bool))
+    assert valid.shape == (n,), f"valid_support must be [{n}], got {valid.shape}"
+    assert not (oracle & ~valid).any(), "oracle claim outside valid support"
+    k = int(oracle.sum())
+    seed = int(zlib.crc32(str(pair_id).encode("utf-8")))
+    tag = int(zlib.crc32(b"shape"))
+    rng = np.random.default_rng([int(base_seed), seed, tag])
+    if k == 0:
+        return np.zeros(n, dtype=bool), "translated"
+    valid_idx = np.flatnonzero(valid)
+    assert valid_idx.size >= k, (
+        f"oracle coverage {k} exceeds valid support size {valid_idx.size}")
+
+    if grid_shape is not None:
+        H, W = int(grid_shape[0]), int(grid_shape[1])
+        assert H * W == n, f"grid_shape {grid_shape} does not match n={n}"
+        vg = valid.reshape(H, W)
+        placements = []
+        for h in range(1, H + 1):
+            if k % h:
+                continue
+            w = k // h
+            if w < 1 or w > W:
+                continue
+            for r0 in range(H - h + 1):
+                for c0 in range(W - w + 1):
+                    if vg[r0:r0 + h, c0:c0 + w].all():
+                        placements.append((h, w, r0, c0))
+        if placements:
+            best = min({(h, w) for h, w, _, _ in placements},
+                       key=lambda hw: (abs(hw[0] - hw[1]), hw[0], hw[1]))
+            cand = [pl for pl in placements if (pl[0], pl[1]) == best]
+            h, w, r0, c0 = cand[int(rng.integers(len(cand)))]
+            mask = np.zeros((H, W), dtype=bool)
+            mask[r0:r0 + h, c0:c0 + w] = True
+            mask = mask.reshape(-1)
+            assert mask.sum() == k and not (mask & ~valid).any()
+            return mask, "translated"
+        mode = "permuted"
+    else:
+        cs = np.concatenate([[0], np.cumsum(valid.astype(np.int32))])
+        placements = [s for s in range(0, n - k + 1) if cs[s + k] - cs[s] == k]
+        if placements:
+            st = placements[int(rng.integers(len(placements)))]
+            mask = np.zeros(n, dtype=bool)
+            mask[st:st + k] = True
+            assert mask.sum() == k and not (mask & ~valid).any()
+            return mask, "translated"
+        mode = "permuted"
+
+    idx = rng.choice(valid_idx, size=k, replace=False)
+    mask = np.zeros(n, dtype=bool)
+    mask[idx] = True
+    assert mask.sum() == k and not (mask & ~valid).any()
+    return mask, mode
+
+
+def _claim_masks_with_info(ofit, y_patches, p, random_seed, mask_types=MASK_TYPES):
     n = p["n"]
     claim_orc = np.asarray(p["orc_claim"], dtype=bool)
-    claim_ofit = ofit.claim_mask(y_patches) if ofit is not None else np.zeros(n, bool)
-    claim_rand = random_claim(int(claim_ofit.sum()), n,
-                              p.get("pair_id", "pair"), base_seed=random_seed)
-    return {"orc": claim_orc, "ofit": claim_ofit, "random": claim_rand}
+    assert "orc" in mask_types, "orc mask is the reference for count controls"
+    masks = {"orc": claim_orc}
+    info = {}
+    need_ofit = any(m in mask_types for m in ("ofit", "random"))
+    claim_ofit = (ofit.claim_mask(y_patches) if ofit is not None
+                  else np.zeros(n, bool)) if need_ofit else None
+    if "ofit" in mask_types:
+        masks["ofit"] = claim_ofit
+    if "random" in mask_types:
+        masks["random"] = random_claim(int(claim_ofit.sum()), n,
+                                       p.get("pair_id", "pair"),
+                                       base_seed=random_seed)
+    if "rand_oc" in mask_types:
+        m = random_claim(int(claim_orc.sum()), n,
+                         f"{p.get('pair_id', 'pair')}:rand_oc",
+                         base_seed=random_seed)
+        assert int(m.sum()) == int(claim_orc.sum()), "rand_oc count != oracle count"
+        masks["rand_oc"] = m
+    if "shape" in mask_types:
+        valid = p.get("valid_support")
+        if valid is not None:
+            valid = np.asarray(valid, dtype=bool)
+            assert valid.shape == (n,), f"valid_support must be [{n}], got {valid.shape}"
+            assert int(claim_orc.sum()) <= int(valid.sum()), (
+                f"oracle coverage {int(claim_orc.sum())} exceeds valid support "
+                f"size {int(valid.sum())}")
+        m, mode = shape_claim(claim_orc, n, p.get("pair_id", "pair"),
+                              valid_support=valid,
+                              grid_shape=p.get("grid_shape"),
+                              base_seed=random_seed)
+        assert int(m.sum()) == int(claim_orc.sum()), "shape count != oracle count"
+        if valid is not None:
+            assert not (m & ~valid).any(), "shape mask outside valid support"
+        masks["shape"] = m
+        info["shape_mode"] = mode
+        info["shape_fallback"] = (mode == "permuted")
+    return masks, info
+
+
+def _claim_masks(ofit, y_patches, p, random_seed, mask_types=MASK_TYPES):
+    masks, _ = _claim_masks_with_info(ofit, y_patches, p, random_seed, mask_types)
+    return masks
 
 
 def _logits_batch(bb, params2, h0, keep=None):
     return plain_forward(bb, params2, None, h0=h0, keep=keep)
 
 
-def _pair_chunk(bb, params2, ofit, pairs, device, random_seed):
+def _pair_chunk(bb, params2, ofit, pairs, device, random_seed,
+                mask_types=MASK_TYPES):
     """All four conditions for a chunk of pairs, batched."""
     n = pairs[0]["n"]
+    mask_types = tuple(mask_types)
     with torch.no_grad():
         h0_u = torch.cat([bb.front_end(p["u_raw"].unsqueeze(0).to(device))[0]
                           for p in pairs], dim=0).float()
@@ -78,23 +191,34 @@ def _pair_chunk(bb, params2, ofit, pairs, device, random_seed):
                           for p in pairs], dim=0).float()
         a = _logits_batch(bb, params2, h0_u)
         d = _logits_batch(bb, params2, h0_y)
-        claims = [_claim_masks(ofit, h0_y[i].cpu().numpy(), p, random_seed)
-                  for i, p in enumerate(pairs)]
+        claims, infos = [], []
+        for i, p in enumerate(pairs):
+            cl, info = _claim_masks_with_info(ofit, h0_y[i].cpu().numpy(), p,
+                                              random_seed, mask_types)
+            claims.append(cl)
+            infos.append(info)
         b, c = {}, {}
-        for m in MASK_TYPES:
+        for m in mask_types:
             keep = torch.as_tensor(np.stack([~cl[m] for cl in claims]), device=device)
             b[m] = _logits_batch(bb, params2, h0_u, keep=keep)
             c[m] = _logits_batch(bb, params2, h0_y, keep=keep)
     recs = []
     for i, p in enumerate(pairs):
-        recs.append({
+        rec = {
             "labels": np.asarray(p["labels"], dtype=np.float64),
             "a": a[i].cpu().numpy(), "d": d[i].cpu().numpy(),
-            "b": {m: b[m][i].cpu().numpy() for m in MASK_TYPES},
-            "c": {m: c[m][i].cpu().numpy() for m in MASK_TYPES},
+            "b": {m: b[m][i].cpu().numpy() for m in mask_types},
+            "c": {m: c[m][i].cpu().numpy() for m in mask_types},
             "stratum": p.get("stratum", "all"),
             "group": p.get("group", i),
-        })
+            "valid_support_size": int(np.asarray(
+                p["valid_support"], dtype=bool).sum())
+                if p.get("valid_support") is not None else int(n),
+        }
+        if "shape" in mask_types:
+            rec["shape_mode"] = infos[i].get("shape_mode")
+            rec["shape_fallback"] = bool(infos[i].get("shape_fallback"))
+        recs.append(rec)
     return recs
 
 
@@ -225,9 +349,47 @@ def _bootstrap(recs, idx, mask, n_boot, seed):
     return ci, n_valid
 
 
+def _paired_location(recs, idx, n_boot=N_BOOT, boot_seed=BOOT_SEED):
+    """Paired c(random_oc) - c(orc) on ``idx``, family-clustered bootstrap."""
+    if not idx:
+        return {"value": float("nan"), "ci95": [None, None]}
+    val = (_metrics(recs, idx, "rand_oc")["c"] - _metrics(recs, idx, "orc")["c"])
+    by_group = {}
+    for i in idx:
+        by_group.setdefault(recs[i]["group"], []).append(i)
+    groups = list(by_group)
+    if n_boot <= 0 or not groups:
+        return {"value": float(val), "ci95": [None, None]}
+    labels = np.stack([recs[i]["labels"] for i in idx]).astype(np.float64)
+    gid = np.asarray([groups.index(recs[i]["group"]) for i in idx], dtype=np.intp)
+    n_groups = len(groups)
+    counts = _label_group_counts(labels, gid, n_groups)
+    sums_o = _brier_group_sums([recs[i]["c"]["orc"] for i in idx],
+                               labels, gid, n_groups)
+    sums_r = _brier_group_sums([recs[i]["c"]["rand_oc"] for i in idx],
+                               labels, gid, n_groups)
+    rng = np.random.default_rng(boot_seed)
+    vals = np.empty(n_boot, dtype=np.float64)
+    chunk = 128
+    for start in range(0, n_boot, chunk):
+        nb = min(chunk, n_boot - start)
+        W = np.zeros((nb, n_groups), dtype=np.float64)
+        for row in range(nb):
+            pick = rng.choice(n_groups, size=n_groups, replace=True)
+            W[row] = np.bincount(pick, minlength=n_groups)
+        wc = W @ counts
+        co = _weighted_class_balanced_brier(W @ sums_o, wc)
+        cr = _weighted_class_balanced_brier(W @ sums_r, wc)
+        vals[start:start + nb] = cr - co
+    ok = np.isfinite(vals)
+    ci = ([float(np.percentile(vals[ok], 2.5)),
+           float(np.percentile(vals[ok], 97.5))] if ok.sum() >= 2 else [None, None])
+    return {"value": float(val), "ci95": ci}
+
+
 def run_d0(bb, modelA, ofit, pairs, device="cpu", random_seed=0,
            n_boot=N_BOOT, boot_seed=BOOT_SEED, check_restricted=64,
-           batch_pairs=32):
+           batch_pairs=32, mask_types=MASK_TYPES):
     """Compute D0 conditions over ``pairs``.
 
     ``pairs``: list of dicts with keys ``labels`` (base label vector ``[C]``),
@@ -236,6 +398,7 @@ def run_d0(bb, modelA, ofit, pairs, device="cpu", random_seed=0,
     ``pair_id`` (the last two drive the random mask and the bootstrap).
     Returns a report dict with ``overall`` and ``strata`` blocks per mask.
     """
+    mask_types = tuple(mask_types)
     p1 = phase1_cow_params(modelA)
     params2, _ = make_p2_params(p1, seed=0, device=device)
     assert pairs, "run_d0 needs at least one pair"
@@ -247,7 +410,8 @@ def run_d0(bb, modelA, ofit, pairs, device="cpu", random_seed=0,
         for p in pairs[: max(0, check_restricted)]:
             p = dict(p)
             h0y = bb.front_end(p["y_raw"].unsqueeze(0).to(device))[0][0].cpu().numpy()
-            p["check_mask"] = _claim_masks(ofit, h0y, p, random_seed)["ofit"]
+            p["check_mask"] = _claim_masks(ofit, h0y, p, random_seed,
+                                           mask_types=mask_types)["ofit"]
             checked.append(p)
     restriction = (check_restriction(bb, params2, ofit, checked, device)
                    if checked else None)
@@ -255,16 +419,25 @@ def run_d0(bb, modelA, ofit, pairs, device="cpu", random_seed=0,
     recs = []
     for s in range(0, len(pairs), batch_pairs):
         recs.extend(_pair_chunk(bb, params2, ofit, pairs[s:s + batch_pairs],
-                                device, random_seed))
+                                device, random_seed, mask_types=mask_types))
 
     all_idx = list(range(len(recs)))
     strata: dict[str, list[int]] = {}
     for i, r in enumerate(recs):
         strata.setdefault(r["stratum"], []).append(i)
 
+    vs_sizes = [int(r["valid_support_size"]) for r in recs]
     out = {
         "num_classes": int(recs[0]["labels"].shape[0]),
         "n_pairs": len(recs),
+        "valid_support_summary": {
+            "n_pairs": len(vs_sizes),
+            "n_tokens": int(pairs[0]["n"]),
+            "min": int(min(vs_sizes)) if vs_sizes else 0,
+            "max": int(max(vs_sizes)) if vs_sizes else 0,
+            "mean": float(np.mean(vs_sizes)) if vs_sizes else 0.0,
+            "n_reduced": int(sum(s < int(pairs[0]["n"]) for s in vs_sizes)),
+        },
         "restricted_check_pairs": len(checked),
         "restricted_check": restriction,
         "restricted_check_max_diff": (restriction or {}).get("fp64_max_diff"),
@@ -272,7 +445,7 @@ def run_d0(bb, modelA, ofit, pairs, device="cpu", random_seed=0,
         "per_mask": {},
         "records": recs,
     }
-    for mask in MASK_TYPES:
+    for mask in mask_types:
         overall = _metrics(recs, all_idx, mask)
         ci, n_valid = _bootstrap(recs, all_idx, mask, n_boot, boot_seed)
         block = {"overall": overall, "overall_ci95": ci,
@@ -286,6 +459,12 @@ def run_d0(bb, modelA, ofit, pairs, device="cpu", random_seed=0,
                 "ci_n_valid": sn,
             }
         out["per_mask"][mask] = block
+    if "orc" in mask_types and "rand_oc" in mask_types:
+        out["location_rand_oc_minus_orc"] = {
+            "overall": _paired_location(recs, all_idx, n_boot, boot_seed),
+            "strata": {name: _paired_location(recs, idx, n_boot, boot_seed)
+                       for name, idx in strata.items()},
+        }
     return out
 
 
@@ -365,7 +544,8 @@ def _weighted_class_balanced_brier(weighted_sums, weighted_counts):
     return np.where(n_def > 0, total / np.maximum(n_def, 1), np.nan)
 
 
-def aggregate_seeds(per_seed, n_boot: int = N_BOOT, boot_seed: int = BOOT_SEED):
+def aggregate_seeds(per_seed, n_boot: int = N_BOOT, boot_seed: int = BOOT_SEED,
+                    masks=None):
     """Mean over training seeds with a family-clustered bootstrap CI.
 
     ``per_seed`` is a list of per-pair record lists (one per training seed, all
@@ -374,6 +554,7 @@ def aggregate_seeds(per_seed, n_boot: int = N_BOOT, boot_seed: int = BOOT_SEED):
     by both source roles) and averaging over seeds within each resample.
     """
     assert per_seed, "aggregate_seeds needs >=1 seed"
+    masks = tuple(MASK_TYPES if masks is None else masks)
     n_seeds = len(per_seed)
     ref = per_seed[0]
     for s, recs in enumerate(per_seed[1:], start=1):
@@ -469,7 +650,7 @@ def aggregate_seeds(per_seed, n_boot: int = N_BOOT, boot_seed: int = BOOT_SEED):
     out = {"n_seeds": n_seeds, "n_pairs": len(ref),
            "seeds": list(range(n_seeds)), "per_mask": {}}
     all_groups = list(range(n_groups))
-    for mask in MASK_TYPES:
+    for mask in masks:
         overall, n_def = mean_over_seeds([all_idx] * n_seeds, mask)
         ci = boot(mask, all_idx, all_groups)
         block = {"overall": overall, "overall_ci95": copy_ci(ci),
@@ -483,4 +664,60 @@ def aggregate_seeds(per_seed, n_boot: int = N_BOOT, boot_seed: int = BOOT_SEED):
                                      "ci95": copy_ci(sci),
                                      "n_defined": nd}
         out["per_mask"][mask] = block
+
+    if "orc" in masks and "rand_oc" in masks:
+        def pair_stats_for(idx):
+            stats = []
+            for sd in seed_data:
+                recs = sd["recs"]
+                labels = sd["labels"][idx]
+                gid = sd["gid"][idx]
+                counts = _label_group_counts(labels, gid, n_groups)
+                s_o = _brier_group_sums([recs[i]["c"]["orc"] for i in idx],
+                                        labels, gid, n_groups)
+                s_r = _brier_group_sums([recs[i]["c"]["rand_oc"] for i in idx],
+                                        labels, gid, n_groups)
+                stats.append((counts, s_o, s_r))
+            return stats
+
+        def location_boot(idx, group_ids):
+            point = float(np.nanmean([
+                _metrics(per_seed[s], idx, "rand_oc")["c"] -
+                _metrics(per_seed[s], idx, "orc")["c"]
+                for s in range(n_seeds)]))
+            if n_boot <= 0 or len(group_ids) == 0:
+                return {"value": point, "ci95": [None, None]}
+            stats = pair_stats_for(idx)
+            vals = np.empty(n_boot, dtype=np.float64)
+            rng = np.random.default_rng(boot_seed)
+            group_ids = np.asarray(group_ids, dtype=np.intp)
+            chunk = 128
+            for start in range(0, n_boot, chunk):
+                nb = min(chunk, n_boot - start)
+                picks = np.stack([rng.choice(len(group_ids), size=len(group_ids),
+                                             replace=True) for _ in range(nb)])
+                W = np.zeros((nb, n_groups), dtype=np.float64)
+                for row in range(nb):
+                    W[row, group_ids] = np.bincount(picks[row],
+                                                    minlength=len(group_ids))
+                diffs = []
+                for counts, sums_o, sums_r in stats:
+                    wc = W @ counts
+                    co = _weighted_class_balanced_brier(W @ sums_o, wc)
+                    cr = _weighted_class_balanced_brier(W @ sums_r, wc)
+                    diffs.append(cr - co)
+                vals[start:start + nb] = np.nanmean(np.stack(diffs, axis=0), axis=0)
+            ok = np.isfinite(vals)
+            ci = ([float(np.percentile(vals[ok], 2.5)),
+                   float(np.percentile(vals[ok], 97.5))] if ok.sum() >= 2 else [None, None])
+            return {"value": point, "ci95": ci}
+
+        out["location_rand_oc_minus_orc"] = {
+            "overall": location_boot(all_idx, all_groups),
+            "strata": {
+                name: location_boot(idx, list(dict.fromkeys(
+                    group_idx[ref[i]["group"]] for i in idx)))
+                for name, idx in strata.items()
+            },
+        }
     return out
