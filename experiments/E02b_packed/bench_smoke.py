@@ -140,6 +140,8 @@ def main():
 
     global torch
     import torch
+    if device_name == "cuda" and not torch.cuda.is_available():
+        raise RuntimeError("requested cuda but torch.cuda.is_available() is False")
     os.environ.setdefault("CUBLAS_WORKSPACE_CONFIG", ":4096:8")
     torch.backends.cuda.matmul.allow_tf32 = False
     torch.backends.cudnn.allow_tf32 = False

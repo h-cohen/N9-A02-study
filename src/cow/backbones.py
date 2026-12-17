@@ -142,7 +142,8 @@ class BeatsBackbone(Backbone):
 
     def register_init(self, gen: torch.Generator, scale: float,
                       dtype: torch.dtype = torch.float32) -> torch.Tensor:
-        return torch.randn(self.dim, generator=gen, dtype=dtype) * scale
+        out = torch.randn(self.dim, generator=gen, dtype=dtype) * scale
+        return out.to(next(self.model.parameters()).device)
 
     def act(self, x: torch.Tensor) -> torch.Tensor:
         # BEATs uses the custom gelu (modules.py): F.gelu(x.float()).type_as(x),
@@ -252,7 +253,8 @@ class VitBackbone(Backbone):
 
     def register_init(self, gen, scale, dtype: torch.dtype = torch.float32):
         base = (self.model.cls_token + self.model.pos_embed[:, 0]).reshape(self.dim).to(dtype)
-        return base + torch.randn(self.dim, generator=gen, dtype=dtype) * scale
+        noise = torch.randn(self.dim, generator=gen, dtype=dtype) * scale
+        return base + noise.to(base.device)
 
     def attention_bias(self, layer, q_pos, k_pos, q_scaled):
         return None
