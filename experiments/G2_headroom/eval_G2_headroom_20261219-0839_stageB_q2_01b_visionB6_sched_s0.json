@@ -1,8 +1,8 @@
 {
   "run_id": "G2_headroom_20261219-0839_stageB_q2_01b_visionB6_sched_s0",
   "exp_id": "G2_headroom",
-  "timestamp": "2026-12-19T12:52:43.599982+00:00",
-  "git_commit": "a2fa4f0",
+  "timestamp": "2026-12-19T15:22:06.277274+00:00",
+  "git_commit": "6ef0006",
   "status": "ok",
   "stream": "vision",
   "arm": "B6",
@@ -618,5 +618,5 @@
     "history_n_inputs": 500,
     "history_subset": "default_rng(0).choice(12039,500,replace=False) sorted"
   },
-  "duration_sec": 131.7
+  "duration_sec": 140.3
 }

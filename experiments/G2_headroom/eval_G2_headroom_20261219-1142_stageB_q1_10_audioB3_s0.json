@@ -1,0 +1,112 @@
+{
+  "run_id": "G2_headroom_20261219-1142_stageB_q1_10_audioB3_s0",
+  "exp_id": "G2_headroom",
+  "timestamp": "2026-12-19T15:47:34.362238+00:00",
+  "git_commit": "6ef0006",
+  "status": "ok",
+  "stream": "audio",
+  "arm": "B3",
+  "device": "cuda",
+  "checkpoint": "/data/hadar/n9-cow/ckpt/G2/G2_headroom_20261219-1142_stageB_q1_10_audioB3_s0/best.pt",
+  "checkpoint_sha256": "eb037792bd278cf4e675197fb79bd7152f54991407cc1d07a54a690cb4d63098",
+  "phase1_ckpt": "/data/hadar/n9-cow/ckpt/E03/E03_phase1_diag_20261214-0051_audioA_s0/best.pt",
+  "phase1_ckpt_sha256": "d768e1dc5b0e0bb396e1695eadb7f16992485fb9dfa7650e1ad727696658b41b",
+  "n_dev": 4170,
+  "n_new_classes": 5,
+  "selection_F": 16,
+  "eval_F": [
+    8,
+    16,
+    32
+  ],
+  "best_dev_map_recorded": 0.39446559572513334,
+  "best_dev_map_eval": 0.39446559572513334,
+  "best_dev_map_abs_diff": 0.0,
+  "reproduced_within_1e-4": true,
+  "final_eval_by_F": {
+    "8": {
+      "new_macro_map": 0.39446559572513334,
+      "new_per_class_ap": [
+        0.3899541987472109,
+        0.1942036431392193,
+        0.4394567165290553,
+        0.34403686811411566,
+        0.6046765520960656
+      ],
+      "new_bce": 0.3141750751051615,
+      "new_brier_class_balanced": 0.10296017019167229,
+      "new_brier_class_balanced_n": 5,
+      "new_brier": 0.08720171824806347,
+      "eval_stats": {
+        "realised_fork_count_mean": 0.0,
+        "realised_fork_count_max": 0,
+        "eval_F": null,
+        "n_batches_eval": 131,
+        "n_inputs_eval": 4170
+      }
+    },
+    "16": {
+      "new_macro_map": 0.39446559572513334,
+      "new_per_class_ap": [
+        0.3899541987472109,
+        0.1942036431392193,
+        0.4394567165290553,
+        0.34403686811411566,
+        0.6046765520960656
+      ],
+      "new_bce": 0.3141750751051615,
+      "new_brier_class_balanced": 0.10296017019167229,
+      "new_brier_class_balanced_n": 5,
+      "new_brier": 0.08720171824806347,
+      "eval_stats": {
+        "realised_fork_count_mean": 0.0,
+        "realised_fork_count_max": 0,
+        "eval_F": null,
+        "n_batches_eval": 131,
+        "n_inputs_eval": 4170
+      }
+    },
+    "32": {
+      "new_macro_map": 0.39446559572513334,
+      "new_per_class_ap": [
+        0.3899541987472109,
+        0.1942036431392193,
+        0.4394567165290553,
+        0.34403686811411566,
+        0.6046765520960656
+      ],
+      "new_bce": 0.3141750751051615,
+      "new_brier_class_balanced": 0.10296017019167229,
+      "new_brier_class_balanced_n": 5,
+      "new_brier": 0.08720171824806347,
+      "eval_stats": {
+        "realised_fork_count_mean": 0.0,
+        "realised_fork_count_max": 0,
+        "eval_F": null,
+        "n_batches_eval": 131,
+        "n_inputs_eval": 4170
+      }
+    }
+  },
+  "realised_fork_count_mean": 0.0,
+  "realised_fork_count_max": 0,
+  "additional_live_states_per_layer": 17.0,
+  "total_states_per_layer": 514.0,
+  "flops_forward_per_input": 94172553216.0,
+  "state_metrics": {
+    "additional_live_states_per_layer": 17.0,
+    "total_states_per_layer": 514.0,
+    "flops_convention": "forward multiply-adds*2; attention included; base n+1 states with M_1; phase-2 Q query states x K keys; memory K/V projected; B8 single pass over n+1 states with M_2 (total_states_per_layer=n+1, additional_live_states_per_layer=0)",
+    "flops_forward_per_input": 94172553216.0
+  },
+  "dev_scores_npz": "/data/hadar/n9-cow/results/G2/G2_headroom_20261219-1142_stageB_q1_10_audioB3_s0_dev_scores.npz",
+  "dev_scores_sha256": "96e188400402c5d48a456ac859d35e1de17f2443ecfa52688b9bf74d03f70e20",
+  "dev_scores_shape": [
+    4170,
+    5
+  ],
+  "history_subset": null,
+  "history_metrics": {},
+  "history_info": {},
+  "duration_sec": 153.0
+}

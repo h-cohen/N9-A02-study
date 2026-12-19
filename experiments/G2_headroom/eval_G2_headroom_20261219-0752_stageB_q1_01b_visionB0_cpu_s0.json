@@ -1,0 +1,100 @@
+{
+  "run_id": "G2_headroom_20261219-0752_stageB_q1_01b_visionB0_cpu_s0",
+  "exp_id": "G2_headroom",
+  "timestamp": "2026-12-19T16:09:27.785275+00:00",
+  "git_commit": "6ef0006",
+  "status": "ok",
+  "stream": "vision",
+  "arm": "B0",
+  "device": "cuda",
+  "checkpoint": "/data/hadar/n9-cow/ckpt/G2/G2_headroom_20261219-0752_stageB_q1_01b_visionB0_cpu_s0/best.pt",
+  "checkpoint_sha256": "8b21c94e940f387bb9c55e6ed5c578d16b464fe1a8cc8675132b1c151089a900",
+  "phase1_ckpt": "/data/hadar/n9-cow/ckpt/E03/E03_phase1_diag_20261211-2011_visionA_s0/best.pt",
+  "phase1_ckpt_sha256": "dd34fcf8e6e3c29e60ff5d9d364aa6e483086380f299dbcb4b46648284225da3",
+  "n_dev": 12039,
+  "n_new_classes": 10,
+  "selection_F": 16,
+  "eval_F": [
+    8,
+    16
+  ],
+  "best_dev_map_recorded": 0.6514535050218142,
+  "best_dev_map_eval": 0.6514528678830612,
+  "best_dev_map_abs_diff": 6.37138752979105e-07,
+  "reproduced_within_1e-4": true,
+  "final_eval_by_F": {
+    "8": {
+      "new_macro_map": 0.6514528678830612,
+      "new_per_class_ap": [
+        0.7684852611362364,
+        0.9870247481813536,
+        0.559043789968668,
+        0.15700307898671498,
+        0.7200910392442894,
+        0.768934312302118,
+        0.8793292350871119,
+        0.44729932697848346,
+        0.6930113120641107,
+        0.5343065748815264
+      ],
+      "new_bce": 0.4130854936496014,
+      "new_brier_class_balanced": 0.09832650146225233,
+      "new_brier_class_balanced_n": 10,
+      "new_brier": 0.062065493972958435,
+      "eval_stats": {
+        "realised_fork_count_mean": 0.0,
+        "realised_fork_count_max": 0,
+        "eval_F": null,
+        "n_batches_eval": 377,
+        "n_inputs_eval": 12039
+      }
+    },
+    "16": {
+      "new_macro_map": 0.6514528678830612,
+      "new_per_class_ap": [
+        0.7684852611362364,
+        0.9870247481813536,
+        0.559043789968668,
+        0.15700307898671498,
+        0.7200910392442894,
+        0.768934312302118,
+        0.8793292350871119,
+        0.44729932697848346,
+        0.6930113120641107,
+        0.5343065748815264
+      ],
+      "new_bce": 0.4130854936496014,
+      "new_brier_class_balanced": 0.09832650146225233,
+      "new_brier_class_balanced_n": 10,
+      "new_brier": 0.062065493972958435,
+      "eval_stats": {
+        "realised_fork_count_mean": 0.0,
+        "realised_fork_count_max": 0,
+        "eval_F": null,
+        "n_batches_eval": 377,
+        "n_inputs_eval": 12039
+      }
+    }
+  },
+  "realised_fork_count_mean": 0.0,
+  "realised_fork_count_max": 0,
+  "additional_live_states_per_layer": 0.0,
+  "total_states_per_layer": 197.0,
+  "flops_forward_per_input": 34894909440.0,
+  "state_metrics": {
+    "additional_live_states_per_layer": 0.0,
+    "total_states_per_layer": 197.0,
+    "flops_convention": "forward multiply-adds*2; attention included; base n+1 states with M_1; phase-2 Q query states x K keys; memory K/V projected; B8 single pass over n+1 states with M_2 (total_states_per_layer=n+1, additional_live_states_per_layer=0)",
+    "flops_forward_per_input": 34894909440.0
+  },
+  "dev_scores_npz": "/data/hadar/n9-cow/results/G2/G2_headroom_20261219-0752_stageB_q1_01b_visionB0_cpu_s0_dev_scores.npz",
+  "dev_scores_sha256": "d0b3e6e8ffa3da75d145d931ca2bdb282ce76e844a8b18194c17e0ca287fbadf",
+  "dev_scores_shape": [
+    12039,
+    10
+  ],
+  "history_subset": null,
+  "history_metrics": {},
+  "history_info": {},
+  "duration_sec": 88.3
+}

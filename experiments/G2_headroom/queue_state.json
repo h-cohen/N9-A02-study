@@ -1,7 +1,7 @@
 {
   "created_at": "2026-12-19T07:48:31.402451+00:00",
   "budget_gpu_h": 9.0,
-  "total_gpu_h": 8.56261,
+  "total_gpu_h": 11.96661111111111,
   "retention": [],
   "runs": [
     {
@@ -541,22 +541,37 @@
     {
       "key": "q2_05_vision_B7",
       "queue": 2,
-      "gpu": 4,
+      "gpu": 0,
       "stream": "vision",
       "arm": "B7",
-      "extra": [
-        "--history-subset",
-        "0"
-      ],
-      "tag": "stageB_q2_05_visionB7_s0",
+      "extra": [],
+      "tag": "stageB_r2_g0_01_visionB7_s0",
       "projected_gpu_h": 1.065,
-      "status": "pending",
-      "run_id": null,
-      "pid": null,
-      "gpu_h": 0.0,
-      "started_at": null,
-      "finished_at": null,
-      "notes": "not started: projected 8.563+1.065 > budget 9.0"
+      "status": "ok",
+      "run_id": "G2_headroom_20261219-1255_stageB_r2_g0_01_visionB7_s0",
+      "pid": 2721293,
+      "gpu_h": 0.9261666666666666,
+      "started_at": "2026-12-19T12:55:06.498223+00:00",
+      "finished_at": "2026-12-19T13:50:40.718191+00:00",
+      "notes": "completed after resume; status=ok; duration=3334.2s; history metrics present",
+      "run_dir": "/home/hadar/projects/N9-A02/N9-A02-study/experiments/G2_headroom/runs/G2_headroom_20261219-1255_stageB_r2_g0_01_visionB7_s0",
+      "summary": {
+        "status": "ok",
+        "duration_sec": 3334.2,
+        "gpu_h": 0.9261666666666666,
+        "best_dev_map": 0.6757010097314573,
+        "best_epoch": 14,
+        "epochs": 15,
+        "best_ckpt": "/data/hadar/n9-cow/ckpt/G2/G2_headroom_20261219-1255_stageB_r2_g0_01_visionB7_s0/best.pt",
+        "best_ckpt_sha256": "d9a2d8b160453e6b51e40fec761683442ecb019ba65321f7d667b4a2616a64a6",
+        "final_eval_new_macro_map": {
+          "8": 0.6762519036987863,
+          "16": 0.6757010097314573
+        },
+        "hist_logit_drift_max_abs": 0.00010013580322265625,
+        "hist_pred_agreement": 1.0,
+        "metrics_json": "/home/hadar/projects/N9-A02/N9-A02-study/experiments/G2_headroom/runs/G2_headroom_20261219-1255_stageB_r2_g0_01_visionB7_s0/metrics.json"
+      }
     },
     {
       "key": "q2_06_audio_B6_sched",
@@ -564,19 +579,35 @@
       "gpu": 4,
       "stream": "audio",
       "arm": "B6",
-      "extra": [
-        "--history-subset",
-        "0"
-      ],
-      "tag": "stageB_q2_06_audioB6_sched_s0",
+      "extra": [],
+      "tag": "stageB_r2_g4_01_audioB6_sched_s0",
       "projected_gpu_h": 0.555,
-      "status": "pending",
-      "run_id": null,
-      "pid": null,
-      "gpu_h": 0.0,
-      "started_at": null,
-      "finished_at": null,
-      "notes": "history-subset=0: avoid source bug in compute_history_subset b5_forward under bf16 autocast (training/selection unchanged; post-hoc history metrics to be computed separately)"
+      "status": "ok",
+      "run_id": "G2_headroom_20261219-1255_stageB_r2_g4_01_audioB6_sched_s0",
+      "pid": 2721356,
+      "gpu_h": 0.6319999999999999,
+      "started_at": "2026-12-19T12:55:06.350012+00:00",
+      "finished_at": "2026-12-19T13:33:01.515273+00:00",
+      "notes": "completed after resume; status=ok; duration=2275.2s; history metrics present",
+      "run_dir": "/home/hadar/projects/N9-A02/N9-A02-study/experiments/G2_headroom/runs/G2_headroom_20261219-1255_stageB_r2_g4_01_audioB6_sched_s0",
+      "summary": {
+        "status": "ok",
+        "duration_sec": 2275.2,
+        "gpu_h": 0.6319999999999999,
+        "best_dev_map": 0.390563087329436,
+        "best_epoch": 2,
+        "epochs": 20,
+        "best_ckpt": "/data/hadar/n9-cow/ckpt/G2/G2_headroom_20261219-1255_stageB_r2_g4_01_audioB6_sched_s0/best.pt",
+        "best_ckpt_sha256": "48800c878ab42916173b130e0ef2ce0cd19163f763996699f7b47c5078d4b2c2",
+        "final_eval_new_macro_map": {
+          "8": 0.3910104736990088,
+          "16": 0.390563087329436,
+          "32": 0.38994911002399346
+        },
+        "hist_logit_drift_max_abs": 8.96453857421875e-05,
+        "hist_pred_agreement": 1.0,
+        "metrics_json": "/home/hadar/projects/N9-A02/N9-A02-study/experiments/G2_headroom/runs/G2_headroom_20261219-1255_stageB_r2_g4_01_audioB6_sched_s0/metrics.json"
+      }
     },
     {
       "key": "q2_07_audio_B6_fixedF16",
@@ -586,59 +617,114 @@
       "arm": "B6",
       "extra": [
         "--fixed-F",
-        "16",
-        "--history-subset",
-        "0"
+        "16"
       ],
-      "tag": "stageB_q2_07_audioB6_fixedF16_s0",
+      "tag": "stageB_r2_g4_02_audioB6_fixedF16_s0",
       "projected_gpu_h": 0.611,
-      "status": "pending",
-      "run_id": null,
-      "pid": null,
-      "gpu_h": 0.0,
-      "started_at": null,
-      "finished_at": null,
-      "notes": "fixed-F=16; history-subset=0 (source bug workaround; training/selection unchanged)"
+      "status": "ok",
+      "run_id": "G2_headroom_20261219-1333_stageB_r2_g4_02_audioB6_fixedF16_s0",
+      "pid": 302745,
+      "gpu_h": 0.6198055555555556,
+      "started_at": "2026-12-19T13:33:20.257874+00:00",
+      "finished_at": "2026-12-19T14:10:31.524696+00:00",
+      "notes": "completed after resume; status=ok; duration=2231.3s; history metrics present",
+      "run_dir": "/home/hadar/projects/N9-A02/N9-A02-study/experiments/G2_headroom/runs/G2_headroom_20261219-1333_stageB_r2_g4_02_audioB6_fixedF16_s0",
+      "summary": {
+        "status": "ok",
+        "duration_sec": 2231.3,
+        "gpu_h": 0.6198055555555556,
+        "best_dev_map": 0.3913102592344105,
+        "best_epoch": 2,
+        "epochs": 20,
+        "best_ckpt": "/data/hadar/n9-cow/ckpt/G2/G2_headroom_20261219-1333_stageB_r2_g4_02_audioB6_fixedF16_s0/best.pt",
+        "best_ckpt_sha256": "2ea2f818110136b7dd94b3da51d0f7e7bc9568e8c11e2b2ec8c0b712d2a73ebe",
+        "final_eval_new_macro_map": {
+          "8": 0.39075352036534833,
+          "16": 0.3913102592344105,
+          "32": 0.39127437533561227
+        },
+        "hist_logit_drift_max_abs": 8.96453857421875e-05,
+        "hist_pred_agreement": 1.0,
+        "metrics_json": "/home/hadar/projects/N9-A02/N9-A02-study/experiments/G2_headroom/runs/G2_headroom_20261219-1333_stageB_r2_g4_02_audioB6_fixedF16_s0/metrics.json"
+      }
     },
     {
       "key": "q2_08_audio_B4",
       "queue": 2,
-      "gpu": 4,
+      "gpu": 0,
       "stream": "audio",
       "arm": "B4",
       "extra": [],
-      "tag": "stageB_q2_08_audioB4_s0",
+      "tag": "stageB_r2_g0_03_audioB4_s0",
       "projected_gpu_h": 0.532,
-      "status": "pending",
-      "run_id": null,
-      "pid": null,
-      "gpu_h": 0.0,
-      "started_at": null,
-      "finished_at": null,
-      "notes": ""
+      "status": "ok",
+      "run_id": "G2_headroom_20261219-1443_stageB_r2_g0_03_audioB4_s0",
+      "pid": 1105280,
+      "gpu_h": 0.5859722222222222,
+      "started_at": "2026-12-19T14:43:02.036204+00:00",
+      "finished_at": "2026-12-19T15:18:11.532069+00:00",
+      "notes": "completed after resume; status=ok; duration=2109.5s; history metrics present",
+      "run_dir": "/home/hadar/projects/N9-A02/N9-A02-study/experiments/G2_headroom/runs/G2_headroom_20261219-1443_stageB_r2_g0_03_audioB4_s0",
+      "summary": {
+        "status": "ok",
+        "duration_sec": 2109.5,
+        "gpu_h": 0.5859722222222222,
+        "best_dev_map": 0.3894666939047883,
+        "best_epoch": 2,
+        "epochs": 20,
+        "best_ckpt": "/data/hadar/n9-cow/ckpt/G2/G2_headroom_20261219-1443_stageB_r2_g0_03_audioB4_s0/best.pt",
+        "best_ckpt_sha256": "3238362a8e13d33b78dbc76e799d8c3ad6da143df753379a16376e92998cfbc2",
+        "final_eval_new_macro_map": {
+          "8": 0.3898996971533619,
+          "16": 0.3894666939047883,
+          "32": 0.3891725039197118
+        },
+        "hist_logit_drift_max_abs": 0.00014495849609375,
+        "hist_pred_agreement": 1.0,
+        "metrics_json": "/home/hadar/projects/N9-A02/N9-A02-study/experiments/G2_headroom/runs/G2_headroom_20261219-1443_stageB_r2_g0_03_audioB4_s0/metrics.json"
+      }
     },
     {
       "key": "q2_09_audio_B7",
       "queue": 2,
-      "gpu": 4,
+      "gpu": 0,
       "stream": "audio",
       "arm": "B7",
-      "extra": [
-        "--history-subset",
-        "0"
-      ],
-      "tag": "stageB_q2_09_audioB7_s0",
+      "extra": [],
+      "tag": "stageB_r2_g0_02_audioB7_s0",
       "projected_gpu_h": 0.56,
-      "status": "pending",
-      "run_id": null,
-      "pid": null,
-      "gpu_h": 0.0,
-      "started_at": null,
-      "finished_at": null,
-      "notes": "history-subset=0: avoid source bug in compute_history_subset b5_forward under bf16 autocast (training/selection unchanged; post-hoc history metrics to be computed separately)"
+      "status": "ok",
+      "run_id": "G2_headroom_20261219-1404_stageB_r2_g0_02_audioB7_s0",
+      "pid": 2539325,
+      "gpu_h": 0.6400555555555555,
+      "started_at": "2026-12-19T14:04:34.631796+00:00",
+      "finished_at": "2026-12-19T14:42:58.813196+00:00",
+      "notes": "completed after resume; status=ok; duration=2304.2s; history metrics present",
+      "run_dir": "/home/hadar/projects/N9-A02/N9-A02-study/experiments/G2_headroom/runs/G2_headroom_20261219-1404_stageB_r2_g0_02_audioB7_s0",
+      "summary": {
+        "status": "ok",
+        "duration_sec": 2304.2,
+        "gpu_h": 0.6400555555555555,
+        "best_dev_map": 0.3872293010587213,
+        "best_epoch": 8,
+        "epochs": 20,
+        "best_ckpt": "/data/hadar/n9-cow/ckpt/G2/G2_headroom_20261219-1404_stageB_r2_g0_02_audioB7_s0/best.pt",
+        "best_ckpt_sha256": "c4e10daab17e5093866ae5a21d68448e172d4c959faf7693b380a26f4b22b752",
+        "final_eval_new_macro_map": {
+          "8": 0.3871296293574445,
+          "16": 0.3872293010587213,
+          "32": 0.38646609565295764
+        },
+        "hist_logit_drift_max_abs": 8.96453857421875e-05,
+        "hist_pred_agreement": 1.0,
+        "metrics_json": "/home/hadar/projects/N9-A02/N9-A02-study/experiments/G2_headroom/runs/G2_headroom_20261219-1404_stageB_r2_g0_02_audioB7_s0/metrics.json"
+      }
     }
   ],
   "notes": "Stage B queues active; config fixes: q2_02 fixedF16 rerun with --fixed-F 16; audio B0 CPU fallback; history-subset=0 on CoW arms.",
   "halted": true,
-  "halt_reason": "projected exceed budget at 8.563+1.065"
+  "halt_reason": "Stage B completed: cumulative 11.966611 GPU-h <= 13.6; all remaining runs and eval sweep done",
+  "resume_budget_gpu_h": 5.0,
+  "cumulative_gpu_h_limit": 13.6,
+  "resume_notes": "Resume completed 2026-12-19: 5 remaining runs ok on fixed commit 6ef0006, no --history-subset 0, history metrics present in each run record; eval_checkpoint.py sweep completed for all 20 completed checkpoints (B0 via wrapper in /tmp/opencode, no repo source change)."
 }
