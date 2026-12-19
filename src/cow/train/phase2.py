@@ -534,7 +534,9 @@ def evaluate_dev(arm: str, info: dict, bb, fw, p1, adapter, cfg, dev_items,
     def handle(raw, lab, idxs, h0=None):
         nonlocal n_batches_done, n_inputs_done
         if info["mode"] == "pooled":
-            idx_t = torch.as_tensor(idxs, dtype=torch.long, device=device)
+            # dev_pooled is CPU-pooled: gather with CPU indices (bit-identical
+            # to a device-side gather) before transferring the batch to device.
+            idx_t = torch.as_tensor(idxs, dtype=torch.long)
             with _amp_ctx(device, amp):
                 logits = adapter.head(dev_pooled[idx_t].to(device))
             n_batches_done += 1
@@ -612,19 +614,34 @@ def evaluate_dev(arm: str, info: dict, bb, fw, p1, adapter, cfg, dev_items,
 def compute_history_subset(arm: str, info: dict, bb, fw, p1, adapter, cfg,
                            dev_items, old_dev_items, dev_source,
                            load_dev_input, device, n_sub: int,
-                           eval_f: int):
+                           eval_f: int, subset_indices=None):
     """Historical (phase-1) metrics on a/dev subset.
 
     For CoW arms (B2/B5/B6/B7/B8) the deployed phase-1 logits are produced by
     the P=2 versioned path with the **phase-1 head (index 0)** and compared to
     ``plain_forward(..., p=1)`` on the 40-class old labels.  Failures propagate.
+
+    Dtype policy: historical evaluation runs in fp32 with autocast DISABLED for
+    BOTH the deployed (b5_forward/versioned phase-1 head) and intact
+    (plain_forward) paths, so the two are directly comparable (and no mixed
+    bf16/fp32 head error occurs on CUDA).  This block never affects training or
+    model selection.
     """
     from cow.arms.phase2_model import b5_forward, base_forward_states
     from cow.params import CowParams
     adapter.eval()
-    n_sub = min(int(n_sub), len(dev_items))
-    idxs = list(range(n_sub))
-    amp = bool(cfg.get("amp", True))
+    if subset_indices is None:
+        n_sub = min(int(n_sub), len(dev_items))
+        idxs = list(range(n_sub))
+        subset_desc = ("first dev inputs" if n_sub >= len(dev_items)
+                       else f"first {len(idxs)} of {len(dev_items)} dev inputs")
+    else:
+        idxs = [int(i) for i in subset_indices]
+        subset_desc = cfg.get(
+            "history_subset_desc",
+            f"fixed subset of {len(idxs)} of {len(dev_items)} dev inputs")
+    n_sub = len(idxs)
+    amp = False  # fp32 historical evaluation (autocast disabled, both paths)
     workers = int(cfg.get("workers", 8))
     bs = max(1, int(cfg.get("history_batch_size", 8)))
     intact_list, deployed_list, old_labs = [], [], []
@@ -638,16 +655,14 @@ def compute_history_subset(arm: str, info: dict, bb, fw, p1, adapter, cfg,
         raw = raw.to(device, non_blocking=True)
         with torch.no_grad():
             h0 = bb.front_end(raw)[0].float()
-            # intact phase-1 logits via the phase-1 plain forward
+            # fp32 with autocast disabled for BOTH intact and deployed paths.
             with _amp_ctx(device, amp):
                 intact = plain_forward(bb, p1, raw, p=1, h0=h0)
-            intact = intact.detach().float().cpu().numpy()
-            if arm in ("B2", "B5", "B6", "B7"):
-                item_ids = [dev_items[j][0] for j in idxs_b]
-                B, n, _ = h0.shape
-                mask = _batch_masks(arm if arm != "B5" else "B6", info, cfg,
-                                    item_ids, n, None, False, eval_f)
-                with _amp_ctx(device, amp):
+                if arm in ("B2", "B5", "B6", "B7"):
+                    item_ids = [dev_items[j][0] for j in idxs_b]
+                    B, n, _ = h0.shape
+                    mask = _batch_masks(arm if arm != "B5" else "B6", info, cfg,
+                                        item_ids, n, None, False, eval_f)
                     zs = []
                     for b in range(B):
                         # phase-1 head (index 0) vs the 40-class intact logits
@@ -656,23 +671,21 @@ def compute_history_subset(arm: str, info: dict, bb, fw, p1, adapter, cfg,
                                         head_phase=1)
                         zs.append(z1)
                     dep = torch.cat(zs, dim=0)
-            elif arm == "B8":
-                B, n, _ = h0.shape
-                all_ones = torch.ones(B, n, dtype=torch.bool, device=device)
-                with _amp_ctx(device, amp):
+                elif arm == "B8":
+                    B, n, _ = h0.shape
+                    all_ones = torch.ones(B, n, dtype=torch.bool, device=device)
                     dep = torch.cat([
                         b5_forward(bb, p1, adapter, h0[b:b + 1],
                                    mask=all_ones[b:b + 1], path="versioned",
                                    head_phase=1)
                         for b in range(B)], dim=0)
-            else:
-                # phase-1 read graph untouched by construction: base path
-                with torch.no_grad():
+                else:
+                    # phase-1 read graph untouched by construction: base path
                     st = base_forward_states(bb, fw, p1, h0)
                     feat = st[:, -1, :]
                     head = p1.heads[0]
-                    with _amp_ctx(device, amp):
-                        dep = head(feat.to(head.fc1_weight.dtype))
+                    dep = head(feat.to(head.fc1_weight.dtype))
+            intact = intact.detach().float().cpu().numpy()
             dep = dep.detach().float().cpu().numpy()
         return intact, dep
 
@@ -695,8 +708,7 @@ def compute_history_subset(arm: str, info: dict, bb, fw, p1, adapter, cfg,
     old_labs = np.stack([_old_label(j) for j in idxs])
     return history_metrics(dep, intact, old_labs), {
         "history_n_inputs": int(len(idxs)),
-        "history_subset": "first dev inputs" if n_sub >= len(dev_items)
-                          else f"first {len(idxs)} of {len(dev_items)} dev inputs",
+        "history_subset": subset_desc,
     }
 
 
@@ -990,7 +1002,9 @@ def train_phase2(cfg: dict) -> dict:
                 if max_train_batches and n_batches >= int(max_train_batches):
                     break
                 idxs = order[i:i + batch_size]
-                idx_t = torch.as_tensor(idxs, dtype=torch.long, device=device)
+                # train_pooled is CPU-pooled: gather with CPU indices
+                # (bit-identical to a device-side gather) before device transfer.
+                idx_t = torch.as_tensor(idxs, dtype=torch.long)
                 lab = torch.stack([torch.from_numpy(train_items[j][1]) for j in idxs]).to(device)
                 optimizer.zero_grad(set_to_none=True)
                 with _amp_ctx(device, amp):

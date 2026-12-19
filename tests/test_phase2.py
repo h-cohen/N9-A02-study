@@ -133,6 +133,14 @@ def _adapter(bb, num_new=5, seed=0, dtype=torch.float64):
     return a
 
 
+def _move_params(p1, device):
+    for k in list(p1.loras):
+        p1.loras[k] = [(A.to(device), B.to(device)) for A, B in p1.loras[k]]
+    p1.registers = [r.to(device) for r in p1.registers]
+    p1.heads = p1.heads.to(device)
+    return p1
+
+
 def _p2_cow_params(p1, adapter):
     loras = {}
     for key in PROJ_KEYS:
@@ -447,3 +455,95 @@ def test_param_metrics_policy_split():
     assert m["policy_params"] > 0
     assert (m["trainable_params"] - m["trainable_params_without_policy"]
             == m["policy_params"])
+
+
+@pytest.mark.gpu
+@pytest.mark.skipif(not torch.cuda.is_available(), reason="requires CUDA")
+def test_gpu_b0_pooled_and_history_bf16(monkeypatch):
+    """GPU smoke: B0 CPU-pooled gather on CUDA and the history block in fp32
+    with bf16 autocast configured (amp=True)."""
+    from cow.arms.registry import arm_info
+    from cow.train import phase2 as P2
+    from cow.maps import init_version_map
+    from cow.versioned import versioned_forward
+
+    device = "cuda"
+    # ---- B0: CPU-pooled features indexed by CUDA batch indices
+    bb, p1 = _setup("vit", seed=20, dtype=torch.float32)
+    bb = bb.to(device)
+    _move_params(p1, device)
+    bb.front_end = lambda raw: (raw, None, None)
+    bb.model = nn.Module()
+    n = 5
+    g = torch.Generator().manual_seed(21)
+
+    def _load_input(_k):
+        return torch.randn(n, bb.dim, generator=g, dtype=torch.float32)
+
+    labels = [np.array([1.0, 0.0] if i % 2 == 0 else [0.0, 1.0],
+                       dtype=np.float32) for i in range(4)]
+    train_items = [(f"tr{i}", labels[i]) for i in range(4)]
+    dev_items = [(f"dv{i}", labels[i]) for i in range(4)]
+    cfg0 = {
+        "arm": "B0", "stream": "vision", "bb": bb, "p1": p1,
+        "device": device, "seed": 0, "run_id": "gpu_test_b0",
+        "n_new_classes": 2, "rank": 4,
+        "lr_lora": 1e-4, "lr_head": 1e-3, "weight_decay": 1e-2,
+        "train_items": train_items, "dev_items": dev_items,
+        "source": None, "dev_source": None,
+        "load_input": _load_input, "load_dev_input": _load_input,
+        "n_tokens": n, "epochs": 1, "batch_size": 2, "workers": 0,
+        "amp": True, "selection_F": 2, "eval_F": [2],
+        "history_subset": 0, "old_dev_items": None,
+        "max_train_batches": 1, "measure_latency": False, "ckpt_dir": None,
+        "log": lambda _m: None,
+    }
+    res = P2.train_phase2(cfg0)
+    assert np.isfinite(res["metrics"]["best_dev_map"])
+
+    # ---- history block on CUDA with amp=True: fp32, autocast disabled
+    info6 = arm_info("B6")
+    bb2, p1_2 = _setup("vit", seed=22, dtype=torch.float32)
+    bb2 = bb2.to(device)
+    _move_params(p1_2, device)
+    adapter6 = init_adapter(
+        bb2, dim=bb2.dim, num_classes=2, rank=4, seed=23,
+        use_lora=True, use_register=True, n_memory=0,
+        use_policy=False).to(device)
+    g2 = torch.Generator().manual_seed(24)
+    with torch.no_grad():
+        for p in adapter6.parameters():
+            p.add_(torch.randn(p.shape, generator=g2, dtype=p.dtype).to(device) * 0.02)
+    bb2.front_end = lambda raw: (raw, None, None)
+    bb2.model = nn.Module()
+
+    def _ref_plain(bb_, p1_, raw, p=1, h0=None, keep=None):
+        assert p == 1
+        assert not torch.is_autocast_enabled()
+        V = init_version_map(1, h0.shape[1], 1, device=h0.device)
+        return torch.cat([
+            versioned_forward(bb_, p1_, None, V, head_mode="register",
+                              h0=h0[b:b + 1])[0]
+            for b in range(h0.shape[0])], dim=0)
+
+    monkeypatch.setattr(P2, "plain_forward", _ref_plain)
+    B, n2 = 4, 5
+    raws = torch.randn(B, n2, bb2.dim,
+                       generator=torch.Generator().manual_seed(25),
+                       dtype=torch.float32)
+    dev_items2 = [(f"h{i}", np.array([1.0, 0.0], dtype=np.float32))
+                  for i in range(B)]
+    old_dev2 = [
+        (f"h{i}", np.array([1.0, 0.0, 0.0] if i % 2 == 0 else [0.0, 1.0, 1.0],
+                           dtype=np.float32)) for i in range(B)]
+    raw_map = {f"h{i}": raws[i] for i in range(B)}
+    cfg6 = {"seed": 0, "budgets": [0, 1, 2, 4, 8, 16], "selection_F": 4,
+            "amp": True, "workers": 0, "history_batch_size": 2,
+            "grid_shape": [1, n2], "policy_exploration": 0.2}
+    hist, hinfo = P2.compute_history_subset(
+        "B6", info6, bb2, None, p1_2, adapter6, cfg6, dev_items2, old_dev2,
+        None, lambda k: raw_map[k], device, n_sub=B, eval_f=4)
+    assert hinfo["history_n_inputs"] == B
+    assert hist["hist_logit_drift_max_abs"] < 1e-4
+    assert hist["hist_pred_agreement"] == 1.0
+    assert hist["hist_equality_rate_noisefloor"] == 1.0
