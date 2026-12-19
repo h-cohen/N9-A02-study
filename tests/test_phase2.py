@@ -1,0 +1,308 @@
+"""Fast G2 phase-2 tests (arm maths, masks, metrics, data helpers).
+
+Uses tiny synthetic backbones on CPU (no backbone downloads); the full
+packed/versioned equivalence on the real backbones is exercised by the B5
+and retention scripts/smoke runs.
+"""
+
+import os
+from types import SimpleNamespace
+
+os.environ.setdefault("CUBLAS_WORKSPACE_CONFIG", ":4096:8")
+
+import numpy as np  # noqa: E402
+import pytest  # noqa: E402
+import torch  # noqa: E402
+import torch.nn as nn  # noqa: E402
+import torch.nn.functional as F  # noqa: E402
+
+torch.use_deterministic_algorithms(True)
+
+from cow.arms import masks as M  # noqa: E402
+from cow.arms.phase2_model import (  # noqa: E402
+    base_forward_states, b5_forward, init_adapter, phase2_forward,
+    precompute_phase1_weights,
+)
+from cow.backbones import BeatsBackbone  # noqa: E402
+from cow.maps import init_version_map, apply_action, FORK  # noqa: E402
+from cow.params import make_params, precompute_lora, PROJ_KEYS, proj_dims  # noqa: E402
+from cow.versioned import versioned_forward  # noqa: E402
+
+
+class _TinyAttn(nn.Module):
+    def __init__(self, hd, H):
+        super().__init__()
+        self.grep_linear = nn.Linear(hd, 8)
+        self.grep_a = nn.Parameter(torch.ones(1, H, 1, 1))
+
+
+class _TinyLayer(nn.Module):
+    def __init__(self, hd, H):
+        super().__init__()
+        self.self_attn = _TinyAttn(hd, H)
+
+
+class _TinyEncoder(nn.Module):
+    def __init__(self, n_layers, hd, H):
+        super().__init__()
+        self.layers = nn.ModuleList([_TinyLayer(hd, H) for _ in range(n_layers)])
+
+
+class TinyBackbone(nn.Module):
+    def __init__(self, kind="vit", dim=8, ffn=16, layers=2, heads=2):
+        super().__init__()
+        self.kind = kind
+        self.dim = dim
+        self.ffn_dim = ffn
+        self.num_layers = layers
+        self.num_heads = heads
+        self.head_dim = dim // heads
+        self.pre_norm = (kind == "vit")
+        self.deep_norm_alpha = 1.0
+        self.subtract_max = (kind == "beats")
+        self.alpha = 32.0 if kind == "beats" else 1.0
+        self.scale = self.head_dim ** -0.5
+        self.W = nn.ParameterDict()
+        self.b = nn.ParameterDict()
+        for l in range(layers):
+            for key in PROJ_KEYS:
+                out_d, in_d = proj_dims(key, dim, ffn)
+                name = f"{l}_{key}"
+                self.W[name] = nn.Parameter(torch.randn(out_d, in_d) * 0.1)
+                self.b[name] = nn.Parameter(torch.randn(out_d) * 0.01)
+        self.an = nn.ModuleList([nn.LayerNorm(dim) for _ in range(layers)])
+        self.mn = nn.ModuleList([nn.LayerNorm(dim) for _ in range(layers)])
+        self.fn = nn.LayerNorm(dim)
+        self.encoder = _TinyEncoder(layers, self.head_dim, heads)
+        self.rel_bias_weight = nn.Parameter(torch.randn(32, heads) * 0.01)
+        self.num_buckets = 32
+        self.max_distance = 128
+        self.model = SimpleNamespace(encoder=self.encoder)
+
+    def proj(self, layer, key):
+        name = f"{layer}_{key}"
+        return self.W[name], self.b[name]
+
+    def attn_norm(self, layer):
+        return self.an[layer]
+
+    def mlp_norm(self, layer):
+        return self.mn[layer]
+
+    def final_norm(self):
+        return self.fn
+
+    def act(self, x):
+        return F.gelu(x)
+
+    def register_init(self, gen, scale, dtype=torch.float32):
+        return torch.randn(self.dim, generator=gen, dtype=dtype) * scale
+
+    # BEATs helpers (used when kind == "beats")
+    _bucket = BeatsBackbone._bucket
+
+    def raw_relative_bias(self, q_pos, k_pos):
+        return BeatsBackbone.raw_relative_bias(self, q_pos, k_pos)
+
+    def attention_bias(self, layer, q_pos, k_pos, q_scaled):
+        if self.kind != "beats":
+            return None
+        return BeatsBackbone.attention_bias(self, layer, q_pos, k_pos, q_scaled)
+
+
+def _setup(kind, seed=0, dtype=torch.float64):
+    torch.manual_seed(seed)
+    np.random.seed(seed)
+    bb = TinyBackbone(kind).to(dtype)
+    p1 = make_params(bb, P=1, rank=4, num_classes=3, adapter_mode="cumulative",
+                     seed=seed, dtype=dtype)
+    return bb, p1
+
+
+def _adapter(bb, num_new=5, seed=0, dtype=torch.float64):
+    a = init_adapter(bb, dim=bb.dim, num_classes=num_new, rank=4, seed=seed,
+                     use_lora=True, use_register=True, n_memory=0,
+                     use_policy=False)
+    a = a.to(dtype)
+    # deterministic non-trivial phase-2 register/head values
+    g = torch.Generator().manual_seed(seed + 99)
+    with torch.no_grad():
+        a.register.copy_(torch.randn(a.register.shape, generator=g, dtype=dtype) * 0.02)
+        for p in a.head.parameters():
+            p.copy_(torch.randn(p.shape, generator=g, dtype=dtype) * 0.02)
+    return a
+
+
+def _p2_cow_params(p1, adapter):
+    loras = {}
+    for key in PROJ_KEYS:
+        A1, B1 = p1.loras[key][0]
+        A2, B2 = adapter.lora_A[key], adapter.lora_B[key]
+        loras[key] = [(A1, B1), (A2, B2)]
+    regs = [p1.registers[0], adapter.register.to(p1.registers[0].dtype)]
+    return loras, regs
+
+
+@pytest.mark.parametrize("kind", ["vit", "beats"])
+def test_cow_forward_matches_versioned_fp64(kind):
+    bb, p1 = _setup(kind, seed=0)
+    adapter = _adapter(bb, seed=1)
+    fw = precompute_phase1_weights(bb, p1)
+    B, n = 2, 6
+    g = torch.Generator().manual_seed(42)
+    h0 = torch.randn(B, n, bb.dim, generator=g, dtype=torch.float64)
+    mask = torch.zeros(B, n, dtype=torch.bool)
+    mask[0, [0, 3, 4]] = True
+    mask[1, [1, 5]] = True
+    z = phase2_forward(bb, fw, p1, adapter, h0, mask=mask, mode="cow")
+    from cow.params import CowParams
+    loras, regs = _p2_cow_params(p1, adapter)
+    heads = torch.nn.ModuleList([p1.heads[0], adapter.head])
+    params2 = CowParams(2, 4, bb.dim, bb.ffn_dim, adapter.num_classes,
+                        "cumulative", loras, regs, heads)
+    for b in range(B):
+        V = init_version_map(1, n, 2)
+        pos = torch.nonzero(mask[b], as_tuple=False).squeeze(-1)
+        apply_action(V[0], pos, phase=2, action=FORK)
+        ref = versioned_forward(bb, params2, None, V, head_mode="register",
+                                h0=h0[b:b + 1])[1]
+        diff = float((z[b:b + 1] - ref).abs().max())
+        assert diff < 1e-6, (kind, b, diff)
+
+
+@pytest.mark.parametrize("kind", ["vit", "beats"])
+def test_zero_fork_and_b5_packed_versioned(kind):
+    bb, p1 = _setup(kind, seed=2)
+    adapter = _adapter(bb, seed=3)
+    fw = precompute_phase1_weights(bb, p1)
+    B, n = 1, 5
+    h0 = torch.randn(B, n, bb.dim, generator=torch.Generator().manual_seed(7),
+                     dtype=torch.float64)
+    mask = torch.tensor([[False, True, False, False, True]])
+    z_cow = phase2_forward(bb, fw, p1, adapter, h0, mask=mask, mode="cow")
+    z_v = b5_forward(bb, p1, adapter, h0, mask=mask, path="versioned")
+    z_p = b5_forward(bb, p1, adapter, h0, mask=mask, path="packed")
+    assert float((z_cow - z_v).abs().max()) < 1e-6
+    assert float((z_cow - z_p).abs().max()) < 1e-6
+    # zero forks: B2/B4 F=0 coincide
+    z0 = phase2_forward(bb, fw, p1, adapter, h0,
+                        mask=torch.zeros(B, n, dtype=torch.bool), mode="zero")
+    z4 = phase2_forward(bb, fw, p1, adapter, h0,
+                        mask=torch.zeros(B, n, dtype=torch.bool), mode="append")
+    assert float((z0 - z4).abs().max()) < 1e-10
+
+
+def test_base_path_matches_intact_phase1_fp64():
+    """The frozen base path + phase-1 head equals the P=1 versioned pass."""
+    bb, p1 = _setup("vit", seed=4)
+    fw = precompute_phase1_weights(bb, p1)
+    n = 5
+    h0 = torch.randn(2, n, bb.dim, generator=torch.Generator().manual_seed(8),
+                     dtype=torch.float64)
+    st = base_forward_states(bb, fw, p1, h0)
+    head = p1.heads[0]
+    z = head(st[:, -1, :].to(head.fc1_weight.dtype))
+    V = init_version_map(1, n, 1)
+    ref = torch.cat([versioned_forward(bb, p1, None, V, head_mode="register",
+                                       h0=h0[b:b + 1])[0] for b in range(2)], dim=0)
+    assert float((z - ref).abs().max()) < 1e-6
+
+
+def test_memory_mode_forward_and_grad():
+    """B3 memory tokens are trainable keys; forward is finite with gradients."""
+    bb, p1 = _setup("vit", seed=5)
+    adapter = init_adapter(bb, dim=bb.dim, num_classes=5, rank=4, seed=6,
+                           use_lora=True, use_register=True, n_memory=3,
+                           use_policy=False).to(torch.float64)
+    with torch.no_grad():
+        for p in adapter.parameters():
+            p.add_(torch.randn_like(p) * 0.01)
+    fw = precompute_phase1_weights(bb, p1)
+    h0 = torch.randn(2, 5, bb.dim, generator=torch.Generator().manual_seed(9),
+                     dtype=torch.float64)
+    z = phase2_forward(bb, fw, p1, adapter, h0, mode="memory")
+    assert z.shape == (2, 5) and torch.isfinite(z).all()
+    z.sum().backward()
+    assert adapter.memory.grad is not None
+    assert float(adapter.memory.grad.abs().sum()) > 0.0
+
+
+def test_append_mode_with_forks_forward_and_grad():
+    """B4 appended private copies: forward finite and private states trainable."""
+    bb, p1 = _setup("vit", seed=5)
+    adapter = _adapter(bb, seed=6)
+    fw = precompute_phase1_weights(bb, p1)
+    h0 = torch.randn(2, 5, bb.dim, generator=torch.Generator().manual_seed(9),
+                     dtype=torch.float64)
+    mask = torch.tensor([[True, False, True, False, False],
+                         [False, True, False, False, True]])
+    z = phase2_forward(bb, fw, p1, adapter, h0, mask=mask, mode="append")
+    assert z.shape == (2, 5) and torch.isfinite(z).all()
+    z.sum().backward()
+    assert adapter.register.grad is not None
+
+
+def test_masks_are_stable_paired_and_policy_avoids_nonpositive():
+    a = M.random_action_mask(0, "img-1", 20, [0, 1, 2, 4, 8, 16], epoch=3)
+    b = M.random_action_mask(0, "img-1", 20, [0, 1, 2, 4, 8, 16], epoch=3)
+    assert np.array_equal(a, b)
+    c = M.eval_mask(0, "img-1", 20, 8)
+    assert c.sum() == 8
+    assert np.array_equal(c, M.eval_mask(0, "img-1", 20, 8))
+    # different item -> different mask (with overwhelming probability)
+    d = M.eval_mask(0, "img-2", 20, 8)
+    assert not np.array_equal(c, d)
+    scores = np.array([0.1, -1.0, 0.5, 0.0, 0.5])
+    pm = M.policy_mask(scores, 4)
+    # only positive entries, top-4 budget is not filled with non-positive scores
+    assert pm.tolist() == [True, False, True, False, True]
+    assert M.policy_mask(np.array([-1.0, 0.0]), 2).sum() == 0
+
+
+def test_policy_features_shape_and_finite():
+    from cow.arms.phase2_model import policy_features
+    bb = TinyBackbone("vit", dim=8)
+    h0 = torch.randn(2, 9, 8)
+    f = policy_features(bb, h0, (3, 3))
+    assert f.shape == (2, 9, 16)
+    assert torch.isfinite(f).all()
+    # mean neighbourhood of a constant field equals the constant
+    const = torch.ones(1, 9, 8)
+    f2 = policy_features(bb, const, (3, 3))
+    assert torch.allclose(f2[..., 8:], torch.ones(1, 9, 8))
+
+
+def test_new_and_history_metrics():
+    from cow.train.phase2 import new_class_metrics, history_metrics
+    scores = np.array([[2.0, -2.0], [-2.0, 2.0]])
+    labels = np.array([[1, 0], [0, 1]])
+    m = new_class_metrics(scores, labels)
+    assert m["new_macro_map"] == pytest.approx(1.0)
+    assert m["new_brier"] < 0.05
+    assert m["new_brier_class_balanced_n"] == 2
+    h = history_metrics(scores, scores.copy(), labels)
+    assert h["hist_logit_drift_max_abs"] == 0.0
+    assert h["hist_equality_rate_bitwise"] == 1.0
+    assert h["hist_macro_map_deployed"] == pytest.approx(1.0)
+
+
+def test_phase2_label_restriction_synthetic():
+    from cow.train import phase2_data as p2d
+    streams = {
+        "audio": {"classes": [
+            {"name": "a", "role": "base"}, {"name": "b", "role": "inc1"}]},
+        "phase_clips": {"1": {"clips": {"f1": ["b"], "f2": []}}},
+        "vision": {"classes": [
+            {"name": "cat", "role": "base"}, {"name": "kite", "role": "inc1"}],
+            "splits": {"train": [1, 2], "dev": [2, 3]}},
+    }
+    items = p2d.audio_phase2_items(streams, "train")
+    assert items[0][0] == "f1" and items[0][1].tolist() == [1.0]
+    vitems = p2d.vision_phase2_items(
+        streams, "train", "/unused", img2cats={1: {"kite"}}, file_names={})
+    assert [i for i, _ in vitems] == [1]
+    assert vitems[0][1].tolist() == [1.0]
+    dv = p2d.vision_phase2_items(
+        streams, "dev", "/unused", img2cats={2: {"kite"}}, file_names={})
+    assert [i for i, _ in dv] == [2, 3]
+    assert dv[1][1].tolist() == [0.0]

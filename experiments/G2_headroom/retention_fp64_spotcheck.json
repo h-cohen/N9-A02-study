@@ -1,0 +1,21 @@
+{
+  "description": "Spot check of the audio B8 versioned reference-path fp32 discrepancy: versioned P=2 phase-1 logits vs versioned P=1 intact, same phase-1 checkpoint and smoke B8 phase-2 adapter (from G2_headroom_20261219-0359_audioB8_s0_smoke/best.pt). 8 fixed dev inputs for fp32; first 4 for fp64.",
+  "run_context": "G2_headroom_20261219-0431_retention_audio",
+  "fp32_max_abs_diff_per_input_8": [
+    1.9073486328125e-05,
+    1.52587890625e-05,
+    2.6702880859375e-05,
+    1.9073486328125e-05,
+    1.71661376953125e-05,
+    2.09808349609375e-05,
+    3.24249267578125e-05,
+    7.62939453125e-05
+  ],
+  "fp64_max_abs_diff_per_input_4": [
+    7.765601850451276e-07,
+    2.1316282072803006e-14,
+    1.7763568394002505e-14,
+    2.1316282072803006e-14
+  ],
+  "note": "BEATs vendored GELU rounds to fp32, leaving ~7.8e-7 on the first input in fp64; the other three are ~1e-14. Packed fp32 path is bitwise equal (0.0) for all arms on 500 dev inputs."
+}

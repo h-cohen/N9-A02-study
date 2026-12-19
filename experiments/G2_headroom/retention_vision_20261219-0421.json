@@ -1,0 +1,104 @@
+{
+  "stream": "vision",
+  "n_inputs": 500,
+  "subset": "default_rng(0).choice(12039,500)",
+  "tol_numeric": 1e-05,
+  "fail_tol": 0.0001,
+  "phase1_ckpt": "/data/hadar/n9-cow/ckpt/E03/E03_phase1_diag_20261211-2011_visionA_s0/best.pt",
+  "eval_F": 16,
+  "noise_floor": {
+    "description": "intact phase-1 plain_forward vs versioned P=1 (same weights)",
+    "max_abs_diff": 4.291534423828125e-05,
+    "mean_abs_diff": 3.2419450235465774e-06,
+    "bitwise_equality_rate": 0.0,
+    "numeric_equality_rate_le_1e-5": 0.374
+  },
+  "arms": {
+    "B2": {
+      "ckpt": "/data/hadar/n9-cow/ckpt/G2/G2_headroom_20261219-0349_visionB2_s0_smoke/best.pt",
+      "results": {
+        "packed": {
+          "max_abs_diff": 4.291534423828125e-05,
+          "mean_abs_diff": 3.2419448664313678e-06,
+          "bitwise_equality_rate": 0.0,
+          "numeric_equality_rate_le_1e-5": 0.374
+        },
+        "versioned": {
+          "max_abs_diff": 4.291534423828125e-05,
+          "mean_abs_diff": 3.2419448664313678e-06,
+          "bitwise_equality_rate": 0.0,
+          "numeric_equality_rate_le_1e-5": 0.374
+        }
+      }
+    },
+    "B5": {
+      "ckpt": "/data/hadar/n9-cow/ckpt/G2/G2_headroom_20261219-0350_visionB6_s0_smoke/best.pt",
+      "results": {
+        "packed": {
+          "max_abs_diff": 4.291534423828125e-05,
+          "mean_abs_diff": 3.2419448664313678e-06,
+          "bitwise_equality_rate": 0.0,
+          "numeric_equality_rate_le_1e-5": 0.374
+        },
+        "versioned": {
+          "max_abs_diff": 6.29425048828125e-05,
+          "mean_abs_diff": 3.2424725652617783e-06,
+          "bitwise_equality_rate": 0.0,
+          "numeric_equality_rate_le_1e-5": 0.406
+        }
+      }
+    },
+    "B6": {
+      "ckpt": "/data/hadar/n9-cow/ckpt/G2/G2_headroom_20261219-0350_visionB6_s0_smoke/best.pt",
+      "results": {
+        "packed": {
+          "max_abs_diff": 4.291534423828125e-05,
+          "mean_abs_diff": 3.2419448664313678e-06,
+          "bitwise_equality_rate": 0.0,
+          "numeric_equality_rate_le_1e-5": 0.374
+        },
+        "versioned": {
+          "max_abs_diff": 6.29425048828125e-05,
+          "mean_abs_diff": 3.2424725652617783e-06,
+          "bitwise_equality_rate": 0.0,
+          "numeric_equality_rate_le_1e-5": 0.406
+        }
+      }
+    },
+    "B7": {
+      "ckpt": "/data/hadar/n9-cow/ckpt/G2/G2_headroom_20261219-0352_visionB7_s0_smoke/best.pt",
+      "results": {
+        "packed": {
+          "max_abs_diff": 4.291534423828125e-05,
+          "mean_abs_diff": 3.2419448664313678e-06,
+          "bitwise_equality_rate": 0.0,
+          "numeric_equality_rate_le_1e-5": 0.374
+        },
+        "versioned": {
+          "max_abs_diff": 6.29425048828125e-05,
+          "mean_abs_diff": 3.2424725652617783e-06,
+          "bitwise_equality_rate": 0.0,
+          "numeric_equality_rate_le_1e-5": 0.406
+        }
+      }
+    },
+    "B8": {
+      "ckpt": "/data/hadar/n9-cow/ckpt/G2/G2_headroom_20261219-0351_visionB8_s0_smoke/best.pt",
+      "results": {
+        "packed": {
+          "max_abs_diff": 4.291534423828125e-05,
+          "mean_abs_diff": 3.2419448664313678e-06,
+          "bitwise_equality_rate": 0.0,
+          "numeric_equality_rate_le_1e-5": 0.374
+        },
+        "versioned": {
+          "max_abs_diff": 5.7220458984375e-05,
+          "mean_abs_diff": 3.2834466535405226e-06,
+          "bitwise_equality_rate": 0.0,
+          "numeric_equality_rate_le_1e-5": 0.384
+        }
+      }
+    }
+  },
+  "status": "ok"
+}
