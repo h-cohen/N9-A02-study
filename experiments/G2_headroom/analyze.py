@@ -980,8 +980,8 @@ def fig5_historical_drift(rows, path):
         ax.legend(fontsize=7)
         ax.text(
             0.01, 0.02,
-            "* pre-fix non-CoW mixed-dtype history path (not read-rule);\n"
-            "CoW rows: eval fp32 fixed rng(0) 500 subset; non-CoW: first 500",
+            "all arms: eval fp32, autocast off, fixed rng(0) 500 subset;\n"
+            "phase-1 deployed-model logits vs intact plain_forward",
             transform=ax.transAxes, fontsize=6.2,
             bbox=dict(boxstyle="round,pad=0.2", fc="white", ec="0.7", alpha=0.85),
         )
@@ -1192,10 +1192,11 @@ def write_report(rows, boot, ledger, exposures, fig_files, manifest):
         "Point mAP/AP are recomputed from the saved per-example logits; for vision B0 the npz "
         "recompute is 6.4e-7 below `metrics.json` `best_dev_map` (eval JSON reproduction within "
         "1e-4); all other arms match to <3e-6. CIs are S1 source-bootstrap 95% CIs. "
-        "Historical metrics: CoW arms (B2, B6, B7, B8) use `eval_<run_id>.json` `history_metrics` "
-        "on the fixed `default_rng(0)` 500-input subset (fp32, autocast off); non-CoW arms "
-        "(B0, B1, B3, B4) use `metrics.json` on the first 500 dev inputs (stageB_runs.md rule). "
-        "`*` marks pre-fix non-CoW GPU history rows (see Problems)."
+        "Historical metrics: ALL arms (B0-B8) use `eval_<run_id>.json` `history_metrics` "
+        "on the fixed `default_rng(0)` 500-input subset (fp32, autocast off), computed as the "
+        "phase-1 logits of the deployed arm model vs the intact phase-1 `plain_forward`. "
+        "No pre-fix `metrics.json` history rows remain; non-CoW arms (B0, B1, B3, B4) were "
+        "re-evaluated under the fixed history path (see Problems)."
     )
     lines.append("")
     for stream in ("vision", "audio"):
@@ -1467,7 +1468,8 @@ def write_report(rows, boot, ledger, exposures, fig_files, manifest):
         ),
         "fig5_historical_prediction_drift.png": (
             "Historical phase-1 logit drift (mean and max abs) across arms on log scale; "
-            "* marks pre-fix non-CoW mixed-dtype history rows; noise-floor tolerance 1e-3 shown."
+            "all arms evaluated in fp32 on the fixed default_rng(0) 500-input subset; "
+            "noise-floor tolerance 1e-3 shown (vision P=1 plain-vs-versioned fp32 floor 4.3e-5)."
         ),
         "fig6_incremental_cost_vs_fork_count.png": (
             "G1b incremental p95 ratio vs fork count F (P=5 main campaign) and vs number of "
@@ -1588,20 +1590,31 @@ def write_report(rows, boot, ledger, exposures, fig_files, manifest):
     lines.append("## 6. Problems, deviations and caveats")
     lines.append("")
     lines.append(
-        "1. **Pre-fix non-CoW historical drift artefact:** vision B1/B3/B4 and audio B1/B3 "
-        "history metrics were recorded before commit 6ef0006 fixed the mixed bf16/fp32 history "
-        "block (`amp` mismatch), giving identical recorded `hist_logit_drift_max_abs=0.75`, "
-        "mean ~0.034/0.071, noise-floor equality 0.0 (marked `*`). These are not read-rule "
-        "findings; do not cite them as retention evidence. B4 audio (post-fix commit 6ef0006) "
-        "is at the noise floor (max 1.45e-4, equality 1.0); all CoW arms were evaluated in fp32 "
-        "on the fixed 500 subset and show max drift <=1.45e-4, equality 1.0, prediction "
-        "agreement 1.0. Values in the table are the recorded values, not recomputed."
+        "1. **Historical-retention re-measurement (non-CoW arms):** the pre-fix non-CoW "
+        "history rows (vision/audio B1 and B3, vision B4; recorded 0.75 drift, equality 0 from "
+        "the mixed bf16/fp32 history block) are superseded. Vision and audio checkpoints for "
+        "B0, B1, B3 and B4 were re-evaluated under the fixed history path (fp32, autocast off, "
+        "fixed `default_rng(0)` 500-input subset, deployed-model phase-1 logits vs intact "
+        "`plain_forward`). All eight rows have prediction agreement 1.0 and noise-floor "
+        "equality (tol 1e-3) 1.0, with drift mean <=1.06e-5; drift max is vision B0/B1/B3 "
+        "4.39e-5 and B4 1.20e-4, audio B0/B1/B3 2.02e-4 and B4 1.03e-4. Vision B0/B1/B3 max "
+        "exceeds the single-input P=1 plain-vs-versioned fp32 floor (4.29e-5) by 2.2%, and B4 "
+        "by 2.8x. Diagnosis on the same fixed 500 inputs (`history_noncoh_diagnosis.json`, "
+        "same batched history protocol): the versioned P=1 old-reader floor is 1.14e-4 vision "
+        "/ 9.54e-5 audio; B4 fork vs no-fork is 1.20e-4 vs 1.14e-4 vision and 1.03e-4 vs "
+        "9.54e-5 audio, and perturbing all adapter/private parameters leaves B4 old-reader "
+        "logits bitwise identical (max diff 0.0), so old queries/keys do not read private "
+        "keys. B0 (no adapter read path) and B3 (memory tokens only in the phase-2 key set) "
+        "reproduce the base-path fp32 op-order difference; audio base-path 2.02e-4 is "
+        "identical across B0/B1/B3 and independent of adapter/memory/LoRA. Residual drift is "
+        "fp32 implementation/reduction-order noise (consistent with Stage A versioned fp32 "
+        "<=1.8e-4, fp64 <=7.8e-7), not a read-map effect; B3/B4 retention does not fail."
     )
     lines.append(
-        "2. **Historical macro-mAP subsets differ by provenance:** non-CoW arms use the first "
-        "500 dev inputs (`metrics.json`), CoW arms use the fixed `default_rng(0)` 500-input "
-        "subset (`eval_<run_id>.json`); values are therefore not directly comparable across "
-        "that boundary (e.g. audio hist mAP 42.17 vs 53.67). This is the stageB_runs.md rule."
+        "2. **Historical macro-mAP subsets aligned:** all 19 valid arms now use the fixed "
+        "`default_rng(0)` 500-input subset in `eval_<run_id>.json`; previous non-CoW "
+        "first-500 `metrics.json` values are superseded, so history mAP is directly "
+        "comparable across arms (vision 77.45%, audio 53.67%)."
     )
     lines.append(
         "3. **B0 CPU fallback / peak memory:** both B0 valid runs ran on CPU after GPU indexing "
@@ -1765,8 +1778,7 @@ def main():
                 "file": f"figures/{fig_files[4]}",
                 "title": "historical prediction drift across arms",
                 "data_sources": [
-                    "experiments/G2_headroom/eval_<run_id>.json history_metrics (CoW arms, fixed rng(0) 500 subset)",
-                    "experiments/G2_headroom/runs/<run_id>/metrics.json hist_* (non-CoW arms, first 500)",
+                    "experiments/G2_headroom/eval_<run_id>.json history_metrics (all arms B0-B8, fixed rng(0) 500 subset, fp32)",
                 ],
             },
             {

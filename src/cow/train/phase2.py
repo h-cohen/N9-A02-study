@@ -615,17 +615,26 @@ def compute_history_subset(arm: str, info: dict, bb, fw, p1, adapter, cfg,
                            dev_items, old_dev_items, dev_source,
                            load_dev_input, device, n_sub: int,
                            eval_f: int, subset_indices=None):
-    """Historical (phase-1) metrics on a/dev subset.
+    """Historical (phase-1) metrics on a/dev subset for all arms B0-B8.
 
-    For CoW arms (B2/B5/B6/B7/B8) the deployed phase-1 logits are produced by
-    the P=2 versioned path with the **phase-1 head (index 0)** and compared to
-    ``plain_forward(..., p=1)`` on the 40-class old labels.  Failures propagate.
+    The deployed phase-1 logits are the old-reader outputs of the deployed arm
+    model, compared to ``plain_forward(..., p=1)`` on the 40-class old labels:
+
+    - B2/B4/B5/B6/B7: the P=2 versioned path with the **phase-1 head (index 0)**
+      and the arm's fork mask; private version-2 states exist in the key set,
+      but the phase-1 read mask admits only version-1 (base) keys per position.
+    - B8: all-ones fork map, P=2 versioned phase-1 head (old reader stays on
+      the phase-1 cumulative weights r_1/M_1).
+    - B0/B1/B3: the deployed phase-1 read path is the unchanged frozen
+      base path (M_1, r_1, H_1); for B3 the memory tokens and r_2 are appended
+      only to the phase-2 reader's key set and are never visible to old queries.
+
+    Failures propagate.
 
     Dtype policy: historical evaluation runs in fp32 with autocast DISABLED for
-    BOTH the deployed (b5_forward/versioned phase-1 head) and intact
-    (plain_forward) paths, so the two are directly comparable (and no mixed
-    bf16/fp32 head error occurs on CUDA).  This block never affects training or
-    model selection.
+    BOTH the deployed and intact (plain_forward) paths, so the two are directly
+    comparable (and no mixed bf16/fp32 head error occurs on CUDA).  This block
+    never affects training or model selection.
     """
     from cow.arms.phase2_model import b5_forward, base_forward_states
     from cow.params import CowParams
@@ -658,7 +667,7 @@ def compute_history_subset(arm: str, info: dict, bb, fw, p1, adapter, cfg,
             # fp32 with autocast disabled for BOTH intact and deployed paths.
             with _amp_ctx(device, amp):
                 intact = plain_forward(bb, p1, raw, p=1, h0=h0)
-                if arm in ("B2", "B5", "B6", "B7"):
+                if arm in ("B2", "B4", "B5", "B6", "B7"):
                     item_ids = [dev_items[j][0] for j in idxs_b]
                     B, n, _ = h0.shape
                     mask = _batch_masks(arm if arm != "B5" else "B6", info, cfg,
@@ -680,7 +689,10 @@ def compute_history_subset(arm: str, info: dict, bb, fw, p1, adapter, cfg,
                                    head_phase=1)
                         for b in range(B)], dim=0)
                 else:
-                    # phase-1 read graph untouched by construction: base path
+                    # B0/B1/B3: deployed phase-1 read path is the unchanged
+                    # frozen base path (M_1, r_1, H_1).  For B3 the memory keys
+                    # and r_2 live only in the phase-2 key set; old queries
+                    # never read them.
                     st = base_forward_states(bb, fw, p1, h0)
                     feat = st[:, -1, :]
                     head = p1.heads[0]

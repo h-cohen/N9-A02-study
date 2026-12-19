@@ -68,3 +68,4 @@ G2_headroom_20261219-1255_stageB_r2_g0_01_visionB7_s0,stageB,ok,cuda,3334.20,0.9
 G2_headroom_20261219-1333_stageB_r2_g4_02_audioB6_fixedF16_s0,stageB,ok,cuda,2231.30,0.61980556,phase-2 run
 G2_headroom_20261219-1404_stageB_r2_g0_02_audioB7_s0,stageB,ok,cuda,2304.20,0.64005556,phase-2 run
 G2_headroom_20261219-1443_stageB_r2_g0_03_audioB4_s0,stageB,ok,cuda,2109.50,0.58597222,phase-2 run
+G2_headroom_20261219-1656_visionB7_s0_smoke,stageA,ok,cpu,27.50,0.00000000,phase-2 smoke

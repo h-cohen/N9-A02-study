@@ -12,17 +12,17 @@
 
 ## 1. Complete per-arm tables
 
-Point mAP/AP are recomputed from the saved per-example logits; for vision B0 the npz recompute is 6.4e-7 below `metrics.json` `best_dev_map` (eval JSON reproduction within 1e-4); all other arms match to <3e-6. CIs are S1 source-bootstrap 95% CIs. Historical metrics: CoW arms (B2, B6, B7, B8) use `eval_<run_id>.json` `history_metrics` on the fixed `default_rng(0)` 500-input subset (fp32, autocast off); non-CoW arms (B0, B1, B3, B4) use `metrics.json` on the first 500 dev inputs (stageB_runs.md rule). `*` marks pre-fix non-CoW GPU history rows (see Problems).
+Point mAP/AP are recomputed from the saved per-example logits; for vision B0 the npz recompute is 6.4e-7 below `metrics.json` `best_dev_map` (eval JSON reproduction within 1e-4); all other arms match to <3e-6. CIs are S1 source-bootstrap 95% CIs. Historical metrics: ALL arms (B0-B8) use `eval_<run_id>.json` `history_metrics` on the fixed `default_rng(0)` 500-input subset (fp32, autocast off), computed as the phase-1 logits of the deployed arm model vs the intact phase-1 `plain_forward`. No pre-fix `metrics.json` history rows remain; non-CoW arms (B0, B1, B3, B4) were re-evaluated under the fixed history path (see Problems).
 
 ### Vision — accuracy and historical retention
 
 | variant | new mAP % [95% CI] | new BCE | Brier (class-balanced) | Brier (mean) | hist mAP % | drift mean | drift max | pred agreement | noise-floor equality | realised forks mean | additional live states |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| B0 | 65.15 [62.49, 67.85] | 0.413 | 0.0983 | 0.0621 | 80.68 | 0.00e+00 | 0.00e+00 | 1.0000 | 1.0000 | 0.000 | 0.000 |
-| B1 | 67.85 [65.32, 70.68] | 0.188 | 0.0999 | 0.0526 | 80.67* | 3.39e-02 | 7.50e-01* | 0.9998 | 0.0000* | 0.000 | 1.000 |
+| B0 | 65.15 [62.49, 67.85] | 0.413 | 0.0983 | 0.0621 | 77.45 | 2.93e-06 | 4.39e-05 | 1.0000 | 1.0000 | 0.000 | 0.000 |
+| B1 | 67.85 [65.32, 70.68] | 0.188 | 0.0999 | 0.0526 | 77.45 | 2.93e-06 | 4.39e-05 | 1.0000 | 1.0000 | 0.000 | 1.000 |
 | B2 | 70.59 [68.02, 73.35] | 0.193 | 0.0973 | 0.0529 | 77.45 | 4.44e-06 | 1.14e-04 | 1.0000 | 1.0000 | 0.000 | 1.000 |
-| B3 | 70.73 [68.16, 73.76] | 0.186 | 0.0960 | 0.0518 | 80.67* | 3.39e-02 | 7.50e-01* | 0.9998 | 0.0000* | 0.000 | 17.000 |
-| B4 | 70.34 [67.77, 73.14] | 0.195 | 0.0983 | 0.0533 | 80.67* | 3.39e-02 | 7.50e-01* | 0.9998 | 0.0000* | 16.000 | 17.000 |
+| B3 | 70.73 [68.16, 73.76] | 0.186 | 0.0960 | 0.0518 | 77.45 | 2.93e-06 | 4.39e-05 | 1.0000 | 1.0000 | 0.000 | 17.000 |
+| B4 | 70.34 [67.77, 73.14] | 0.195 | 0.0983 | 0.0533 | 77.45 | 4.45e-06 | 1.20e-04 | 1.0000 | 1.0000 | 16.000 | 17.000 |
 | B6 F16 | 70.18 [67.67, 72.98] | 0.193 | 0.0980 | 0.0530 | 77.45 | 4.45e-06 | 1.20e-04 | 1.0000 | 1.0000 | 16.000 | 17.000 |
 | B6 F8 | 70.31 [67.79, 73.07] | 0.193 | 0.0977 | 0.0530 | 77.45 | 4.39e-06 | 7.44e-05 | 1.0000 | 1.0000 | 8.000 | 9.000 |
 | B6 sched | 70.42 [67.88, 73.19] | 0.191 | 0.0975 | 0.0527 | 77.45 | 4.45e-06 | 1.20e-04 | 1.0000 | 1.0000 | 16.000 | 17.000 |
@@ -59,11 +59,11 @@ Point mAP/AP are recomputed from the saved per-example logits; for vision B0 the
 
 | variant | new mAP % [95% CI] | new BCE | Brier (class-balanced) | Brier (mean) | hist mAP % | drift mean | drift max | pred agreement | noise-floor equality | realised forks mean | additional live states |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| B0 | 42.10 [36.13, 49.90] | 0.258 | 0.0998 | 0.0746 | 42.17 | 6.24e-06 | 5.53e-05 | 1.0000 | 1.0000 | 0.000 | 0.000 |
-| B1 | 34.30 [28.75, 41.86] | 0.278 | 0.1153 | 0.0825 | 42.18* | 7.11e-02 | 7.50e-01* | 1.0000 | 0.0000* | 0.000 | 1.000 |
+| B0 | 42.10 [36.13, 49.90] | 0.258 | 0.0998 | 0.0746 | 53.67 | 9.52e-06 | 2.02e-04 | 1.0000 | 1.0000 | 0.000 | 0.000 |
+| B1 | 34.30 [28.75, 41.86] | 0.278 | 0.1153 | 0.0825 | 53.67 | 9.52e-06 | 2.02e-04 | 1.0000 | 1.0000 | 0.000 | 1.000 |
 | B2 | 39.13 [33.29, 46.52] | 0.289 | 0.1117 | 0.0851 | 53.67 | 1.04e-05 | 9.54e-05 | 1.0000 | 1.0000 | 0.000 | 1.000 |
-| B3 | 39.45 [33.60, 46.68] | 0.314 | 0.1030 | 0.0872 | 42.18* | 7.11e-02 | 7.50e-01* | 1.0000 | 0.0000* | 0.000 | 17.000 |
-| B4 | 38.95 [32.89, 46.33] | 0.290 | 0.1119 | 0.0853 | 42.17 | 9.47e-06 | 1.45e-04 | 1.0000 | 1.0000 | 16.000 | 17.000 |
+| B3 | 39.45 [33.60, 46.68] | 0.314 | 0.1030 | 0.0872 | 53.67 | 9.52e-06 | 2.02e-04 | 1.0000 | 1.0000 | 0.000 | 17.000 |
+| B4 | 38.95 [32.89, 46.33] | 0.290 | 0.1119 | 0.0853 | 53.67 | 1.06e-05 | 1.03e-04 | 1.0000 | 1.0000 | 16.000 | 17.000 |
 | B6 F16 | 39.13 [33.15, 46.56] | 0.289 | 0.1119 | 0.0850 | 53.67 | 1.06e-05 | 1.03e-04 | 1.0000 | 1.0000 | 16.000 | 17.000 |
 | B6 sched | 39.06 [33.12, 46.50] | 0.288 | 0.1118 | 0.0849 | 53.67 | 1.06e-05 | 1.03e-04 | 1.0000 | 1.0000 | 16.000 | 17.000 |
 | B7 | 38.72 [32.90, 45.89] | 0.474 | 0.1088 | 0.1173 | 53.67 | 1.06e-05 | 1.03e-04 | 1.0000 | 1.0000 | 16.000 | 17.000 |
@@ -204,7 +204,7 @@ G1 packed F=0 component timers (G1 bench_g1.json) and G1b torch.profiler wall/GP
 
 ![fig5_historical_prediction_drift.png](figures/fig5_historical_prediction_drift.png)
 
-Historical phase-1 logit drift (mean and max abs) across arms on log scale; * marks pre-fix non-CoW mixed-dtype history rows; noise-floor tolerance 1e-3 shown.
+Historical phase-1 logit drift (mean and max abs) across arms on log scale; all arms evaluated in fp32 on the fixed default_rng(0) 500-input subset; noise-floor tolerance 1e-3 shown (vision P=1 plain-vs-versioned fp32 floor 4.3e-5).
 
 ### fig6_incremental_cost_vs_fork_count.png
 
@@ -256,7 +256,7 @@ All figure data sources and the script commit/sha256 are in `figures/manifest.js
 | `G2_headroom_20261219-1333_stageB_r2_g4_02_audioB6_fixedF16_s0` | Stage B | ok | cuda | 0.619806 | 2231.3 s |
 | `G2_headroom_20261219-1404_stageB_r2_g0_02_audioB7_s0` | Stage B | ok | cuda | 0.640056 | 2304.2 s |
 | `G2_headroom_20261219-1443_stageB_r2_g0_03_audioB4_s0` | Stage B | ok | cuda | 0.585972 | 2109.5 s |
-| 39 other Stage A CPU smoke/small runs | Stage A | mixed | cpu | 0.000000 | 1271.4 s wall total; 0 GPU-h |
+| 40 other Stage A CPU smoke/small runs | Stage A | mixed | cpu | 0.000000 | 1298.9 s wall total; 0 GPU-h |
 | **Stage A GPU subtotal** | | | | **0.309694** | includes failed retention_audio 0.1483 + B7 target timing 0.0168 |
 | **Stage B GPU subtotal** | | | | **11.966611** | includes failed pre-resume attempts and INVALID_CONFIG duplicate 0.8112 |
 | **G2 total GPU-h** | | | | **12.276306** | Stage A + Stage B |
@@ -278,8 +278,8 @@ Failed/invalid runs excluded from arm tables but retained in the ledger: `G2_hea
 
 ## 6. Problems, deviations and caveats
 
-1. **Pre-fix non-CoW historical drift artefact:** vision B1/B3/B4 and audio B1/B3 history metrics were recorded before commit 6ef0006 fixed the mixed bf16/fp32 history block (`amp` mismatch), giving identical recorded `hist_logit_drift_max_abs=0.75`, mean ~0.034/0.071, noise-floor equality 0.0 (marked `*`). These are not read-rule findings; do not cite them as retention evidence. B4 audio (post-fix commit 6ef0006) is at the noise floor (max 1.45e-4, equality 1.0); all CoW arms were evaluated in fp32 on the fixed 500 subset and show max drift <=1.45e-4, equality 1.0, prediction agreement 1.0. Values in the table are the recorded values, not recomputed.
-2. **Historical macro-mAP subsets differ by provenance:** non-CoW arms use the first 500 dev inputs (`metrics.json`), CoW arms use the fixed `default_rng(0)` 500-input subset (`eval_<run_id>.json`); values are therefore not directly comparable across that boundary (e.g. audio hist mAP 42.17 vs 53.67). This is the stageB_runs.md rule.
+1. **Historical-retention re-measurement (non-CoW arms):** the pre-fix non-CoW history rows (vision/audio B1 and B3, vision B4; recorded 0.75 drift, equality 0 from the mixed bf16/fp32 history block) are superseded. Vision and audio checkpoints for B0, B1, B3 and B4 were re-evaluated under the fixed history path (fp32, autocast off, fixed `default_rng(0)` 500-input subset, deployed-model phase-1 logits vs intact `plain_forward`). All eight rows have prediction agreement 1.0 and noise-floor equality (tol 1e-3) 1.0, with drift mean <=1.06e-5; drift max is vision B0/B1/B3 4.39e-5 and B4 1.20e-4, audio B0/B1/B3 2.02e-4 and B4 1.03e-4. Vision B0/B1/B3 max exceeds the single-input P=1 plain-vs-versioned fp32 floor (4.29e-5) by 2.2%, and B4 by 2.8x. Diagnosis on the same fixed 500 inputs (`history_noncoh_diagnosis.json`, same batched history protocol): the versioned P=1 old-reader floor is 1.14e-4 vision / 9.54e-5 audio; B4 fork vs no-fork is 1.20e-4 vs 1.14e-4 vision and 1.03e-4 vs 9.54e-5 audio, and perturbing all adapter/private parameters leaves B4 old-reader logits bitwise identical (max diff 0.0), so old queries/keys do not read private keys. B0 (no adapter read path) and B3 (memory tokens only in the phase-2 key set) reproduce the base-path fp32 op-order difference; audio base-path 2.02e-4 is identical across B0/B1/B3 and independent of adapter/memory/LoRA. Residual drift is fp32 implementation/reduction-order noise (consistent with Stage A versioned fp32 <=1.8e-4, fp64 <=7.8e-7), not a read-map effect; B3/B4 retention does not fail.
+2. **Historical macro-mAP subsets aligned:** all 19 valid arms now use the fixed `default_rng(0)` 500-input subset in `eval_<run_id>.json`; previous non-CoW first-500 `metrics.json` values are superseded, so history mAP is directly comparable across arms (vision 77.45%, audio 53.67%).
 3. **B0 CPU fallback / peak memory:** both B0 valid runs ran on CPU after GPU indexing bugs (wall 2067.5 s vision, 3428.7 s audio, 0 GPU-h); `peak_memory_bytes=0` means not measured on GPU, not zero memory. B0 eval/npz recompute differs from metrics.json by 6.4e-7 mAP (within the 1e-4 reproduction check).
 4. **Stage A retention decision:** packed path is bitwise on audio and at the fp32 P=1 noise floor on vision; the versioned fp32 path differs by up to 1.77e-4 for B8 (fp64 <=7.8e-7), which triggered the `failed` status in the Stage A retention_audio record; accepted by stageB_decisions.md, no read-rule violation.
 5. **B3 capacity:** m=16 matched additional live states 17/layer to B6 F16; trainable params are +6.7% vision / +12.2% audio vs B6 F16 (accepted <=15% tolerance).

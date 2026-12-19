@@ -7,11 +7,11 @@ the FULL dev set (no training, no selection change) and saves:
   ``$N9_ROOT/results/G2/<run_id>_dev_scores.npz`` (sha256 in the JSON record);
 - final eval metrics at each F in the registry ``eval_F`` (plus selection F);
 - realised fork count and additional live states (``state_metrics``);
-- for CoW arms, historical (phase-1 head) metrics on the old classes versus
-  the intact phase-1 model on a fixed >=500-input dev subset selected with
-  ``np.random.default_rng(0).choice`` (hist macro mAP, max/mean abs drift,
-  prediction agreement, noise-floor equality rate), computed in fp32 with
-  autocast disabled for both deployed and intact paths;
+- for ALL arms B0-B8, historical (phase-1 head) metrics on the old classes
+  versus the intact phase-1 model on a fixed >=500-input dev subset selected
+  with ``np.random.default_rng(0).choice`` (hist macro mAP, max/mean abs
+  drift, prediction agreement, noise-floor equality rate), computed in fp32
+  with autocast disabled for both deployed and intact paths;
 - an assertion that the selection-F new-class dev mAP reproduces the run's
   recorded ``best_dev_map`` within 1e-4.
 
@@ -44,7 +44,9 @@ torch.backends.cuda.matmul.allow_tf32 = False
 torch.backends.cudnn.allow_tf32 = False
 torch.set_num_threads(16)
 
-from cow.arms.phase2_model import init_adapter, precompute_phase1_weights  # noqa: E402
+from cow.arms.phase2_model import (  # noqa: E402
+    init_adapter, phase1_pooled_features, precompute_phase1_weights,
+)
 from cow.arms.registry import arm_info, stream_config  # noqa: E402
 from cow.backbones import wrap_backbone  # noqa: E402
 from cow.loaders import load_beats, load_vit  # noqa: E402
@@ -136,6 +138,31 @@ def _build_dev_source(stream, dev_items, file_names, fsd_root, num_new,
         return None
 
 
+def _compute_dev_pooled(bb, fw, p1, cfg, dev_items, dev_source,
+                        load_dev_input, device):
+    """CPU-pooled phase-1 features for B0 (same feature path as training)."""
+    workers = int(cfg.get("workers", 8))
+    bs = int(cfg.get("dev_batch_size", 32))
+    feats = []
+    with torch.no_grad():
+        if dev_source is not None:
+            dl = P2.iter_source_batches(
+                dev_source, dev_items, list(range(len(dev_items))),
+                bs, workers, device, rng=None, train=False)
+            for raw, lab, idxs in dl:
+                raw = raw.to(device, non_blocking=True)
+                h0 = bb.front_end(raw)[0].float()
+                feats.append(phase1_pooled_features(bb, fw, p1, h0)
+                             .detach().float().cpu())
+        else:
+            for k, _ in dev_items:
+                raw = load_dev_input(k).unsqueeze(0).to(device)
+                h0 = bb.front_end(raw)[0].float()
+                feats.append(phase1_pooled_features(bb, fw, p1, h0)
+                             .detach().float().cpu())
+    return torch.cat(feats, dim=0)
+
+
 def _eval_one(run_id, args, streams, device):
     t0 = time.time()
     ckpt_root = args.ckpt_root or os.environ.get(
@@ -201,13 +228,19 @@ def _eval_one(run_id, args, streams, device):
                                    data_root)
     sel_f = int(cfg.get("selection_F", reg["selection_F"]))
     eval_fs = sorted({int(x) for x in reg["eval_F"]} | {sel_f})
+    dev_pooled = None
+    if info["mode"] == "pooled":
+        dev_pooled = _compute_dev_pooled(
+            bb, fw, p1, cfg, dev_items, dev_source, load_dev_input, device)
+        print(f"[{run_id}] computed dev_pooled {tuple(dev_pooled.shape)}",
+              flush=True)
 
     final_eval_by_F = {}
     eval_outputs = {}
     for f in eval_fs:
         sc, lb, st = P2.evaluate_dev(
             arm, info, bb, fw, p1, adapter, cfg, dev_items, dev_source,
-            load_dev_input, device, f)
+            load_dev_input, device, f, dev_pooled=dev_pooled)
         m = P2.new_class_metrics(sc, lb)
         final_eval_by_F[str(f)] = {**m, "eval_stats": st}
         eval_outputs[f] = (sc, lb, st)
@@ -249,34 +282,31 @@ def _eval_one(run_id, args, streams, device):
                     "num_layers": bb.num_layers},
         adapter, realised_mean, n_tokens)
 
-    # historical metrics for CoW arms on fixed >=500-input dev subset
-    hist, hinfo, hist_desc = {}, {}, None
-    hist_idx = None
-    if info.get("cow"):
-        n_hist = min(int(args.n_history), n_dev)
-        if n_dev >= 500 and n_hist < 500:
-            raise SystemExit("history subset must be >=500 dev inputs")
-        rng = np.random.default_rng(int(args.history_seed))
-        if n_hist == n_dev:
-            hist_idx = list(range(n_dev))
-            hist_desc = "all dev inputs"
-        else:
-            hist_idx = sorted(rng.choice(n_dev, size=n_hist,
-                                         replace=False).tolist())
-            hist_desc = (f"default_rng({int(args.history_seed)}).choice("
-                         f"{n_dev},{n_hist},replace=False) sorted")
-        cfg_h = dict(cfg)
-        cfg_h["history_subset_desc"] = hist_desc
-        hist, hinfo = P2.compute_history_subset(
-            arm, info, bb, fw, p1, adapter, cfg_h, dev_items, old_dev,
-            dev_source, load_dev_input, device, n_hist, sel_f,
-            subset_indices=hist_idx)
-        print(f"[{run_id}] history n={hinfo['history_n_inputs']} "
-              f"drift_max={hist['hist_logit_drift_max_abs']:.3e} "
-              f"drift_mean={hist['hist_logit_drift_mean_abs']:.3e} "
-              f"pred_agree={hist['hist_pred_agreement']:.4f} "
-              f"noisefloor_eq={hist['hist_equality_rate_noisefloor']:.4f}",
-              flush=True)
+    # historical metrics for ALL arms on the fixed >=500-input dev subset
+    n_hist = min(int(args.n_history), n_dev)
+    if n_dev >= 500 and n_hist < 500:
+        raise SystemExit("history subset must be >=500 dev inputs")
+    rng = np.random.default_rng(int(args.history_seed))
+    if n_hist == n_dev:
+        hist_idx = list(range(n_dev))
+        hist_desc = "all dev inputs"
+    else:
+        hist_idx = sorted(rng.choice(n_dev, size=n_hist,
+                                     replace=False).tolist())
+        hist_desc = (f"default_rng({int(args.history_seed)}).choice("
+                     f"{n_dev},{n_hist},replace=False) sorted")
+    cfg_h = dict(cfg)
+    cfg_h["history_subset_desc"] = hist_desc
+    hist, hinfo = P2.compute_history_subset(
+        arm, info, bb, fw, p1, adapter, cfg_h, dev_items, old_dev,
+        dev_source, load_dev_input, device, n_hist, sel_f,
+        subset_indices=hist_idx)
+    print(f"[{run_id}] history n={hinfo['history_n_inputs']} "
+          f"drift_max={hist['hist_logit_drift_max_abs']:.3e} "
+          f"drift_mean={hist['hist_logit_drift_mean_abs']:.3e} "
+          f"pred_agree={hist['hist_pred_agreement']:.4f} "
+          f"noisefloor_eq={hist['hist_equality_rate_noisefloor']:.4f}",
+          flush=True)
 
     record = {
         "run_id": run_id,

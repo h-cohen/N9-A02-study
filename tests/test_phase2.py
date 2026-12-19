@@ -324,21 +324,24 @@ def test_phase2_label_restriction_synthetic():
     assert dv[1][1].tolist() == [0.0]
 
 
-@pytest.mark.parametrize("arm", ["B2", "B6", "B7", "B8"])
-def test_history_metrics_no_drift_cow_arms(arm, monkeypatch):
+@pytest.mark.parametrize("arm", ["B0", "B1", "B2", "B3", "B4", "B6", "B7", "B8"])
+def test_history_metrics_no_drift_all_arms(arm, monkeypatch):
     """Historical mAP/drift/equality are produced with the phase-1 head and
-    equal 'no drift' (within fp64 noise) for B2/B6/B7/B8 on a tiny model."""
+    equal 'no drift' (within fp32 implementation noise) for all arms B0-B8 on
+    a tiny model (B3 includes memory tokens; B4 includes appended forks)."""
     from cow.arms.registry import arm_info
     from cow.maps import init_version_map
     from cow.train import phase2 as P2
     from cow.versioned import versioned_forward
 
     bb, p1 = _setup("vit", seed=10, dtype=torch.float32)
+    fw = precompute_phase1_weights(bb, p1)
     info = arm_info(arm)
     adapter = init_adapter(
         bb, dim=bb.dim, num_classes=2, rank=4, seed=11,
         use_lora=bool(info["lora"]), use_register=bool(info["register"]),
-        n_memory=0, use_policy=bool(info["policy"])).to(torch.float32)
+        n_memory=(2 if arm == "B3" else 0),
+        use_policy=bool(info["policy"])).to(torch.float32)
     g = torch.Generator().manual_seed(12)
     with torch.no_grad():
         for p in adapter.parameters():
@@ -373,7 +376,7 @@ def test_history_metrics_no_drift_cow_arms(arm, monkeypatch):
            "amp": False, "workers": 0, "history_batch_size": 2,
            "grid_shape": [1, n], "policy_exploration": 0.2}
     hist, hinfo = P2.compute_history_subset(
-        arm, info, bb, None, p1, adapter, cfg, dev_items, old_dev_items,
+        arm, info, bb, fw, p1, adapter, cfg, dev_items, old_dev_items,
         None, _load_dev_input, "cpu", n_sub=B, eval_f=4)
     for key in ("hist_macro_map_deployed", "hist_macro_map_intact",
                 "hist_logit_drift_mean_abs", "hist_logit_drift_max_abs",
