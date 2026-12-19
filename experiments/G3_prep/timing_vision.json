@@ -1,0 +1,54 @@
+{
+  "stream": "vision",
+  "device": "cuda",
+  "batch_size": 32,
+  "n_inputs_preloaded": 64,
+  "n_tokens": 196,
+  "prefix_ckpt": "/data/hadar/n9-cow/ckpt/G2/G2_headroom_20261219-0924_stageB_q2_02_visionB6_fixedF16_s0/best.pt",
+  "p1_ckpt": "/data/hadar/n9-cow/ckpt/E03/E03_phase1_diag_20261211-2011_visionA_s0/best.pt",
+  "cuda_visible_devices": "6",
+  "arms": {
+    "H0": {
+      "train_s_per_batch_mean": 0.20223864043752351,
+      "train_s_per_batch_min": 0.1988154873251915,
+      "eval_s_per_batch_mean": 0.13238839618861675,
+      "peak_memory_bytes": 1805948928
+    },
+    "H1": {
+      "train_s_per_batch_mean": 0.2084132538487514,
+      "train_s_per_batch_min": 0.20037614554166794,
+      "eval_s_per_batch_mean": 0.13295366615056992,
+      "peak_memory_bytes": 1807489024
+    },
+    "H2": {
+      "train_s_per_batch_mean": 0.20568526101609072,
+      "train_s_per_batch_min": 0.20468166284263134,
+      "eval_s_per_batch_mean": 0.1407041335478425,
+      "peak_memory_bytes": 2024312320
+    },
+    "H3": {
+      "train_s_per_batch_mean": 0.2071791229148706,
+      "train_s_per_batch_min": 0.20174167677760124,
+      "eval_s_per_batch_mean": 0.13165801763534546,
+      "peak_memory_bytes": 2066883072
+    },
+    "H4": {
+      "train_s_per_batch_mean": 0.20311963061491647,
+      "train_s_per_batch_min": 0.19852694869041443,
+      "eval_s_per_batch_mean": 0.13069411925971508,
+      "peak_memory_bytes": 2066883072
+    },
+    "H5": {
+      "train_s_per_batch_mean": 0.201340119043986,
+      "train_s_per_batch_min": 0.20084954425692558,
+      "eval_s_per_batch_mean": 0.1385585255920887,
+      "peak_memory_bytes": 2066883072
+    },
+    "H1_F3_16": {
+      "train_s_per_batch_mean": 0.32350719968477887,
+      "train_s_per_batch_min": 0.3187553361058235,
+      "note": "diagnostic phase-3 fork path timing (F3=16), not a training arm"
+    }
+  },
+  "note": "few-batch forward+backward+step timing on preloaded real phase-3 train inputs; excludes data loader/IO and per-epoch dev eval; amp=bf16 on CUDA"
+}

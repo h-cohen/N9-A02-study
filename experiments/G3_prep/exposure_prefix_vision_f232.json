@@ -1,0 +1,384 @@
+{
+  "stream": "vision",
+  "n_dev_items": 12039,
+  "n_tokens": 196,
+  "f2": 32,
+  "phase2_seed": 0,
+  "prefix_ckpt_used_for_structure": "/data/hadar/n9-cow/ckpt/G2/G2_headroom_20261219-0924_stageB_q2_02_visionB6_fixedF16_s0/best.pt",
+  "prefix_note": "eligibility and phase-2 masks depend only on the common frozen structure (item key, seed, F2), not checkpoint weights",
+  "structural_common_reference": {
+    "n_inputs": 12039,
+    "n_positions_per_input": 196,
+    "n_positions": 2359644,
+    "eligible_positions_total": 385248,
+    "eligible_positions_mean_per_input": 32.0,
+    "eligible_fraction_pooled": 0.16326530612244897,
+    "eligible_fraction_mean_per_input": 0.16326530612244897,
+    "fraction_with_intermediate_version": 0.16326530612244897,
+    "history_positions_total": 385248,
+    "fraction_actually_reading_intermediate_among_eligible": 1.0,
+    "fraction_actually_reading_intermediate_all_positions": 0.16326530612244897,
+    "fraction_inputs_with_any_history_read": 1.0,
+    "fraction_with_multiple_distinct_historical_alternatives": 0.16326530612244897,
+    "fraction_old_fork_positions_overwritten_by_current_forks": 0.0,
+    "low_exposure_threshold": 0.05,
+    "low_exposure_transition": false,
+    "fraction_inputs_below_5pct_exposure": 0.0,
+    "low_exposure_inputs_fraction": 0.0,
+    "per_class_exposure": {
+      "0": {
+        "n_inputs": 203,
+        "eligible_fraction": 0.16326530612244897,
+        "history_fraction_among_eligible": 1.0,
+        "history_fraction_all_positions": 0.16326530612244897,
+        "fraction_inputs_with_any_history": 1.0,
+        "positive_inputs": 203
+      },
+      "1": {
+        "n_inputs": 170,
+        "eligible_fraction": 0.16326530612244897,
+        "history_fraction_among_eligible": 1.0,
+        "history_fraction_all_positions": 0.16326530612244897,
+        "fraction_inputs_with_any_history": 1.0,
+        "positive_inputs": 170
+      },
+      "2": {
+        "n_inputs": 295,
+        "eligible_fraction": 0.16326530612244897,
+        "history_fraction_among_eligible": 1.0,
+        "history_fraction_all_positions": 0.16326530612244897,
+        "fraction_inputs_with_any_history": 1.0,
+        "positive_inputs": 295
+      },
+      "3": {
+        "n_inputs": 72,
+        "eligible_fraction": 0.16326530612244897,
+        "history_fraction_among_eligible": 1.0,
+        "history_fraction_all_positions": 0.16326530612244897,
+        "fraction_inputs_with_any_history": 1.0,
+        "positive_inputs": 72
+      },
+      "4": {
+        "n_inputs": 276,
+        "eligible_fraction": 0.16326530612244897,
+        "history_fraction_among_eligible": 1.0,
+        "history_fraction_all_positions": 0.16326530612244897,
+        "fraction_inputs_with_any_history": 1.0,
+        "positive_inputs": 276
+      },
+      "5": {
+        "n_inputs": 266,
+        "eligible_fraction": 0.16326530612244897,
+        "history_fraction_among_eligible": 1.0,
+        "history_fraction_all_positions": 0.16326530612244897,
+        "fraction_inputs_with_any_history": 1.0,
+        "positive_inputs": 266
+      },
+      "6": {
+        "n_inputs": 338,
+        "eligible_fraction": 0.16326530612244897,
+        "history_fraction_among_eligible": 1.0,
+        "history_fraction_all_positions": 0.16326530612244897,
+        "fraction_inputs_with_any_history": 1.0,
+        "positive_inputs": 338
+      },
+      "7": {
+        "n_inputs": 214,
+        "eligible_fraction": 0.16326530612244897,
+        "history_fraction_among_eligible": 1.0,
+        "history_fraction_all_positions": 0.16326530612244897,
+        "fraction_inputs_with_any_history": 1.0,
+        "positive_inputs": 214
+      },
+      "8": {
+        "n_inputs": 85,
+        "eligible_fraction": 0.16326530612244897,
+        "history_fraction_among_eligible": 1.0,
+        "history_fraction_all_positions": 0.16326530612244897,
+        "fraction_inputs_with_any_history": 1.0,
+        "positive_inputs": 85
+      },
+      "9": {
+        "n_inputs": 483,
+        "eligible_fraction": 0.16326530612244897,
+        "history_fraction_among_eligible": 1.0,
+        "history_fraction_all_positions": 0.16326530612244897,
+        "fraction_inputs_with_any_history": 1.0,
+        "positive_inputs": 483
+      }
+    },
+    "exposure_by_composition_type": {
+      "zero_class": {
+        "n_inputs": 10062,
+        "eligible_fraction": 0.16326530612244897,
+        "history_fraction_among_eligible": 1.0,
+        "history_fraction_all_positions": 0.16326530612244897,
+        "fraction_inputs_with_any_history": 1.0
+      },
+      "single_class": {
+        "n_inputs": 1644,
+        "eligible_fraction": 0.16326530612244897,
+        "history_fraction_among_eligible": 1.0,
+        "history_fraction_all_positions": 0.16326530612244897,
+        "fraction_inputs_with_any_history": 1.0
+      },
+      "multi_class": {
+        "n_inputs": 333,
+        "eligible_fraction": 0.16326530612244897,
+        "history_fraction_among_eligible": 1.0,
+        "history_fraction_all_positions": 0.16326530612244897,
+        "fraction_inputs_with_any_history": 1.0
+      }
+    }
+  },
+  "H0_base_fallback_structural": {
+    "n_inputs": 12039,
+    "n_positions_per_input": 196,
+    "n_positions": 2359644,
+    "eligible_positions_total": 385248,
+    "eligible_positions_mean_per_input": 32.0,
+    "eligible_fraction_pooled": 0.16326530612244897,
+    "eligible_fraction_mean_per_input": 0.16326530612244897,
+    "fraction_with_intermediate_version": 0.16326530612244897,
+    "history_positions_total": 0,
+    "fraction_actually_reading_intermediate_among_eligible": 0.0,
+    "fraction_actually_reading_intermediate_all_positions": 0.0,
+    "fraction_inputs_with_any_history_read": 0.0,
+    "fraction_with_multiple_distinct_historical_alternatives": 0.16326530612244897,
+    "fraction_old_fork_positions_overwritten_by_current_forks": 0.0,
+    "low_exposure_threshold": 0.05,
+    "low_exposure_transition": true,
+    "fraction_inputs_below_5pct_exposure": 1.0,
+    "low_exposure_inputs_fraction": 1.0,
+    "per_class_exposure": {
+      "0": {
+        "n_inputs": 203,
+        "eligible_fraction": 0.16326530612244897,
+        "history_fraction_among_eligible": 0.0,
+        "history_fraction_all_positions": 0.0,
+        "fraction_inputs_with_any_history": 0.0,
+        "positive_inputs": 203
+      },
+      "1": {
+        "n_inputs": 170,
+        "eligible_fraction": 0.16326530612244897,
+        "history_fraction_among_eligible": 0.0,
+        "history_fraction_all_positions": 0.0,
+        "fraction_inputs_with_any_history": 0.0,
+        "positive_inputs": 170
+      },
+      "2": {
+        "n_inputs": 295,
+        "eligible_fraction": 0.16326530612244897,
+        "history_fraction_among_eligible": 0.0,
+        "history_fraction_all_positions": 0.0,
+        "fraction_inputs_with_any_history": 0.0,
+        "positive_inputs": 295
+      },
+      "3": {
+        "n_inputs": 72,
+        "eligible_fraction": 0.16326530612244897,
+        "history_fraction_among_eligible": 0.0,
+        "history_fraction_all_positions": 0.0,
+        "fraction_inputs_with_any_history": 0.0,
+        "positive_inputs": 72
+      },
+      "4": {
+        "n_inputs": 276,
+        "eligible_fraction": 0.16326530612244897,
+        "history_fraction_among_eligible": 0.0,
+        "history_fraction_all_positions": 0.0,
+        "fraction_inputs_with_any_history": 0.0,
+        "positive_inputs": 276
+      },
+      "5": {
+        "n_inputs": 266,
+        "eligible_fraction": 0.16326530612244897,
+        "history_fraction_among_eligible": 0.0,
+        "history_fraction_all_positions": 0.0,
+        "fraction_inputs_with_any_history": 0.0,
+        "positive_inputs": 266
+      },
+      "6": {
+        "n_inputs": 338,
+        "eligible_fraction": 0.16326530612244897,
+        "history_fraction_among_eligible": 0.0,
+        "history_fraction_all_positions": 0.0,
+        "fraction_inputs_with_any_history": 0.0,
+        "positive_inputs": 338
+      },
+      "7": {
+        "n_inputs": 214,
+        "eligible_fraction": 0.16326530612244897,
+        "history_fraction_among_eligible": 0.0,
+        "history_fraction_all_positions": 0.0,
+        "fraction_inputs_with_any_history": 0.0,
+        "positive_inputs": 214
+      },
+      "8": {
+        "n_inputs": 85,
+        "eligible_fraction": 0.16326530612244897,
+        "history_fraction_among_eligible": 0.0,
+        "history_fraction_all_positions": 0.0,
+        "fraction_inputs_with_any_history": 0.0,
+        "positive_inputs": 85
+      },
+      "9": {
+        "n_inputs": 483,
+        "eligible_fraction": 0.16326530612244897,
+        "history_fraction_among_eligible": 0.0,
+        "history_fraction_all_positions": 0.0,
+        "fraction_inputs_with_any_history": 0.0,
+        "positive_inputs": 483
+      }
+    },
+    "exposure_by_composition_type": {
+      "zero_class": {
+        "n_inputs": 10062,
+        "eligible_fraction": 0.16326530612244897,
+        "history_fraction_among_eligible": 0.0,
+        "history_fraction_all_positions": 0.0,
+        "fraction_inputs_with_any_history": 0.0
+      },
+      "single_class": {
+        "n_inputs": 1644,
+        "eligible_fraction": 0.16326530612244897,
+        "history_fraction_among_eligible": 0.0,
+        "history_fraction_all_positions": 0.0,
+        "fraction_inputs_with_any_history": 0.0
+      },
+      "multi_class": {
+        "n_inputs": 333,
+        "eligible_fraction": 0.16326530612244897,
+        "history_fraction_among_eligible": 0.0,
+        "history_fraction_all_positions": 0.0,
+        "fraction_inputs_with_any_history": 0.0
+      }
+    }
+  },
+  "H1_fixed_latest_structural": {
+    "n_inputs": 12039,
+    "n_positions_per_input": 196,
+    "n_positions": 2359644,
+    "eligible_positions_total": 385248,
+    "eligible_positions_mean_per_input": 32.0,
+    "eligible_fraction_pooled": 0.16326530612244897,
+    "eligible_fraction_mean_per_input": 0.16326530612244897,
+    "fraction_with_intermediate_version": 0.16326530612244897,
+    "history_positions_total": 385248,
+    "fraction_actually_reading_intermediate_among_eligible": 1.0,
+    "fraction_actually_reading_intermediate_all_positions": 0.16326530612244897,
+    "fraction_inputs_with_any_history_read": 1.0,
+    "fraction_with_multiple_distinct_historical_alternatives": 0.16326530612244897,
+    "fraction_old_fork_positions_overwritten_by_current_forks": 0.0,
+    "low_exposure_threshold": 0.05,
+    "low_exposure_transition": false,
+    "fraction_inputs_below_5pct_exposure": 0.0,
+    "low_exposure_inputs_fraction": 0.0,
+    "per_class_exposure": {
+      "0": {
+        "n_inputs": 203,
+        "eligible_fraction": 0.16326530612244897,
+        "history_fraction_among_eligible": 1.0,
+        "history_fraction_all_positions": 0.16326530612244897,
+        "fraction_inputs_with_any_history": 1.0,
+        "positive_inputs": 203
+      },
+      "1": {
+        "n_inputs": 170,
+        "eligible_fraction": 0.16326530612244897,
+        "history_fraction_among_eligible": 1.0,
+        "history_fraction_all_positions": 0.16326530612244897,
+        "fraction_inputs_with_any_history": 1.0,
+        "positive_inputs": 170
+      },
+      "2": {
+        "n_inputs": 295,
+        "eligible_fraction": 0.16326530612244897,
+        "history_fraction_among_eligible": 1.0,
+        "history_fraction_all_positions": 0.16326530612244897,
+        "fraction_inputs_with_any_history": 1.0,
+        "positive_inputs": 295
+      },
+      "3": {
+        "n_inputs": 72,
+        "eligible_fraction": 0.16326530612244897,
+        "history_fraction_among_eligible": 1.0,
+        "history_fraction_all_positions": 0.16326530612244897,
+        "fraction_inputs_with_any_history": 1.0,
+        "positive_inputs": 72
+      },
+      "4": {
+        "n_inputs": 276,
+        "eligible_fraction": 0.16326530612244897,
+        "history_fraction_among_eligible": 1.0,
+        "history_fraction_all_positions": 0.16326530612244897,
+        "fraction_inputs_with_any_history": 1.0,
+        "positive_inputs": 276
+      },
+      "5": {
+        "n_inputs": 266,
+        "eligible_fraction": 0.16326530612244897,
+        "history_fraction_among_eligible": 1.0,
+        "history_fraction_all_positions": 0.16326530612244897,
+        "fraction_inputs_with_any_history": 1.0,
+        "positive_inputs": 266
+      },
+      "6": {
+        "n_inputs": 338,
+        "eligible_fraction": 0.16326530612244897,
+        "history_fraction_among_eligible": 1.0,
+        "history_fraction_all_positions": 0.16326530612244897,
+        "fraction_inputs_with_any_history": 1.0,
+        "positive_inputs": 338
+      },
+      "7": {
+        "n_inputs": 214,
+        "eligible_fraction": 0.16326530612244897,
+        "history_fraction_among_eligible": 1.0,
+        "history_fraction_all_positions": 0.16326530612244897,
+        "fraction_inputs_with_any_history": 1.0,
+        "positive_inputs": 214
+      },
+      "8": {
+        "n_inputs": 85,
+        "eligible_fraction": 0.16326530612244897,
+        "history_fraction_among_eligible": 1.0,
+        "history_fraction_all_positions": 0.16326530612244897,
+        "fraction_inputs_with_any_history": 1.0,
+        "positive_inputs": 85
+      },
+      "9": {
+        "n_inputs": 483,
+        "eligible_fraction": 0.16326530612244897,
+        "history_fraction_among_eligible": 1.0,
+        "history_fraction_all_positions": 0.16326530612244897,
+        "fraction_inputs_with_any_history": 1.0,
+        "positive_inputs": 483
+      }
+    },
+    "exposure_by_composition_type": {
+      "zero_class": {
+        "n_inputs": 10062,
+        "eligible_fraction": 0.16326530612244897,
+        "history_fraction_among_eligible": 1.0,
+        "history_fraction_all_positions": 0.16326530612244897,
+        "fraction_inputs_with_any_history": 1.0
+      },
+      "single_class": {
+        "n_inputs": 1644,
+        "eligible_fraction": 0.16326530612244897,
+        "history_fraction_among_eligible": 1.0,
+        "history_fraction_all_positions": 0.16326530612244897,
+        "fraction_inputs_with_any_history": 1.0
+      },
+      "multi_class": {
+        "n_inputs": 333,
+        "eligible_fraction": 0.16326530612244897,
+        "history_fraction_among_eligible": 1.0,
+        "history_fraction_all_positions": 0.16326530612244897,
+        "fraction_inputs_with_any_history": 1.0
+      }
+    }
+  }
+}

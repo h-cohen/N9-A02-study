@@ -1,0 +1,54 @@
+{
+  "stream": "audio",
+  "device": "cuda",
+  "batch_size": 32,
+  "n_inputs_preloaded": 64,
+  "n_tokens": 496,
+  "prefix_ckpt": "/data/hadar/n9-cow/ckpt/G2/G2_headroom_20261219-0526_reviewfix_audioB6_smoke/best.pt",
+  "p1_ckpt": "/data/hadar/n9-cow/ckpt/E03/E03_phase1_diag_20261214-0051_audioA_s0/best.pt",
+  "cuda_visible_devices": "6",
+  "arms": {
+    "H0": {
+      "train_s_per_batch_mean": 0.522039107978344,
+      "train_s_per_batch_min": 0.5161522328853607,
+      "eval_s_per_batch_mean": 0.4409899730235338,
+      "peak_memory_bytes": 3717924864
+    },
+    "H1": {
+      "train_s_per_batch_mean": 0.5219477967669567,
+      "train_s_per_batch_min": 0.5169516690075397,
+      "eval_s_per_batch_mean": 0.44863148033618927,
+      "peak_memory_bytes": 3717924864
+    },
+    "H2": {
+      "train_s_per_batch_mean": 0.5225573262820641,
+      "train_s_per_batch_min": 0.5181308425962925,
+      "eval_s_per_batch_mean": 0.44359157513827085,
+      "peak_memory_bytes": 4257813504
+    },
+    "H3": {
+      "train_s_per_batch_mean": 0.5284126376112303,
+      "train_s_per_batch_min": 0.5241956599056721,
+      "eval_s_per_batch_mean": 0.4451753133907914,
+      "peak_memory_bytes": 4372826624
+    },
+    "H4": {
+      "train_s_per_batch_mean": 0.5253518478324016,
+      "train_s_per_batch_min": 0.5241939965635538,
+      "eval_s_per_batch_mean": 0.44675752334296703,
+      "peak_memory_bytes": 4372826624
+    },
+    "H5": {
+      "train_s_per_batch_mean": 0.5175839997828007,
+      "train_s_per_batch_min": 0.5159240309149027,
+      "eval_s_per_batch_mean": 0.43843038380146027,
+      "peak_memory_bytes": 4372826624
+    },
+    "H1_F3_16": {
+      "train_s_per_batch_mean": 0.6612067824850479,
+      "train_s_per_batch_min": 0.6508515682071447,
+      "note": "diagnostic phase-3 fork path timing (F3=16), not a training arm"
+    }
+  },
+  "note": "few-batch forward+backward+step timing on preloaded real phase-3 train inputs; excludes data loader/IO and per-epoch dev eval; amp=bf16 on CUDA"
+}
