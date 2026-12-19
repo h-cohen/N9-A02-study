@@ -519,7 +519,8 @@ def generate_policy_targets(bb, fw, p1, adapter, cfg, train_items, source,
 
 def evaluate_dev(arm: str, info: dict, bb, fw, p1, adapter, cfg, dev_items,
                  dev_source, load_dev_input, device, eval_f: int,
-                 dev_pooled=None, n_tokens: int | None = None):
+                 dev_pooled=None, n_tokens: int | None = None,
+                 policy_fitted: bool = True):
     adapter.eval()
     amp = bool(cfg.get("amp", True))
     workers = int(cfg.get("workers", 8))
@@ -550,7 +551,7 @@ def evaluate_dev(arm: str, info: dict, bb, fw, p1, adapter, cfg, dev_items,
         B, n, _ = h0.shape
         item_ids = [dev_items[j][0] for j in idxs]
         pscores = None
-        if arm == "B7":
+        if arm == "B7" and policy_fitted:
             from cow.arms.policy import decoded_policy_scores
             with torch.no_grad():
                 pscores = decoded_policy_scores(adapter, h0, cfg["grid_shape"])
@@ -851,9 +852,20 @@ def _param_groups(adapter: Phase2Adapter, cfg: dict):
     return groups
 
 
-def _epoch_selectable(arm: str, epoch: int, warmup_epochs: int) -> bool:
-    """B7 warm-up epochs (policy not yet fitted) cannot be selected as best."""
-    return not (arm == "B7" and epoch < warmup_epochs)
+def _epoch_selectable(arm: str, epoch: int, warmup_epochs: int,
+                      select_window: str = "all") -> bool:
+    """Symmetric epoch-selection window for every arm (including B7).
+
+    ``all`` (default) allows every epoch; ``main_only`` excludes warm-up
+    epochs (``epoch < warmup_epochs``) for any arm.
+    """
+    if select_window not in ("all", "main_only"):
+        raise ValueError(
+            f"unknown select_window {select_window!r}; expected 'all' or 'main_only'"
+        )
+    if select_window == "all":
+        return True
+    return epoch >= warmup_epochs
 
 
 def _save_ckpt(adapter: Phase2Adapter, path: str, cfg: dict, extra: dict,
@@ -967,6 +979,11 @@ def train_phase2(cfg: dict) -> dict:
         warmup_epochs = max(0, min(epochs, warmup_epochs))
     else:
         warmup_epochs = 0
+    select_window = str(cfg.get("select_window", "all"))
+    if select_window not in ("all", "main_only"):
+        raise ValueError(
+            f"unknown select_window {select_window!r}; expected 'all' or 'main_only'"
+        )
 
     rng = np.random.default_rng(seed)
     dev_map_per_epoch = []
@@ -979,9 +996,11 @@ def train_phase2(cfg: dict) -> dict:
     best_scores = None
     best_labels = None
     best_eval_stats = None
+    best_policy_fitted = True
     last_eval_stats = None
     last_scores = None
     last_labels = None
+    last_policy_fitted = True
     policy_metrics = {}
     b7_targets_done = (arm != "B7")
     eval_f = int(cfg["selection_F"])
@@ -1080,19 +1099,22 @@ def train_phase2(cfg: dict) -> dict:
 
         # ---- dev evaluation (new-class dev mAP only for selection)
         te0 = time.time()
+        policy_fitted_this_epoch = not in_warmup
         scores, labels, estats = evaluate_dev(
             arm, info, bb, fw, p1, adapter, cfg, dev_items, dev_source,
-            load_dev_input, device, eval_f, dev_pooled=dev_pooled)
+            load_dev_input, device, eval_f, dev_pooled=dev_pooled,
+            policy_fitted=policy_fitted_this_epoch)
         eval_wall_per_epoch.append(time.time() - te0)
         last_eval_stats = estats
         last_scores = scores
         last_labels = labels
+        last_policy_fitted = policy_fitted_this_epoch
         nm = new_class_metrics(scores, labels)
         dev_map = nm["new_macro_map"]
         dev_map_per_epoch.append(dev_map)
-        # B7 warm-up epochs (random-action training, policy not yet fitted) are
-        # excluded from best-epoch selection.
-        selectable = _epoch_selectable(arm, epoch, warmup_epochs)
+        # Symmetric selection window; warm-up epochs (B7 only, policy not yet
+        # fitted) are evaluated with the fixed random eval mask above.
+        selectable = _epoch_selectable(arm, epoch, warmup_epochs, select_window)
         if selectable and np.isfinite(dev_map) and dev_map > best_map:
             best_map = float(dev_map)
             best_epoch = epoch
@@ -1100,6 +1122,7 @@ def train_phase2(cfg: dict) -> dict:
             best_scores = scores.copy()
             best_labels = labels.copy()
             best_eval_stats = estats
+            best_policy_fitted = policy_fitted_this_epoch
         log(f"epoch {epoch + 1}/{epochs} done loss {train_loss_per_epoch[-1]:.4f} "
             f"new_dev_mAP {dev_map:.4f} wall {wall_per_epoch[-1]:.1f}s "
             f"eval {eval_wall_per_epoch[-1]:.1f}s best {best_map:.4f}@{best_epoch + 1}")
@@ -1117,6 +1140,7 @@ def train_phase2(cfg: dict) -> dict:
         best_scores = last_scores
         best_labels = last_labels
         best_eval_stats = last_eval_stats
+        best_policy_fitted = last_policy_fitted
         log("WARNING: no finite dev mAP in any selectable epoch; "
             "best_fallback_last=true (saving last epoch as best.pt)")
     adapter.load_state_dict(best_state, strict=True)
@@ -1127,7 +1151,8 @@ def train_phase2(cfg: dict) -> dict:
     for f in eval_fs:
         sc_f, lb_f, st_f = evaluate_dev(
             arm, info, bb, fw, p1, adapter, cfg, dev_items, dev_source,
-            load_dev_input, device, f, dev_pooled=dev_pooled)
+            load_dev_input, device, f, dev_pooled=dev_pooled,
+            policy_fitted=best_policy_fitted)
         m_f = new_class_metrics(sc_f, lb_f)
         final_eval_by_F[str(f)] = {**m_f, "eval_stats": st_f}
     final_new = {k: v for k, v in final_eval_by_F[str(int(eval_f))].items()
@@ -1174,6 +1199,8 @@ def train_phase2(cfg: dict) -> dict:
         best_path = os.path.join(ckpt_dir, "best.pt")
         extra = {"best_epoch": best_epoch, "best_dev_map": best_map,
                  "best_fallback_last": bool(best_fallback_last),
+                 "best_policy_fitted": bool(best_policy_fitted),
+                 "select_window": select_window,
                  "phase1_ckpt": cfg.get("phase1_ckpt"),
                  "phase1_ckpt_sha256": cfg.get("phase1_ckpt_sha256")}
         sha = _save_ckpt(adapter, best_path, {k: v for k, v in cfg.items()
@@ -1193,11 +1220,14 @@ def train_phase2(cfg: dict) -> dict:
         "best_dev_map": best_map,
         "best_epoch": best_epoch,
         "best_fallback_last": bool(best_fallback_last),
+        "select_window": select_window,
+        "last_policy_fitted": bool(last_policy_fitted),
         "best_eval_stats": best_eval_stats,
         "final_eval_by_F": final_eval_by_F,
         "final_eval_F": [int(f) for f in eval_fs],
         "b7_warmup_epochs": int(warmup_epochs),
-        "b7_warmup_excluded_from_selection": bool(arm == "B7"),
+        "b7_warmup_excluded_from_selection": bool(
+            arm == "B7" and select_window == "main_only" and warmup_epochs > 0),
         "peak_memory_bytes": peak_mem,
         "feature_pass_wall_s": feature_wall,
         "training_wall_s": float(total_wall),

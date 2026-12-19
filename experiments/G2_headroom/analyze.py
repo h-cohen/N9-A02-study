@@ -87,10 +87,17 @@ VALID_RUNS = {
 
 INVALID_DUPLICATE = "G2_headroom_20261219-0924_stageB_q2_02_visionB6_fixedF16_s0"
 
+# Post-hoc matched-epoch comparison: B7_last vs B6 fixed-F16 last.pt.
+LAST_COMPARISON = {
+    "vision": ("B7", "B6_F16"),
+    "audio": ("B7", "B6_F16"),
+}
+
 DISPLAY = {
     "B0": "B0", "B1": "B1", "B2": "B2", "B3": "B3", "B4": "B4",
     "B6_F16": "B6 F16", "B6_F8": "B6 F8", "B6_sched": "B6 sched",
     "B7": "B7", "B8": "B8",
+    "B7_last": "B7 (last)", "B6_F16_last": "B6 F16 (last)",
 }
 
 
@@ -387,17 +394,43 @@ def build_arm_rows():
 
 
 def build_bootstrap(rows):
-    results = {"dependence": {}, "variants": {}, "comparisons": {}, "extra_comparisons": {}}
+    results = {
+        "dependence": {}, "variants": {}, "comparisons": {},
+        "extra_comparisons": {}, "post_hoc_comparisons": {},
+        "last_variants": {},
+    }
     for stream in ("vision", "audio"):
         ids0 = None
         scores = {}
         labels = None
+        run_id_by_variant = {}
         for variant, arm, desc, rid in VALID_RUNS[stream]:
+            run_id_by_variant[variant] = rid
             z = np.load(NPZ_DIR / f"{rid}_dev_scores.npz", allow_pickle=True)
             if ids0 is None:
                 ids0 = z["item_ids"]
                 labels = z["labels"].astype(np.float64)
             scores[variant] = z["scores"].astype(np.float64)
+        # Post-hoc matched-epoch last.pt scores (B7 and B6 fixed-F16).
+        last_scores = {}
+        last_bce = {}
+        for variant in LAST_COMPARISON[stream]:
+            rid = run_id_by_variant[variant]
+            npz_path = NPZ_DIR / f"{rid}_dev_scores_last.npz"
+            ev_path = EXP_DIR / f"eval_{rid}_last.json"
+            assert npz_path.exists(), f"missing last-epoch npz {npz_path}"
+            assert ev_path.exists(), f"missing last-epoch eval json {ev_path}"
+            ev_last = json.load(open(ev_path))
+            assert ev_last.get("checkpoint_kind") == "last", ev_path
+            assert sha256_file(npz_path) == ev_last["dev_scores_sha256"], f"sha mismatch {rid} last"
+            z = np.load(npz_path, allow_pickle=True)
+            assert np.array_equal(np.asarray(z["item_ids"]).astype(str),
+                                  np.asarray(ids0).astype(str)), f"item_ids mismatch {rid} last"
+            assert np.array_equal(z["labels"].astype(np.float64), labels), f"labels mismatch {rid} last"
+            key = f"{variant}_last"
+            last_scores[key] = z["scores"].astype(np.float64)
+            sel_f = str(int(ev_last["selection_F"]))
+            last_bce[key] = float(ev_last["final_eval_by_F"][sel_f]["new_bce"])
         n = len(ids0)
         n_unique = len(np.unique(ids0))
         unit = "COCO dev image_id" if stream == "vision" else "FSD50K dev clip filename"
@@ -413,6 +446,8 @@ def build_bootstrap(rows):
         assert W.shape == (N_BOOT, n)
         pre = {v: prepare_ap(scores[v], labels) for v in scores}
         ap_rep = {v: weighted_macro_ap_chunked(pre[v], W) for v in scores}
+        pre_last = {v: prepare_ap(last_scores[v], labels) for v in last_scores}
+        ap_rep_last = {v: weighted_macro_ap_chunked(pre_last[v], W) for v in last_scores}
         results["dependence"][stream] = {
             "unit": unit,
             "n_observations": int(n),
@@ -437,6 +472,18 @@ def build_bootstrap(rows):
                 "ci_hi": ci_hi,
                 "rep_mean": float(np.mean(ap_rep[variant])),
                 "rep_std": float(np.std(ap_rep[variant], ddof=1)),
+            }
+        for key in last_scores:
+            point = float(macro_map(last_scores[key], labels))
+            ci_lo, ci_hi = percentile_ci(ap_rep_last[key])
+            results["last_variants"].setdefault(stream, {})[key] = {
+                "point": point,
+                "ci_lo": ci_lo,
+                "ci_hi": ci_hi,
+                "new_bce": last_bce[key],
+                "rep_mean": float(np.mean(ap_rep_last[key])),
+                "rep_std": float(np.std(ap_rep_last[key], ddof=1)),
+                "epoch": "last",
             }
 
         def add_comp(table, a, b, label):
@@ -481,7 +528,28 @@ def build_bootstrap(rows):
         ]
         for a, b, label in extra:
             add_comp(results["extra_comparisons"], a, b, label)
-        del W, ap_rep
+        # Post-hoc matched-epoch comparison (B7_last vs B6 fixed-F16 last).
+        a_var, b_var = LAST_COMPARISON[stream]
+        a_key, b_key = f"{a_var}_last", f"{b_var}_last"
+        a_point = results["last_variants"][stream][a_key]["point"]
+        b_point = results["last_variants"][stream][b_key]["point"]
+        point = (a_point - b_point) * 100.0
+        diffs = (ap_rep_last[a_key] - ap_rep_last[b_key]) * 100.0
+        lo, hi = percentile_ci(diffs)
+        results["post_hoc_comparisons"].setdefault(stream, []).append(
+            {
+                "a": a_key, "b": b_key,
+                "label": ("post_hoc; selection-matched: B7 (last epoch) vs "
+                          "B6 fixed-F16 (last epoch)"),
+                "analysis": "post_hoc",
+                "selection": "selection-matched",
+                "diff_pp": float(point), "ci_lo_pp": float(lo),
+                "ci_hi_pp": float(hi),
+                "rep_mean_pp": float(np.mean(diffs)),
+                "frac_positive": float(np.mean(diffs > 0)),
+            }
+        )
+        del W, ap_rep, ap_rep_last
     return results
 
 
@@ -548,13 +616,30 @@ def classify_comparison(stream: str, c: dict):
             f"[{cow_lo:+.2f}, {cow_hi:+.2f}]; CoW not >= comparator with CI excluding 0)"
         )
     if a == "B7" and b in ("B6_F16", "B6_sched"):
-        if d > 0 and lo > 0:
-            return "Learned allocation beats random with CI excluding 0"
         return (
-            "Learned selection not beating random: report selector failure separately "
-            f"(learned - random = {d:+.2f} pp, 95% CI [{lo:+.2f}, {hi:+.2f}])"
+            "Selection artefact: asymmetric best-epoch selection (original B7 excluded "
+            "warm-up epochs; not an allocation effect; matched-epoch comparison is "
+            f"post_hoc/selection-matched; original diff {d:+.2f} pp, 95% CI "
+            f"[{lo:+.2f}, {hi:+.2f}])"
         )
     return "Descriptive"
+
+
+def classify_post_hoc(stream: str, c: dict):
+    d, lo, hi = c["diff_pp"], c["ci_lo_pp"], c["ci_hi_pp"]
+    if d > 0 and lo > 0:
+        verdict = "learned allocation beats random with CI excluding 0"
+    elif lo <= 0 <= hi:
+        verdict = ("statistically indistinguishable from random at matched epochs; "
+                   "learned selection fails to beat random: report selector failure "
+                   "independently")
+    else:
+        verdict = ("learned selection fails to beat random: report selector failure "
+                   "independently")
+    return (
+        "post_hoc; selection-matched; "
+        f"{verdict} (learned - random = {d:+.2f} pp, 95% CI [{lo:+.2f}, {hi:+.2f}])"
+    )
 
 
 def compute_ledger(records):
@@ -684,9 +769,16 @@ def save_csvs(rows, boot, ledger):
             "rep_mean_pp", "frac_positive", "v2_5_screen_row",
         ])
         for stream in ("vision", "audio"):
-            for table_name, key in [("pre_registered", "comparisons"), ("supporting", "extra_comparisons")]:
+            for table_name, key in [("pre_registered", "comparisons"),
+                                    ("supporting", "extra_comparisons"),
+                                    ("post_hoc", "post_hoc_comparisons")]:
                 for c in boot[key][stream]:
-                    row_text = classify_comparison(stream, c) if table_name == "pre_registered" else "descriptive"
+                    if table_name == "pre_registered":
+                        row_text = classify_comparison(stream, c)
+                    elif table_name == "post_hoc":
+                        row_text = classify_post_hoc(stream, c)
+                    else:
+                        row_text = "descriptive"
                     w.writerow([
                         stream, table_name, c["a"], c["b"], c["label"],
                         f"{c['diff_pp']:.6f}", f"{c['ci_lo_pp']:.6f}", f"{c['ci_hi_pp']:.6f}",
@@ -1161,7 +1253,12 @@ def write_report(rows, boot, ledger, exposures, fig_files, manifest):
         "The INVALID_CONFIG duplicate vision B6 fixed-F16 run "
         f"`{INVALID_DUPLICATE}` is excluded from all tables/figures and retained in the ledger. "
         "All dev scores are from `/data/hadar/n9-cow/results/G2/<run_id>_dev_scores.npz` "
-        "(sha256 verified against each `eval_<run_id>.json`)."
+        "(sha256 verified against each `eval_<run_id>.json`); the post-hoc matched-epoch "
+        "last-epoch scores are from `<run_id>_dev_scores_last.npz` (sha256 in "
+        "`eval_<run_id>_last.json`). **Correction:** the original B7 rows used an asymmetric "
+        "best-epoch selection window (B7 excluded warm-up epochs; all other arms selected over "
+        "all epochs), so the original B7 rows are marked † and are selection artefacts; see "
+        "Problems and corrections."
     )
     lines.append("")
     lines.append("## 0. Uncertainty method and dependence unit")
@@ -1199,6 +1296,15 @@ def write_report(rows, boot, ledger, exposures, fig_files, manifest):
         "re-evaluated under the fixed history path (see Problems)."
     )
     lines.append("")
+    lines.append(
+        "**Selection protocol:** ALL arms (B0-B8) select on best new-class dev mAP over ALL "
+        "epochs, **except original B7 runs**, which excluded their warm-up epochs from "
+        "best-epoch selection (asymmetric; all other arms had no warm-up exclusion). Original "
+        "B7 rows are therefore marked † and labelled selection artefacts; the matched-epoch "
+        "post-hoc last-epoch comparison is reported in §2. Late epochs overfit (logit "
+        "overconfidence; BCE ~0.7 at the last epoch for both B6 and B7 vision)."
+    )
+    lines.append("")
     for stream in ("vision", "audio"):
         lines.append(f"### {stream.capitalize()} — accuracy and historical retention")
         lines.append("")
@@ -1206,8 +1312,9 @@ def write_report(rows, boot, ledger, exposures, fig_files, manifest):
         lines.append("|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|")
         for variant, arm, desc, rid in VALID_RUNS[stream]:
             r = rows[stream][variant]
+            label = f"{DISPLAY[variant]} †" if variant == "B7" else DISPLAY[variant]
             lines.append(
-                f"| {DISPLAY[variant]} | {fmt_pct_ci(r)} | {r['new_bce']:.3f} | "
+                f"| {label} | {fmt_pct_ci(r)} | {r['new_bce']:.3f} | "
                 f"{r['new_brier_class_balanced']:.4f} | {r['new_brier']:.4f} | "
                 f"{fmt_hist_row(r)} | "
                 f"{r['realised_fork_count_mean']:.3f} | {r['additional_live_states_per_layer']:.3f} |"
@@ -1219,6 +1326,7 @@ def write_report(rows, boot, ledger, exposures, fig_files, manifest):
         lines.append("|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|")
         for variant, arm, desc, rid in VALID_RUNS[stream]:
             r = rows[stream][variant]
+            label = f"{DISPLAY[variant]} †" if variant == "B7" else DISPLAY[variant]
             params = f"{r['trainable_params']:,} / {r['trainable_params_without_policy']:,}"
             if r["policy_params"]:
                 params += f" (policy {r['policy_params']:,})"
@@ -1238,7 +1346,7 @@ def write_report(rows, boot, ledger, exposures, fig_files, manifest):
             if r["variant"] == "B7" and e is not None:
                 e_s += " (proxy, F16 random)"; g_s += " (proxy, F16 random)"
             lines.append(
-                f"| {DISPLAY[variant]} | {params} | {r['total_deployment_param_bytes_fp32']:,} | "
+                f"| {label} | {params} | {r['total_deployment_param_bytes_fp32']:,} | "
                 f"{peak} | {r['flops_forward_per_input']/1e9:.2f} | "
                 f"{r['functional_forward_batch1_p95_ms']:.2f} ({r['functional_forward_p95_ratio_vs_frozen']:.2f}x) | "
                 f"{e_s} | {g_s} | {r['training_gpu_h']:.4f} | "
@@ -1284,7 +1392,11 @@ def write_report(rows, boot, ledger, exposures, fig_files, manifest):
         "CIs (same Exp(1) weights for both arms, AP recomputed in every replicate). The v2.5 "
         "screening rows are prioritisation only: sparse CoW >= +2 pt (strong pending replication), "
         "0.5-2 pt (continue to historical-transfer pilot), < 0.5 pt (weak sparse adaptation); "
-        "B8 headroom; protected memory/appended copies matching CoW; learned vs random selection."
+        "B8 headroom; protected memory/appended copies matching CoW; learned vs random selection. "
+        "The original B7-B6 rows (marked †) are selection artefacts from the asymmetric "
+        "best-epoch selection window; their numbers remain visible but are not allocation "
+        "effects. The post-hoc matched-epoch comparison (`post_hoc`, `selection-matched`) is "
+        "reported separately for each stream."
     )
     lines.append("")
     for stream in ("vision", "audio"):
@@ -1294,12 +1406,42 @@ def write_report(rows, boot, ledger, exposures, fig_files, manifest):
         lines.append("|---|---:|---:|---|")
         for c in boot["comparisons"][stream]:
             cls = classify_comparison(stream, c)
+            a_lbl = f"{DISPLAY[c['a']]} †" if c['a'] == "B7" else DISPLAY[c['a']]
+            b_lbl = f"{DISPLAY[c['b']]} †" if c['b'] == "B7" else DISPLAY[c['b']]
             lines.append(
-                f"| {DISPLAY[c['a']]} - {DISPLAY[c['b']]} | {fmt_pp(c['diff_pp'])} | "
+                f"| {a_lbl} - {b_lbl} | {fmt_pp(c['diff_pp'])} | "
                 f"[{fmt_pp(c['ci_lo_pp'])}, {fmt_pp(c['ci_hi_pp'])}] | {cls} |"
             )
         if stream == "audio":
             lines.append("No audio fixed-F8 run was trained (audio has fixed-F16 and schedule; schedule includes F=32 as a mechanism point, selection eval at F=16).")
+        lines.append("")
+        lines.append(f"### {stream.capitalize()} — POST-HOC matched-epoch comparison (`post_hoc`, `selection-matched`)")
+        lines.append("")
+        lines.append("| A - B | B7 last mAP % | B6 last mAP % | last BCE (B7 / B6) | point diff (pp) | 95% CI (pp) | label / classification |")
+        lines.append("|---|---:|---:|---:|---:|---:|---|")
+        lv = boot["last_variants"][stream]
+        for c in boot["post_hoc_comparisons"][stream]:
+            a_lv = lv[c["a"]]
+            b_lv = lv[c["b"]]
+            cls = classify_post_hoc(stream, c)
+            lines.append(
+                f"| {DISPLAY[c['a']]} - {DISPLAY[c['b']]} | "
+                f"{a_lv['point']*100:.2f} [{a_lv['ci_lo']*100:.2f}, {a_lv['ci_hi']*100:.2f}] | "
+                f"{b_lv['point']*100:.2f} [{b_lv['ci_lo']*100:.2f}, {b_lv['ci_hi']*100:.2f}] | "
+                f"{a_lv['new_bce']:.3f} / {b_lv['new_bce']:.3f} | "
+                f"{fmt_pp(c['diff_pp'])} | "
+                f"[{fmt_pp(c['ci_lo_pp'])}, {fmt_pp(c['ci_hi_pp'])}] | {cls} |"
+            )
+        lines.append("")
+        lines.append(
+            "- Both arms are evaluated at their last epoch (`last.pt`): B7 with its learned "
+            "policy masks, B6 fixed-F16 with process-stable random eval masks; paired bootstrap "
+            "uses the same 2000 source-bootstrap weight draws as the main table (AP recomputed "
+            "inside every replicate). B7_last vs B6_last is selection-matched because both "
+            "arms are scored at the same final epoch rather than through asymmetric best-epoch "
+            "selection. Late epochs overfit (logit overconfidence; vision BCE ~0.7 at the "
+            "last epoch for both B6 and B7)."
+        )
         lines.append("")
         lines.append(f"### {stream.capitalize()} — supporting headroom contrasts (descriptive, post hoc)")
         lines.append("")
@@ -1371,21 +1513,35 @@ def write_report(rows, boot, ledger, exposures, fig_files, manifest):
     for stream in ("vision", "audio"):
         b7f = comp(stream, "B7", "B6_F16")
         b7s = comp(stream, "B7", "B6_sched")
+        ph = boot["post_hoc_comparisons"][stream][0]
+        lv = boot["last_variants"][stream]
+        a_lv, b_lv = lv[ph["a"]], lv[ph["b"]]
         ch = rows[stream]["B7"]["exact_proxy_corr"]
-        ci_txt = "CI excludes 0" if b7f["ci_hi_pp"] < 0 else "CI includes 0"
         fork_diff = abs(rows[stream]["B7"]["realised_fork_count_mean"] - 16.0)
         lines.append(
-            f"- **{stream}**: B7-B6 fixed-F16 {fmt_pp(b7f['diff_pp'])} pp "
-            f"[{fmt_pp(b7f['ci_lo_pp'])}, {fmt_pp(b7f['ci_hi_pp'])}]; "
+            f"- **{stream}**: original (asymmetric best-epoch) B7-B6 fixed-F16 "
+            f"{fmt_pp(b7f['diff_pp'])} pp [{fmt_pp(b7f['ci_lo_pp'])}, {fmt_pp(b7f['ci_hi_pp'])}]; "
             f"B7-B6 schedule {fmt_pp(b7s['diff_pp'])} pp "
-            f"[{fmt_pp(b7s['ci_lo_pp'])}, {fmt_pp(b7s['ci_hi_pp'])}]. "
+            f"[{fmt_pp(b7s['ci_lo_pp'])}, {fmt_pp(b7s['ci_hi_pp'])}] — **selection artefact** "
+            "(B7 excluded warm-up epochs from best-epoch selection while B6/all other arms "
+            "selected over all epochs; these numbers are kept visible but withdrawn as an "
+            "allocation effect). "
+            f"Matched last-epoch post-hoc comparison (`post_hoc`, `selection-matched`): "
+            f"B7(last) - B6 fixed-F16(last) = {fmt_pp(ph['diff_pp'])} pp "
+            f"[{fmt_pp(ph['ci_lo_pp'])}, {fmt_pp(ph['ci_hi_pp'])}] "
+            f"(B7 {a_lv['point']*100:.2f}% vs B6 {b_lv['point']*100:.2f}%). "
+            "Learned allocation is **statistically indistinguishable from random placement at "
+            "matched epochs**, and the policy is inert: on the same checkpoint, learned-policy "
+            "vs paired-random vs zero-fork masks give the same mAP/BCE, and policy fit R² is "
+            "1.8% vision / 0.8% audio (`b7_diagnosis.md`). Per the v2.5 table row 'learned "
+            "selection fails to beat random: report selector failure independently'; it does "
+            "not rescue the architectural claim. "
             f"Realised forks B7 {rows[stream]['B7']['realised_fork_count_mean']:.3f} vs B6 "
             f"16.000 (|diff|={fork_diff:.3f} fork). "
             f"B7 policy parameters {rows[stream]['B7']['policy_params']:,}; recorded "
             f"exact-proxy target correlation {ch:.3f} (single small sample, no tuning). "
-            f"Learned allocation is worse than random on point estimates ({stream} fixed-F16 {ci_txt}), "
-            "so there is **no evidence learned selection beats random → selector failure reported "
-            "separately**; it does not rescue the architectural claim."
+            "Late epochs overfit (logit overconfidence; BCE ~0.7 at the last epoch for both "
+            "B6 and B7 vision; audio last-epoch BCE ~0.43)."
         )
     lines.append("")
     lines.append("### Is there adaptation headroom in vision and audio (B8, B2 vs B0/B1)?")
@@ -1439,7 +1595,10 @@ def write_report(rows, boot, ledger, exposures, fig_files, manifest):
         "**Bottom line (negative results stated plainly):** one seed only, screen not agreement: "
         "sparse CoW forks do not improve new-class acquisition over the strong zero-fork "
         "register+LoRA baseline B2 in vision or audio; they match protected memory/appended "
-        "patches (no architectural advantage established); learned allocation loses to random; "
+        "patches (no architectural advantage established); learned allocation is statistically "
+        "indistinguishable from random placement at matched epochs and the policy is inert "
+        "(original B7 gap was a selection artefact; learned selection fails to beat random — "
+        "report selector failure independently); "
         "full private adaptation B8 is not better than B2 (and in audio is worse than B0); "
         "vision adaptation helps mainly through LoRA/register (B2 > B0), while audio's frozen "
         "pooled head beats register-only B1. **No publication claim from this single-seed screen.**"
@@ -1587,6 +1746,42 @@ def write_report(rows, boot, ledger, exposures, fig_files, manifest):
         "not part of the G1/G2 40 GPU-h guard; full run 2866.5 s |"
     )
     lines.append("")
+    lines.append("## Problems and corrections")
+    lines.append("")
+    ph_v = boot["post_hoc_comparisons"]["vision"][0]
+    ph_a = boot["post_hoc_comparisons"]["audio"][0]
+    lv_v = boot["last_variants"]["vision"]
+    lv_a = boot["last_variants"]["audio"]
+    lines.append(
+        "- **2026-12-19 — B7 selection-protocol asymmetry (correction; analysis only, no "
+        "retraining).** *Cause:* the orchestrator introduced an asymmetry by accepting review "
+        "finding 8 for B7 only: B7's warm-up epochs were excluded from best-epoch selection "
+        "(`src/cow/train/phase2.py:965-969`, `:854-856`, `:1095`), while B6 and all other arms "
+        "selected over all epochs; B7 warm-up dev evaluation also used an unfitted policy mask. "
+        "B7 fixed-F16 was thereby scored at a late overconfident epoch (vision epoch 14) while "
+        "B6 selected its early best epoch (vision epoch 0). The originally reported B7-B6 = "
+        "-2.61 pp (vision) / -0.41 pp (audio) are selection artefacts, not allocation effects; "
+        "the statement 'learned allocation loses to random (-2.6 pp)' is withdrawn (original "
+        "numbers kept visible above, labelled selection artefact). *Correction:* post-hoc "
+        "matched last-epoch comparison (`post_hoc`, `selection-matched`) from `last.pt` dev "
+        "scores (`*_dev_scores_last.npz` + sha256): vision B7 "
+        f"{lv_v['B7_last']['point']*100:.2f}% vs B6 {lv_v['B6_F16_last']['point']*100:.2f}% = "
+        f"{fmt_pp(ph_v['diff_pp'])} pp [{fmt_pp(ph_v['ci_lo_pp'])}, {fmt_pp(ph_v['ci_hi_pp'])}]; "
+        f"audio B7 {lv_a['B7_last']['point']*100:.2f}% vs B6 "
+        f"{lv_a['B6_F16_last']['point']*100:.2f}% = {fmt_pp(ph_a['diff_pp'])} pp "
+        f"[{fmt_pp(ph_a['ci_lo_pp'])}, {fmt_pp(ph_a['ci_hi_pp'])}]. Learned allocation is "
+        "statistically indistinguishable from random placement at matched epochs and the policy "
+        "is inert (policy vs paired-random vs zero-fork masks give the same mAP/BCE; policy fit "
+        "R² 1.8% vision / 0.8% audio; `b7_diagnosis.md`), per the v2.5 table row 'learned "
+        "selection fails to beat random: report selector failure independently'. Late epochs "
+        "overfit (logit overconfidence; vision BCE ~0.7 at the last epoch for both B6 and B7). "
+        "ALL arms select on best dev mAP over all epochs except original B7 (excluded warm-up). "
+        "Future runs use symmetric `--select-window {all,main_only}` default `all` for every "
+        "arm including B7; B7 warm-up dev evaluation uses the fixed random eval mask so warm-up "
+        "epochs are comparable; existing per-arm behaviour is reproducible via `main_only` for "
+        "B7. No retraining."
+    )
+    lines.append("")
     lines.append("## 6. Problems, deviations and caveats")
     lines.append("")
     lines.append(
@@ -1646,7 +1841,10 @@ def write_report(rows, boot, ledger, exposures, fig_files, manifest):
         "reported; Stage A measured planned-subset targets 42.5 s/0.0118 GPU-h vision and "
         "18.0 s/0.0050 GPU-h audio). Exact-vs-proxy target correlation is low and variable "
         "(Stage A 0.115 vision/0.080 audio; full-run metrics 0.021 vision/0.320 audio; small "
-        "sample, no tuning). Learned allocation loses to random in both streams."
+        "sample, no tuning). Original B7 best-epoch selection was asymmetric; the original "
+        "B7-B6 gap is a selection artefact and at matched last epochs learned allocation is "
+        "statistically indistinguishable from random placement with an inert policy (see "
+        "Problems and corrections)."
     )
     lines.append(
         "9. **G1b latency attribution:** G1b ratios are optimised-path mechanism benchmarks "
@@ -1690,6 +1888,8 @@ def main():
         "variants": boot["variants"],
         "comparisons": boot["comparisons"],
         "extra_comparisons": boot["extra_comparisons"],
+        "post_hoc_comparisons": boot["post_hoc_comparisons"],
+        "last_variants": boot["last_variants"],
         "per_arm": rows,
         "ledger": {
             k: v for k, v in ledger.items()
@@ -1808,6 +2008,14 @@ def main():
         "results_jsonl": "experiments/results.jsonl",
         "class_names_source": "experiments/E01_compositions/streams.json (inc1 role)",
         "valid_run_ids": {stream: [rid for _, _, _, rid in VALID_RUNS[stream]] for stream in ("vision", "audio")},
+        "post_hoc_last_scores": {
+            stream: {
+                f"{variant}_last": f"/data/hadar/n9-cow/results/G2/{rid}_dev_scores_last.npz"
+                for variant, _, _, rid in VALID_RUNS[stream]
+                if variant in LAST_COMPARISON[stream]
+            }
+            for stream in ("vision", "audio")
+        },
         "excluded_invalid_config_run_id": INVALID_DUPLICATE,
     }
     with open(FIG_DIR / "manifest.json", "w") as f:

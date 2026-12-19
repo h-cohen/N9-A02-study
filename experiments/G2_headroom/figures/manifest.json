@@ -70,10 +70,20 @@
     }
   ],
   "n_boot": 2000,
+  "post_hoc_last_scores": {
+    "audio": {
+      "B6_F16_last": "/data/hadar/n9-cow/results/G2/G2_headroom_20261219-1333_stageB_r2_g4_02_audioB6_fixedF16_s0_dev_scores_last.npz",
+      "B7_last": "/data/hadar/n9-cow/results/G2/G2_headroom_20261219-1404_stageB_r2_g0_02_audioB7_s0_dev_scores_last.npz"
+    },
+    "vision": {
+      "B6_F16_last": "/data/hadar/n9-cow/results/G2/G2_headroom_20261219-1014_stageB_q2_02b_visionB6_fixedF16_s0_dev_scores_last.npz",
+      "B7_last": "/data/hadar/n9-cow/results/G2/G2_headroom_20261219-1255_stageB_r2_g0_01_visionB7_s0_dev_scores_last.npz"
+    }
+  },
   "results_jsonl": "experiments/results.jsonl",
   "script": "experiments/G2_headroom/analyze.py",
-  "script_commit": "e2eb51d302d90923e0cad6be0b76ca1a0558c810",
-  "script_sha256": "0d7d8eddf2e11012f4872c5e352d5da17bd301d17e41abbdb0ceb4687bad7754",
+  "script_commit": "cdf2e6756aa7630e4d0aed1ccda49f01c74db332",
+  "script_sha256": "408c24bd7e28416942656cf9527aee94184e9e87dfb6c165f059af757f5535cb",
   "seed": 0,
   "tables": [
     "per_arm_metrics.csv",

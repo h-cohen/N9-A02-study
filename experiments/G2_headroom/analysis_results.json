@@ -369,6 +369,48 @@
       }
     ]
   },
+  "last_variants": {
+    "audio": {
+      "B6_F16_last": {
+        "ci_hi": 0.45063731040811444,
+        "ci_lo": 0.3241011832381848,
+        "epoch": "last",
+        "new_bce": 0.43275270086586093,
+        "point": 0.38191008562009177,
+        "rep_mean": 0.3892331048645193,
+        "rep_std": 0.03334575959089292
+      },
+      "B7_last": {
+        "ci_hi": 0.4507919056299896,
+        "ci_lo": 0.324033494460381,
+        "epoch": "last",
+        "new_bce": 0.43138704857997034,
+        "point": 0.38225826355114834,
+        "rep_mean": 0.3895547162979419,
+        "rep_std": 0.03339313063612572
+      }
+    },
+    "vision": {
+      "B6_F16_last": {
+        "ci_hi": 0.7042927219099727,
+        "ci_lo": 0.6552983704589891,
+        "epoch": "last",
+        "new_bce": 0.7146966441917201,
+        "point": 0.6776078173026685,
+        "rep_mean": 0.6787898355795364,
+        "rep_std": 0.012616512530151827
+      },
+      "B7_last": {
+        "ci_hi": 0.7031012971085153,
+        "ci_lo": 0.6553680410981069,
+        "epoch": "last",
+        "new_bce": 0.6953723211200452,
+        "point": 0.6757010097314573,
+        "rep_mean": 0.6770558975600781,
+        "rep_std": 0.012301540099756671
+      }
+    }
+  },
   "ledger": {
     "e02b_gpu_h": 0.3433888888888889,
     "e02b_main_gpu_h": 0.3309722222222222,
@@ -1923,6 +1965,36 @@
         "variant": "B8"
       }
     }
+  },
+  "post_hoc_comparisons": {
+    "audio": [
+      {
+        "a": "B7_last",
+        "analysis": "post_hoc",
+        "b": "B6_F16_last",
+        "ci_hi_pp": 0.3809062546221492,
+        "ci_lo_pp": -0.21750338003936415,
+        "diff_pp": 0.034817793105657024,
+        "frac_positive": 0.547,
+        "label": "post_hoc; selection-matched: B7 (last epoch) vs B6 fixed-F16 (last epoch)",
+        "rep_mean_pp": 0.0321611433422673,
+        "selection": "selection-matched"
+      }
+    ],
+    "vision": [
+      {
+        "a": "B7_last",
+        "analysis": "post_hoc",
+        "b": "B6_F16_last",
+        "ci_hi_pp": 0.5308363606869129,
+        "ci_lo_pp": -1.3251807113650742,
+        "diff_pp": -0.19068075712111998,
+        "frac_positive": 0.419,
+        "label": "post_hoc; selection-matched: B7 (last epoch) vs B6 fixed-F16 (last epoch)",
+        "rep_mean_pp": -0.17339380194581502,
+        "selection": "selection-matched"
+      }
+    ]
   },
   "seed": 0,
   "validation": {

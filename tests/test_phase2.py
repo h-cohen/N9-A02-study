@@ -432,19 +432,41 @@ def test_flops_counters_and_b8_single_pass():
              + 4 * 3 * d * d))
 
 
-def test_b7_warmup_epochs_not_selectable():
-    """Simulate 5 epochs with warmup=2; warm-up epochs cannot become best."""
-    from cow.train.phase2 import _epoch_selectable
+def test_select_window_symmetric_and_warmup_eval_mask():
+    """Default `all` selects over every epoch for every arm; `main_only`
+    excludes warm-up epochs symmetrically. B7 warm-up dev eval (unfitted
+    policy) uses the same fixed random eval mask as B6 rather than the
+    untrained policy mask."""
+    from cow.arms.registry import arm_info
+    from cow.train.phase2 import _batch_masks, _epoch_selectable
     epochs, warmup = 5, 2
     dev_maps = [0.90, 0.80, 0.30, 0.50, 0.40]  # warm-up epochs would win
+    # default `all`: warm-up epochs are selectable for B7 too
     best_map, best_epoch = -1.0, -1
     for epoch, dev_map in enumerate(dev_maps):
         if _epoch_selectable("B7", epoch, warmup) and dev_map > best_map:
             best_map, best_epoch = dev_map, epoch
+    assert best_epoch == 0
+    assert best_map == 0.90
+    # `main_only`: warm-up epochs excluded, symmetrically for any arm
+    best_map, best_epoch = -1.0, -1
+    for epoch, dev_map in enumerate(dev_maps):
+        if _epoch_selectable("B7", epoch, warmup, "main_only") and dev_map > best_map:
+            best_map, best_epoch = dev_map, epoch
     assert best_epoch == 3
     assert best_map == 0.50
-    # non-B7 arms have no warm-up exclusion
-    assert all(_epoch_selectable("B6", e, warmup) for e in range(epochs))
+    assert all(_epoch_selectable("B6", e, warmup, "all") for e in range(epochs))
+    assert not _epoch_selectable("B6", 0, warmup, "main_only")
+    assert not _epoch_selectable("B6", 1, warmup, "main_only")
+    assert _epoch_selectable("B6", 2, warmup, "main_only")
+    cfg = {"seed": 0, "budgets": [0, 1, 2, 4, 8, 16], "selection_F": 4}
+    ids = ["item-1", "item-2"]
+    n, f = 20, 4
+    for arm in ("B6", "B7"):
+        m = _batch_masks(arm, arm_info(arm), cfg, ids, n, None, False, f,
+                         policy_scores=None)
+        expected = np.stack([M.eval_mask(0, k, n, f) for k in ids])
+        assert np.array_equal(m.numpy(), expected)
 
 
 def test_param_metrics_policy_split():

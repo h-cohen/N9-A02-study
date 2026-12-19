@@ -74,6 +74,9 @@ def parse_args():
     p.add_argument("--no-amp", action="store_true")
     p.add_argument("--no-cache", action="store_true")
     p.add_argument("--workers", type=int, default=8)
+    p.add_argument("--select-window", choices=["all", "main_only"], default="all",
+                   help="epoch-selection window applied symmetrically to every arm; "
+                        "all = every epoch (default), main_only = exclude warm-up epochs")
     p.add_argument("--history-subset", type=int, default=None)
     p.add_argument("--max-train-batches", type=int, default=None)
     p.add_argument("--max-dev-batches", type=int, default=None)
@@ -118,7 +121,8 @@ def _append_results(run_id, status, cfg, metrics, duration, notes=""):
             "arm", "stream", "seed", "smoke", "epochs", "batch_size",
             "n_train", "n_dev", "selection_F", "budgets", "fixed_F",
             "eval_F", "phase1_ckpt",
-            "max_train_batches", "max_dev_batches", "device")},
+            "max_train_batches", "max_dev_batches", "device",
+            "select_window")},
         "metrics": metrics, "seeds": [cfg.get("seed", 0)],
         "hardware": cfg.get("device"),
         "duration_sec": round(duration, 1),
@@ -350,6 +354,7 @@ def main():
             budgets=budgets,
             fixed_F=(int(args.fixed_F) if args.fixed_F is not None else None),
             phase1_ckpt=ckpt, phase1_ckpt_sha256=_sha256_file(ckpt),
+            select_window=args.select_window,
             amp=amp, workers=(args.workers if not smoke else 0),
             history_subset=(args.history_subset if args.history_subset is not None
                             else default_hist),

@@ -68,6 +68,8 @@ def parse_args():
     p.add_argument("--run-id", action="append", required=True,
                    help="run id (repeatable); checkpoint at <ckpt_root>/G2/<run_id>/best.pt")
     p.add_argument("--device", default="cuda")
+    p.add_argument("--checkpoint", choices=["best", "last"], default="best",
+                   help="checkpoint to evaluate: best.pt (default) or last.pt")
     p.add_argument("--n-history", type=int, default=500)
     p.add_argument("--history-seed", type=int, default=0)
     p.add_argument("--ckpt-root", default=None,
@@ -167,7 +169,8 @@ def _eval_one(run_id, args, streams, device):
     t0 = time.time()
     ckpt_root = args.ckpt_root or os.environ.get(
         "N9_CKPT", "/data/hadar/n9-cow/ckpt")
-    ckpt_path = os.path.join(ckpt_root, "G2", run_id, "best.pt")
+    ckpt_path = os.path.join(ckpt_root, "G2", run_id,
+                             f"{args.checkpoint}.pt")
     if not os.path.exists(ckpt_path):
         raise SystemExit(f"checkpoint missing: {ckpt_path}")
     ck = torch.load(ckpt_path, map_location="cpu", weights_only=False)
@@ -228,6 +231,12 @@ def _eval_one(run_id, args, streams, device):
                                    data_root)
     sel_f = int(cfg.get("selection_F", reg["selection_F"]))
     eval_fs = sorted({int(x) for x in reg["eval_F"]} | {sel_f})
+    if args.checkpoint == "best":
+        policy_fitted = bool(ck.get("extra", {}).get("best_policy_fitted", True))
+    else:
+        policy_fitted = bool(
+            (ck.get("extra", {}).get("metrics") or {}).get(
+                "last_policy_fitted", True))
     dev_pooled = None
     if info["mode"] == "pooled":
         dev_pooled = _compute_dev_pooled(
@@ -240,7 +249,8 @@ def _eval_one(run_id, args, streams, device):
     for f in eval_fs:
         sc, lb, st = P2.evaluate_dev(
             arm, info, bb, fw, p1, adapter, cfg, dev_items, dev_source,
-            load_dev_input, device, f, dev_pooled=dev_pooled)
+            load_dev_input, device, f, dev_pooled=dev_pooled,
+            policy_fitted=policy_fitted)
         m = P2.new_class_metrics(sc, lb)
         final_eval_by_F[str(f)] = {**m, "eval_stats": st}
         eval_outputs[f] = (sc, lb, st)
@@ -248,24 +258,37 @@ def _eval_one(run_id, args, streams, device):
               f"bce={m['new_bce']:.6f} forks={st['realised_fork_count_mean']}",
               flush=True)
 
-    recorded_best = ck.get("extra", {}).get("best_dev_map")
     rec_path = os.path.join(EXP_DIR, "runs", run_id, "metrics.json")
-    if os.path.exists(rec_path):
+    if args.checkpoint == "best":
+        recorded_best = ck.get("extra", {}).get("best_dev_map")
+        if os.path.exists(rec_path):
+            with open(rec_path) as f:
+                recorded_best = json.load(f).get("best_dev_map", recorded_best)
+        recorded_ref = "best_dev_map"
+    else:
+        if not os.path.exists(rec_path):
+            raise SystemExit(f"metrics.json missing for last-epoch check: {rec_path}")
         with open(rec_path) as f:
-            recorded_best = json.load(f).get("best_dev_map", recorded_best)
+            dev_maps = json.load(f).get("dev_map_per_epoch") or []
+        if not dev_maps:
+            raise SystemExit(f"dev_map_per_epoch missing in {rec_path}")
+        recorded_best = float(dev_maps[-1])
+        recorded_ref = "dev_map_per_epoch[-1]"
     map_sel = float(final_eval_by_F[str(sel_f)]["new_macro_map"])
     diff = abs(map_sel - float(recorded_best))
-    print(f"[{run_id}] selection_F={sel_f} eval_map={map_sel:.10f} "
-          f"recorded={float(recorded_best):.10f} |diff|={diff:.3e}", flush=True)
+    print(f"[{run_id}] checkpoint={args.checkpoint} selection_F={sel_f} "
+          f"eval_map={map_sel:.10f} recorded({recorded_ref})="
+          f"{float(recorded_best):.10f} |diff|={diff:.3e}", flush=True)
     assert diff <= TOL_REPRO, (
-        f"best_dev_map not reproduced for {run_id}: eval={map_sel} "
-        f"recorded={recorded_best} |diff|={diff} > {TOL_REPRO}")
+        f"{recorded_ref} not reproduced for {run_id} ({args.checkpoint}): "
+        f"eval={map_sel} recorded={recorded_best} |diff|={diff} > {TOL_REPRO}")
 
     # save per-example selection-F new-class scores and labels
     results_root = args.results_root or os.path.join(
         os.environ.get("N9_ROOT", "/data/hadar/n9-cow"), "results", "G2")
     os.makedirs(results_root, exist_ok=True)
-    npz_path = os.path.join(results_root, f"{run_id}_dev_scores.npz")
+    suffix = "" if args.checkpoint == "best" else "_last"
+    npz_path = os.path.join(results_root, f"{run_id}_dev_scores{suffix}.npz")
     sc_sel, lb_sel, st_sel = eval_outputs[sel_f]
     np.savez(npz_path, scores=sc_sel.astype(np.float32),
              labels=lb_sel.astype(np.float32),
@@ -317,6 +340,7 @@ def _eval_one(run_id, args, streams, device):
         "stream": stream,
         "arm": arm,
         "device": device,
+        "checkpoint_kind": args.checkpoint,
         "checkpoint": ckpt_path,
         "checkpoint_sha256": _sha256_file(ckpt_path),
         "phase1_ckpt": ckpt_p1,
@@ -326,6 +350,7 @@ def _eval_one(run_id, args, streams, device):
         "selection_F": int(sel_f),
         "eval_F": [int(f) for f in eval_fs],
         "best_dev_map_recorded": float(recorded_best),
+        "recorded_reference": recorded_ref,
         "best_dev_map_eval": map_sel,
         "best_dev_map_abs_diff": diff,
         "reproduced_within_1e-4": bool(diff <= TOL_REPRO),
@@ -349,7 +374,8 @@ def _eval_one(run_id, args, streams, device):
         "duration_sec": round(time.time() - t0, 1),
     }
     os.makedirs(args.record_dir, exist_ok=True)
-    out_path = os.path.join(args.record_dir, f"eval_{run_id}.json")
+    out_path = os.path.join(args.record_dir,
+                            f"eval_{run_id}{suffix}.json")
     with open(out_path, "w") as f:
         json.dump(record, f, indent=2)
     print(f"[{run_id}] wrote {out_path} npz={npz_path} sha256={npz_sha}",

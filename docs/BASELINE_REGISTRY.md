@@ -53,8 +53,8 @@ and `docs/SPEC_N9-A02_v2.3.md` §3.2, §7.1–§7.3, Z1–Z6.
 | FZ | Frozen backbone + per-phase heads | YES | NO | NO | B0 is its single-phase instantiation; not separately run |
 | B1 | Register-only (frozen projections) | YES | NO | NO | implemented; G2 vision done |
 | B2 | Register + LoRA, zero forks (CoW-F F=0) | YES | NO | NO | implemented; G2 vision done |
-| B3 | Protected task-specific learnable memory tokens (Sandler et al.) | YES (masked) | NO | NO | implemented; G2 vision done |
-| B4 | Appended input-conditioned patch copies | YES | NO | NO | implemented + smoke; full run pending |
+| B3 | Protected task-specific learnable memory tokens (Sandler et al.) | YES (masked) | NO | NO | implemented; G2 vision+audio done; retention verified at fp32 noise floor (`experiments/G2_headroom/history_noncoh_diagnosis.json`) |
+| B4 | Appended input-conditioned patch copies | YES | NO | NO | implemented; G2 vision+audio done; retention verified at fp32 noise floor (`experiments/G2_headroom/history_noncoh_diagnosis.json`) |
 | B5 | Independent sparse private adaptation | YES | NO | NO | equivalence path only; not retrained |
 | B6 | Random allocation under CoW (SA-k placement) | YES | NO | NO | implemented; G2 vision B6 sched + fixed F16 done |
 | B7 | Learned allocation under CoW | YES | NO | NO | implemented + smoke + targets measured; full run pending |
@@ -208,7 +208,10 @@ every input; it does not mean new classes have zero error.
   stored old inputs; no old labels). Current-phase training only.
 - **Exact retention:** **YES** for the attention-masked extension, by
   construction: old phase-1 model and old queries cannot read memory tokens or
-  r2. **NO** for the paper's full-attention memory variant (old hidden states
+  r2. Full-run G2 vision+audio retention verified at the fp32 noise floor
+  (`experiments/G2_headroom/history_noncoh_diagnosis.json`: prediction agreement
+  1.0, noise-floor equality 1.0, residual drift is fp32 op-order noise).
+  **NO** for the paper's full-attention memory variant (old hidden states
   change); do not use that variant on the exact frontier.
 - **Adaptation capacity:** r2 + LoRA Δ2 + m=16 memory tokens/layer + head H2;
   extra live states/layer = 17 (register+memory), matched to B6 F=16; memory
@@ -223,7 +226,9 @@ every input; it does not mean new classes have zero error.
   unchanged. Storage/FLOPs grow with m per layer; measured per G2 fields.
 - **Status:** implemented in `src/cow/arms/phase2_model.py` (mode `memory`),
   `phase2.py`; G2 vision run
-  `G2_headroom_20261219-0936_stageB_q1_05_visionB3_s0` ok; audio G2 B3 pending.
+  `G2_headroom_20261219-0936_stageB_q1_05_visionB3_s0` ok; audio G2 B3 run
+  `G2_headroom_20261219-1142_stageB_q1_10_audioB3_s0` ok; retention verified at
+  the fp32 noise floor (`experiments/G2_headroom/history_noncoh_diagnosis.json`).
 
 ### B4 — Appended input-conditioned patch copies
 - **Publication/source:** Spec-defined G2 arm (v2.5 §5; v2.3 Z2/P1 appended
@@ -240,6 +245,10 @@ every input; it does not mean new classes have zero error.
 - **Old data / old labels:** NO / NO.
 - **Exact retention:** **YES** by construction: old queries/heads read only base
   producer states; new private keys are visible only to the phase-2 reader.
+  Full-run G2 vision+audio retention verified at the fp32 noise floor
+  (`experiments/G2_headroom/history_noncoh_diagnosis.json`: prediction agreement
+  1.0, noise-floor equality 1.0; perturbing private parameters leaves old-reader
+  logits bitwise identical, residual drift is fp32 op-order noise).
 - **Adaptation capacity:** r2 + LoRA Δ2 + F private appended patch states +
   head; F same as B6 (F=8,16 vision; 32 mechanism point audio); trainable
   capacity matched to B6 (same private-state parameterisation).
@@ -249,8 +258,10 @@ every input; it does not mean new classes have zero error.
 - **Deployment cost:** base n states + F private states + register; phase-2
   attention K/V length n+F+1 (duplicate position keys), so FLOPs/storage exceed
   the replacement rule at the same F; old readers unchanged.
-- **Status:** implemented and smoke-tested; full G2 vision/audio B4 runs not yet
-  complete (queued). Full-run retention check required.
+- **Status:** implemented; full G2 vision/audio B4 runs complete
+  (`G2_headroom_20261219-1152_stageB_q2_04_visionB4_fixedF16_s0`,
+  `G2_headroom_20261219-1443_stageB_r2_g0_03_audioB4_s0`); retention verified at
+  the fp32 noise floor (`experiments/G2_headroom/history_noncoh_diagnosis.json`).
 
 ### B5 — Independent sparse private adaptation
 - **Publication/source:** Spec-defined G2 arm (v2.5 §5; independent packed /
