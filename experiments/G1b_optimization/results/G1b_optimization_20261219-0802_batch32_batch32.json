@@ -1,0 +1,217 @@
+{
+  "run_id": "G1b_optimization_20261219-0802_batch32",
+  "config": {
+    "run_id": "G1b_optimization_20261219-0802_batch32",
+    "exp_id": "G1b_optimization",
+    "smoke": false,
+    "git_commit": "2eedba9",
+    "device": "cuda:0 (NVIDIA RTX A6000, physical GPU 6)",
+    "batch": 32,
+    "blocks": 3,
+    "iters": 100,
+    "warmup": 10,
+    "short_input": false,
+    "P": 5,
+    "seed": 0,
+    "arms": [
+      "frozen",
+      "opt_reg_batch_eager",
+      "opt_reg_batch_graph"
+    ]
+  },
+  "status": "ok",
+  "summary": {
+    "vision": {
+      "rows": [
+        {
+          "run_id": "G1b_optimization_20261219-0802_batch32",
+          "modality": "vision",
+          "batch": 32,
+          "arm": "frozen",
+          "device": "cuda:0 (NVIDIA RTX A6000, physical GPU 6)",
+          "p50_ms": 76.09349861741066,
+          "p95_ms": 76.65895484387875,
+          "per_sample_p50_ms": 2.377921831794083,
+          "per_sample_p95_ms": 2.395592338871211,
+          "p95_ratio_vs_frozen": 1.0,
+          "p95_ratio_std": 0.0,
+          "n_blocks": 3,
+          "n_iters_per_block": 100
+        },
+        {
+          "run_id": "G1b_optimization_20261219-0802_batch32",
+          "modality": "vision",
+          "batch": 32,
+          "arm": "opt_reg_batch_eager",
+          "device": "cuda:0 (NVIDIA RTX A6000, physical GPU 6)",
+          "p50_ms": 85.66414751112461,
+          "p95_ms": 86.39747276902199,
+          "per_sample_p50_ms": 2.677004609722644,
+          "per_sample_p95_ms": 2.699921024031937,
+          "p95_ratio_vs_frozen": 1.129678874903626,
+          "p95_ratio_std": 0.0015368507900153157,
+          "n_blocks": 3,
+          "n_iters_per_block": 100
+        },
+        {
+          "run_id": "G1b_optimization_20261219-0802_batch32",
+          "modality": "vision",
+          "batch": 32,
+          "arm": "opt_reg_batch_graph",
+          "device": "cuda:0 (NVIDIA RTX A6000, physical GPU 6)",
+          "p50_ms": 82.73813501000404,
+          "p95_ms": 83.12101289629936,
+          "per_sample_p50_ms": 2.5855667190626264,
+          "per_sample_p95_ms": 2.597531653009355,
+          "p95_ratio_vs_frozen": 1.0874570592354822,
+          "p95_ratio_std": 0.0026550316071372684,
+          "n_blocks": 3,
+          "n_iters_per_block": 100
+        }
+      ],
+      "note": "original packed / optimised general paths are batch-1 only (packed.py indexes V[0]/h0[0])"
+    },
+    "audio": {
+      "rows": [
+        {
+          "run_id": "G1b_optimization_20261219-0802_batch32",
+          "modality": "audio",
+          "batch": 32,
+          "arm": "frozen",
+          "device": "cuda:0 (NVIDIA RTX A6000, physical GPU 6)",
+          "p50_ms": 321.18362188339233,
+          "p95_ms": 323.8701205700636,
+          "per_sample_p50_ms": 10.03698818385601,
+          "per_sample_p95_ms": 10.120941267814487,
+          "p95_ratio_vs_frozen": 1.0,
+          "p95_ratio_std": 0.0,
+          "n_blocks": 3,
+          "n_iters_per_block": 100
+        },
+        {
+          "run_id": "G1b_optimization_20261219-0802_batch32",
+          "modality": "audio",
+          "batch": 32,
+          "arm": "opt_reg_batch_eager",
+          "device": "cuda:0 (NVIDIA RTX A6000, physical GPU 6)",
+          "p50_ms": 341.8089281767607,
+          "p95_ms": 343.78367848694324,
+          "per_sample_p50_ms": 10.681529005523771,
+          "per_sample_p95_ms": 10.743239952716976,
+          "p95_ratio_vs_frozen": 1.0612816812388626,
+          "p95_ratio_std": 0.002226505505794226,
+          "n_blocks": 3,
+          "n_iters_per_block": 100
+        },
+        {
+          "run_id": "G1b_optimization_20261219-0802_batch32",
+          "modality": "audio",
+          "batch": 32,
+          "arm": "opt_reg_batch_graph",
+          "device": "cuda:0 (NVIDIA RTX A6000, physical GPU 6)",
+          "p50_ms": 340.3954841196537,
+          "p95_ms": 342.70045161247253,
+          "per_sample_p50_ms": 10.637358878739178,
+          "per_sample_p95_ms": 10.709389112889767,
+          "p95_ratio_vs_frozen": 1.058400776859279,
+          "p95_ratio_std": 0.0018037801924840051,
+          "n_blocks": 3,
+          "n_iters_per_block": 100
+        }
+      ],
+      "note": "original packed / optimised general paths are batch-1 only (packed.py indexes V[0]/h0[0])"
+    }
+  },
+  "rows": [
+    {
+      "run_id": "G1b_optimization_20261219-0802_batch32",
+      "modality": "vision",
+      "batch": 32,
+      "arm": "frozen",
+      "device": "cuda:0 (NVIDIA RTX A6000, physical GPU 6)",
+      "p50_ms": 76.09349861741066,
+      "p95_ms": 76.65895484387875,
+      "per_sample_p50_ms": 2.377921831794083,
+      "per_sample_p95_ms": 2.395592338871211,
+      "p95_ratio_vs_frozen": 1.0,
+      "p95_ratio_std": 0.0,
+      "n_blocks": 3,
+      "n_iters_per_block": 100
+    },
+    {
+      "run_id": "G1b_optimization_20261219-0802_batch32",
+      "modality": "vision",
+      "batch": 32,
+      "arm": "opt_reg_batch_eager",
+      "device": "cuda:0 (NVIDIA RTX A6000, physical GPU 6)",
+      "p50_ms": 85.66414751112461,
+      "p95_ms": 86.39747276902199,
+      "per_sample_p50_ms": 2.677004609722644,
+      "per_sample_p95_ms": 2.699921024031937,
+      "p95_ratio_vs_frozen": 1.129678874903626,
+      "p95_ratio_std": 0.0015368507900153157,
+      "n_blocks": 3,
+      "n_iters_per_block": 100
+    },
+    {
+      "run_id": "G1b_optimization_20261219-0802_batch32",
+      "modality": "vision",
+      "batch": 32,
+      "arm": "opt_reg_batch_graph",
+      "device": "cuda:0 (NVIDIA RTX A6000, physical GPU 6)",
+      "p50_ms": 82.73813501000404,
+      "p95_ms": 83.12101289629936,
+      "per_sample_p50_ms": 2.5855667190626264,
+      "per_sample_p95_ms": 2.597531653009355,
+      "p95_ratio_vs_frozen": 1.0874570592354822,
+      "p95_ratio_std": 0.0026550316071372684,
+      "n_blocks": 3,
+      "n_iters_per_block": 100
+    },
+    {
+      "run_id": "G1b_optimization_20261219-0802_batch32",
+      "modality": "audio",
+      "batch": 32,
+      "arm": "frozen",
+      "device": "cuda:0 (NVIDIA RTX A6000, physical GPU 6)",
+      "p50_ms": 321.18362188339233,
+      "p95_ms": 323.8701205700636,
+      "per_sample_p50_ms": 10.03698818385601,
+      "per_sample_p95_ms": 10.120941267814487,
+      "p95_ratio_vs_frozen": 1.0,
+      "p95_ratio_std": 0.0,
+      "n_blocks": 3,
+      "n_iters_per_block": 100
+    },
+    {
+      "run_id": "G1b_optimization_20261219-0802_batch32",
+      "modality": "audio",
+      "batch": 32,
+      "arm": "opt_reg_batch_eager",
+      "device": "cuda:0 (NVIDIA RTX A6000, physical GPU 6)",
+      "p50_ms": 341.8089281767607,
+      "p95_ms": 343.78367848694324,
+      "per_sample_p50_ms": 10.681529005523771,
+      "per_sample_p95_ms": 10.743239952716976,
+      "p95_ratio_vs_frozen": 1.0612816812388626,
+      "p95_ratio_std": 0.002226505505794226,
+      "n_blocks": 3,
+      "n_iters_per_block": 100
+    },
+    {
+      "run_id": "G1b_optimization_20261219-0802_batch32",
+      "modality": "audio",
+      "batch": 32,
+      "arm": "opt_reg_batch_graph",
+      "device": "cuda:0 (NVIDIA RTX A6000, physical GPU 6)",
+      "p50_ms": 340.3954841196537,
+      "p95_ms": 342.70045161247253,
+      "per_sample_p50_ms": 10.637358878739178,
+      "per_sample_p95_ms": 10.709389112889767,
+      "p95_ratio_vs_frozen": 1.058400776859279,
+      "p95_ratio_std": 0.0018037801924840051,
+      "n_blocks": 3,
+      "n_iters_per_block": 100
+    }
+  ]
+}

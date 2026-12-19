@@ -1,0 +1,41 @@
+run_id,modality,variant,p50_ms,p95_ms,p95_ratio_vs_frozen_transformer,p95_ratio_std,compile_diff,compile_status
+G1b_optimization_20261219-0810_compile,vision,frozen_transformer_only,6.983110681176186,7.58429616689682,1.0,0.0,,"error:BackendCompilerFailed: backend='inductor' raised:
+CalledProcessError: Command '['/usr/bin/gcc', '/tmp/tmp6c3_aypn/main.c', '-O3', '-shared', '-fPIC', '-Wno-psabi', '-o', '/tmp/tmp6c3_aypn/cuda_utils.cpython-312-x86_64-linux-gnu.so', '-lcuda', '-L/data/hadar/n9-cow/venv/lib/python3.12/site-packages/triton/backends/nvidia/lib', '-L/lib/x86_64-linux-gnu', '-I/data/hadar/n9-cow/venv/lib/python3.12/site-packages/triton/backends/nvidia/include', '-I/tmp/tmp6c3_aypn', '-I/usr/include/python3.12']' returned non-zero exit status 1.
+
+Set TORCH_LOGS=""+dynamo"" and TORCHDYNAMO_VERBOSE=1 for more information
+
+
+You can suppress this exception and fall back to eager by setting:
+    import torch._dynamo
+    torch._dynamo.config.suppress_errors = True
+"
+G1b_optimization_20261219-0810_compile,vision,fast_hybrid_eager_transformer_only,17.231713980436325,18.267402425408363,2.4085824212851947,0.013487164674533656,,"error:BackendCompilerFailed: backend='inductor' raised:
+CalledProcessError: Command '['/usr/bin/gcc', '/tmp/tmp6c3_aypn/main.c', '-O3', '-shared', '-fPIC', '-Wno-psabi', '-o', '/tmp/tmp6c3_aypn/cuda_utils.cpython-312-x86_64-linux-gnu.so', '-lcuda', '-L/data/hadar/n9-cow/venv/lib/python3.12/site-packages/triton/backends/nvidia/lib', '-L/lib/x86_64-linux-gnu', '-I/data/hadar/n9-cow/venv/lib/python3.12/site-packages/triton/backends/nvidia/include', '-I/tmp/tmp6c3_aypn', '-I/usr/include/python3.12']' returned non-zero exit status 1.
+
+Set TORCH_LOGS=""+dynamo"" and TORCHDYNAMO_VERBOSE=1 for more information
+
+
+You can suppress this exception and fall back to eager by setting:
+    import torch._dynamo
+    torch._dynamo.config.suppress_errors = True
+"
+G1b_optimization_20261219-0810_compile,audio,frozen_transformer_only,17.34820567071438,19.842075183987617,1.0,0.0,,"error:BackendCompilerFailed: backend='inductor' raised:
+CalledProcessError: Command '['/usr/bin/gcc', '/tmp/tmpe6oow2bm/main.c', '-O3', '-shared', '-fPIC', '-Wno-psabi', '-o', '/tmp/tmpe6oow2bm/cuda_utils.cpython-312-x86_64-linux-gnu.so', '-lcuda', '-L/data/hadar/n9-cow/venv/lib/python3.12/site-packages/triton/backends/nvidia/lib', '-L/lib/x86_64-linux-gnu', '-I/data/hadar/n9-cow/venv/lib/python3.12/site-packages/triton/backends/nvidia/include', '-I/tmp/tmpe6oow2bm', '-I/usr/include/python3.12']' returned non-zero exit status 1.
+
+Set TORCH_LOGS=""+dynamo"" and TORCHDYNAMO_VERBOSE=1 for more information
+
+
+You can suppress this exception and fall back to eager by setting:
+    import torch._dynamo
+    torch._dynamo.config.suppress_errors = True
+"
+G1b_optimization_20261219-0810_compile,audio,fast_hybrid_eager_transformer_only,20.566139370203018,21.391812711954117,1.0984081516375395,0.019791551823854323,,"error:BackendCompilerFailed: backend='inductor' raised:
+CalledProcessError: Command '['/usr/bin/gcc', '/tmp/tmpe6oow2bm/main.c', '-O3', '-shared', '-fPIC', '-Wno-psabi', '-o', '/tmp/tmpe6oow2bm/cuda_utils.cpython-312-x86_64-linux-gnu.so', '-lcuda', '-L/data/hadar/n9-cow/venv/lib/python3.12/site-packages/triton/backends/nvidia/lib', '-L/lib/x86_64-linux-gnu', '-I/data/hadar/n9-cow/venv/lib/python3.12/site-packages/triton/backends/nvidia/include', '-I/tmp/tmpe6oow2bm', '-I/usr/include/python3.12']' returned non-zero exit status 1.
+
+Set TORCH_LOGS=""+dynamo"" and TORCHDYNAMO_VERBOSE=1 for more information
+
+
+You can suppress this exception and fall back to eager by setting:
+    import torch._dynamo
+    torch._dynamo.config.suppress_errors = True
+"

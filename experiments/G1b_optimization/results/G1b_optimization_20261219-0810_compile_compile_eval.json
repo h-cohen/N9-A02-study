@@ -1,0 +1,73 @@
+{
+  "run_id": "G1b_optimization_20261219-0810_compile",
+  "config": {
+    "run_id": "G1b_optimization_20261219-0810_compile",
+    "exp_id": "G1b_optimization",
+    "smoke": false,
+    "git_commit": "2eedba9",
+    "device": "cuda:0 (NVIDIA RTX A6000, physical GPU 6)",
+    "blocks": 3,
+    "iters": 100,
+    "warmup": 10,
+    "P": 5,
+    "F": 0,
+    "timing": "transformer-only (precomputed h0)"
+  },
+  "status": "ok",
+  "details": {
+    "vision": {
+      "compile_status": "error:BackendCompilerFailed: backend='inductor' raised:\nCalledProcessError: Command '['/usr/bin/gcc', '/tmp/tmp6c3_aypn/main.c', '-O3', '-shared', '-fPIC', '-Wno-psabi', '-o', '/tmp/tmp6c3_aypn/cuda_utils.cpython-312-x86_64-linux-gnu.so', '-lcuda', '-L/data/hadar/n9-cow/venv/lib/python3.12/site-packages/triton/backends/nvidia/lib', '-L/lib/x86_64-linux-gnu', '-I/data/hadar/n9-cow/venv/lib/python3.12/site-packages/triton/backends/nvidia/include', '-I/tmp/tmp6c3_aypn', '-I/usr/include/python3.12']' returned non-zero exit status 1.\n\nSet TORCH_LOGS=\"+dynamo\" and TORCHDYNAMO_VERBOSE=1 for more information\n\n\nYou can suppress this exception and fall back to eager by setting:\n    import torch._dynamo\n    torch._dynamo.config.suppress_errors = True\n",
+      "compile_diff": null
+    },
+    "audio": {
+      "compile_status": "error:BackendCompilerFailed: backend='inductor' raised:\nCalledProcessError: Command '['/usr/bin/gcc', '/tmp/tmpe6oow2bm/main.c', '-O3', '-shared', '-fPIC', '-Wno-psabi', '-o', '/tmp/tmpe6oow2bm/cuda_utils.cpython-312-x86_64-linux-gnu.so', '-lcuda', '-L/data/hadar/n9-cow/venv/lib/python3.12/site-packages/triton/backends/nvidia/lib', '-L/lib/x86_64-linux-gnu', '-I/data/hadar/n9-cow/venv/lib/python3.12/site-packages/triton/backends/nvidia/include', '-I/tmp/tmpe6oow2bm', '-I/usr/include/python3.12']' returned non-zero exit status 1.\n\nSet TORCH_LOGS=\"+dynamo\" and TORCHDYNAMO_VERBOSE=1 for more information\n\n\nYou can suppress this exception and fall back to eager by setting:\n    import torch._dynamo\n    torch._dynamo.config.suppress_errors = True\n",
+      "compile_diff": null
+    }
+  },
+  "rows": [
+    {
+      "run_id": "G1b_optimization_20261219-0810_compile",
+      "modality": "vision",
+      "variant": "frozen_transformer_only",
+      "p50_ms": 6.983110681176186,
+      "p95_ms": 7.58429616689682,
+      "p95_ratio_vs_frozen_transformer": 1.0,
+      "p95_ratio_std": 0.0,
+      "compile_diff": null,
+      "compile_status": "error:BackendCompilerFailed: backend='inductor' raised:\nCalledProcessError: Command '['/usr/bin/gcc', '/tmp/tmp6c3_aypn/main.c', '-O3', '-shared', '-fPIC', '-Wno-psabi', '-o', '/tmp/tmp6c3_aypn/cuda_utils.cpython-312-x86_64-linux-gnu.so', '-lcuda', '-L/data/hadar/n9-cow/venv/lib/python3.12/site-packages/triton/backends/nvidia/lib', '-L/lib/x86_64-linux-gnu', '-I/data/hadar/n9-cow/venv/lib/python3.12/site-packages/triton/backends/nvidia/include', '-I/tmp/tmp6c3_aypn', '-I/usr/include/python3.12']' returned non-zero exit status 1.\n\nSet TORCH_LOGS=\"+dynamo\" and TORCHDYNAMO_VERBOSE=1 for more information\n\n\nYou can suppress this exception and fall back to eager by setting:\n    import torch._dynamo\n    torch._dynamo.config.suppress_errors = True\n"
+    },
+    {
+      "run_id": "G1b_optimization_20261219-0810_compile",
+      "modality": "vision",
+      "variant": "fast_hybrid_eager_transformer_only",
+      "p50_ms": 17.231713980436325,
+      "p95_ms": 18.267402425408363,
+      "p95_ratio_vs_frozen_transformer": 2.4085824212851947,
+      "p95_ratio_std": 0.013487164674533656,
+      "compile_diff": null,
+      "compile_status": "error:BackendCompilerFailed: backend='inductor' raised:\nCalledProcessError: Command '['/usr/bin/gcc', '/tmp/tmp6c3_aypn/main.c', '-O3', '-shared', '-fPIC', '-Wno-psabi', '-o', '/tmp/tmp6c3_aypn/cuda_utils.cpython-312-x86_64-linux-gnu.so', '-lcuda', '-L/data/hadar/n9-cow/venv/lib/python3.12/site-packages/triton/backends/nvidia/lib', '-L/lib/x86_64-linux-gnu', '-I/data/hadar/n9-cow/venv/lib/python3.12/site-packages/triton/backends/nvidia/include', '-I/tmp/tmp6c3_aypn', '-I/usr/include/python3.12']' returned non-zero exit status 1.\n\nSet TORCH_LOGS=\"+dynamo\" and TORCHDYNAMO_VERBOSE=1 for more information\n\n\nYou can suppress this exception and fall back to eager by setting:\n    import torch._dynamo\n    torch._dynamo.config.suppress_errors = True\n"
+    },
+    {
+      "run_id": "G1b_optimization_20261219-0810_compile",
+      "modality": "audio",
+      "variant": "frozen_transformer_only",
+      "p50_ms": 17.34820567071438,
+      "p95_ms": 19.842075183987617,
+      "p95_ratio_vs_frozen_transformer": 1.0,
+      "p95_ratio_std": 0.0,
+      "compile_diff": null,
+      "compile_status": "error:BackendCompilerFailed: backend='inductor' raised:\nCalledProcessError: Command '['/usr/bin/gcc', '/tmp/tmpe6oow2bm/main.c', '-O3', '-shared', '-fPIC', '-Wno-psabi', '-o', '/tmp/tmpe6oow2bm/cuda_utils.cpython-312-x86_64-linux-gnu.so', '-lcuda', '-L/data/hadar/n9-cow/venv/lib/python3.12/site-packages/triton/backends/nvidia/lib', '-L/lib/x86_64-linux-gnu', '-I/data/hadar/n9-cow/venv/lib/python3.12/site-packages/triton/backends/nvidia/include', '-I/tmp/tmpe6oow2bm', '-I/usr/include/python3.12']' returned non-zero exit status 1.\n\nSet TORCH_LOGS=\"+dynamo\" and TORCHDYNAMO_VERBOSE=1 for more information\n\n\nYou can suppress this exception and fall back to eager by setting:\n    import torch._dynamo\n    torch._dynamo.config.suppress_errors = True\n"
+    },
+    {
+      "run_id": "G1b_optimization_20261219-0810_compile",
+      "modality": "audio",
+      "variant": "fast_hybrid_eager_transformer_only",
+      "p50_ms": 20.566139370203018,
+      "p95_ms": 21.391812711954117,
+      "p95_ratio_vs_frozen_transformer": 1.0984081516375395,
+      "p95_ratio_std": 0.019791551823854323,
+      "compile_diff": null,
+      "compile_status": "error:BackendCompilerFailed: backend='inductor' raised:\nCalledProcessError: Command '['/usr/bin/gcc', '/tmp/tmpe6oow2bm/main.c', '-O3', '-shared', '-fPIC', '-Wno-psabi', '-o', '/tmp/tmpe6oow2bm/cuda_utils.cpython-312-x86_64-linux-gnu.so', '-lcuda', '-L/data/hadar/n9-cow/venv/lib/python3.12/site-packages/triton/backends/nvidia/lib', '-L/lib/x86_64-linux-gnu', '-I/data/hadar/n9-cow/venv/lib/python3.12/site-packages/triton/backends/nvidia/include', '-I/tmp/tmpe6oow2bm', '-I/usr/include/python3.12']' returned non-zero exit status 1.\n\nSet TORCH_LOGS=\"+dynamo\" and TORCHDYNAMO_VERBOSE=1 for more information\n\n\nYou can suppress this exception and fall back to eager by setting:\n    import torch._dynamo\n    torch._dynamo.config.suppress_errors = True\n"
+    }
+  ]
+}
