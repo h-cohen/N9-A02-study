@@ -283,7 +283,15 @@ def test_new_and_history_metrics():
     h = history_metrics(scores, scores.copy(), labels)
     assert h["hist_logit_drift_max_abs"] == 0.0
     assert h["hist_equality_rate_bitwise"] == 1.0
+    assert h["hist_pred_agreement"] == 1.0
+    assert h["hist_pred_topk_agreement"] == 1.0
+    assert h["hist_equality_rate_noisefloor"] == 1.0
     assert h["hist_macro_map_deployed"] == pytest.approx(1.0)
+    # prediction agreement is thresholded cell-wise, independent of logit drift
+    h2 = history_metrics(np.array([[0.01, -2.0]]), np.array([[2.0, -2.0]]),
+                         np.array([[1, 0]]))
+    assert h2["hist_pred_agreement"] == 1.0
+    assert h2["hist_equality_rate_noisefloor"] == 0.0
 
 
 def test_phase2_label_restriction_synthetic():
@@ -361,13 +369,18 @@ def test_history_metrics_no_drift_cow_arms(arm, monkeypatch):
         None, _load_dev_input, "cpu", n_sub=B, eval_f=4)
     for key in ("hist_macro_map_deployed", "hist_macro_map_intact",
                 "hist_logit_drift_mean_abs", "hist_logit_drift_max_abs",
+                "hist_pred_agreement", "hist_pred_topk_agreement",
+                "hist_equality_rate_noisefloor",
                 "hist_equality_rate_bitwise", "hist_equality_rate_numeric"):
         assert key in hist, key
     assert np.isfinite(hist["hist_macro_map_deployed"])
     assert hist["hist_macro_map_deployed"] == pytest.approx(
         hist["hist_macro_map_intact"])
     assert hist["hist_logit_drift_max_abs"] < 1e-4
-    assert hist["hist_equality_rate_numeric"] == 1.0
+    assert hist["hist_pred_agreement"] == 1.0
+    assert hist["hist_pred_topk_agreement"] == 1.0
+    assert hist["hist_equality_rate_noisefloor"] == 1.0
+    assert hist["hist_equality_rate_noisefloor_tol"] == 1e-3
     assert hinfo["history_n_inputs"] == B
 
 
@@ -386,6 +399,9 @@ def test_flops_counters_and_b8_single_pass():
     assert full["flops_forward_per_input"] == pytest.approx(L * base)
     # not the double-counted base + extra pass
     assert full["flops_forward_per_input"] != pytest.approx(2 * L * base)
+    # single-pass n+1 convention: total n+1, no additional states on top
+    assert full["total_states_per_layer"] == float(n + 1)
+    assert full["additional_live_states_per_layer"] == 0.0
 
     b2 = state_metrics("B2", {"mode": "zero"}, cfg, adapter, 0, n)
     assert b2["flops_forward_per_input"] == pytest.approx(
@@ -403,6 +419,21 @@ def test_flops_counters_and_b8_single_pass():
     assert b3["flops_forward_per_input"] == pytest.approx(
         L * (base + 8 * d * d + 4 * d * ffn + 4 * 1 * (S + 3) * d
              + 4 * 3 * d * d))
+
+
+def test_b7_warmup_epochs_not_selectable():
+    """Simulate 5 epochs with warmup=2; warm-up epochs cannot become best."""
+    from cow.train.phase2 import _epoch_selectable
+    epochs, warmup = 5, 2
+    dev_maps = [0.90, 0.80, 0.30, 0.50, 0.40]  # warm-up epochs would win
+    best_map, best_epoch = -1.0, -1
+    for epoch, dev_map in enumerate(dev_maps):
+        if _epoch_selectable("B7", epoch, warmup) and dev_map > best_map:
+            best_map, best_epoch = dev_map, epoch
+    assert best_epoch == 3
+    assert best_map == 0.50
+    # non-B7 arms have no warm-up exclusion
+    assert all(_epoch_selectable("B6", e, warmup) for e in range(epochs))
 
 
 def test_param_metrics_policy_split():

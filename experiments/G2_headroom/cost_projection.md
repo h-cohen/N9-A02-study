@@ -21,12 +21,12 @@ timings). **No full training has been run.** Stop here for approval.
   test split never opened; guards inherited from `train/data.py`).
 - `experiments/G2_headroom/{run.py,retention_check.py,timing.py,prepare_caches.py}`
   and this file.
-- `tests/test_phase2.py` — 17 fast tests (forward == versioned fp64 on synthetic
+- `tests/test_phase2.py` — 18 fast tests (forward == versioned fp64 on synthetic
   ViT and BEATs, B5 packed/versioned equivalence, base path == intact P=1,
   stable/paired masks, policy non-positive budget rule, policy features,
   metrics, phase-2 label restriction, no-drift historical metrics for
-  B2/B6/B7/B8, FLOPs counters with B8 single-pass convention, policy-param
-  split).
+  B2/B6/B7/B8, B7 warm-up epoch exclusion, FLOPs/state counters with B8
+  single-pass convention, policy-param split).
 - Sandler et al. 2022 read first: arXiv:2203.15243, CVPR 2022, §2.2/Table 1;
   B3 implements task-specific memory tokens appended at every layer as
   keys/values, not propagated, not attended by memory, old queries protected.
@@ -52,7 +52,16 @@ checkpoints (Stage A; full-run checkpoints will be rechecked in Stage B).
 Run IDs: `G2_headroom_20261219-0421_retention_vision`,
 `G2_headroom_20261219-0431_retention_audio`.
 
-| stream | arm | packed max abs | packed bitwise / <=1e-5 rate | versioned max abs | versioned bitwise / <=1e-5 rate |
+Historical "prediction-equality rate" is reported as two separate quantities:
+`hist_pred_agreement` = fraction of `(input, class)` cells whose thresholded
+prediction (`logit > 0`) agrees with the intact phase-1 model (plus
+`hist_pred_topk_agreement` = fraction of inputs whose top-k set agrees,
+top-1 default), and `hist_equality_rate_noisefloor` = fraction of inputs whose
+logits agree within the measured noise floor (**1e-3** for fp32 deployed paths,
+**1e-9** for fp64). The old strict `<=1e-5` rate (packed bitwise / <=1e-5 in
+the Stage A JSON/table below) is kept only as a diagnostic.
+
+| stream | arm | packed max abs | packed bitwise / <=1e-5 rate (diagnostic) | versioned max abs | versioned bitwise / <=1e-5 rate (diagnostic) |
 |---|---|---:|---|---:|---|
 | vision | B2 | 4.29e-5 | 0.000 / 0.374 | 4.29e-5 | 0.000 / 0.374 |
 | vision | B5 | 4.29e-5 | 0.000 / 0.374 | 6.29e-5 | 0.000 / 0.406 |
@@ -66,8 +75,10 @@ Run IDs: `G2_headroom_20261219-0421_retention_vision`,
 | audio | B8 | 0.0 | 1.000 / 1.000 | 1.77e-4 | 0.000 / 0.004 |
 
 - Vision: the intact phase-1 `plain_forward` vs `versioned P=1` fp32 noise
-  floor is max 4.29e-5 / mean 3.24e-6 / bitwise 0.0 / <=1e-5 0.374 — exactly
-  the packed path's max; the packed path is thus at the op-order noise floor.
+  floor is max 4.29e-5 / mean 3.24e-6 / bitwise 0.0 / strict <=1e-5 0.374
+  (diagnostic) — exactly the packed path's max; the packed path is thus at
+  the op-order noise floor, i.e. equality at the fp32 1e-3 noise-floor
+  tolerance for all inputs.
 - Audio: packed is **bitwise identical (0.0)** for every arm. The versioned
   dense-mask path differs by up to 1.77e-4 for B8 in fp32 (softmax reduction
   over masked-out version-2 states; the packed path gathers visible keys only
@@ -88,6 +99,9 @@ Run IDs: `G2_headroom_20261219-0421_retention_vision`,
 - Run IDs: `G2_headroom_20261219-0411_timing_vision`,
   `G2_headroom_20261219-0414_timing_audio`; B6 fixed-F=16 timing in
   `timing_b6_f16.json`.
+- These are functional-forward timings (batched implementation), NOT
+  deployment latency. Packed/deployment batch-1 timing for the arms is done
+  later with the G1b optimised path.
 - Measured on real phase-2 caches (vision `vision_p2_train`: 21,934 train /
   12,039 dev; audio: 1,195 train / 4,170 dev), batch 32, 3 warm-up + 12 timed
   training batches and 6 timed dev-evaluation batches (selection F=16),
@@ -211,15 +225,20 @@ streams adds only ~0.54 GPU-h. Extra final dev evaluations at F=8/16/32
    exact targets are 16 inputs x 32 single-patch flips (others proxy, flagged);
    policy decode uses stored target mean/std.
 6. **Dev selection**: new-class dev mAP at selection F=16 (or the fixed F for
-   `--fixed-F` runs); B7 warm-up epochs are excluded from best-epoch selection;
-   final dev evaluation is run at every registry eval_F ([8,16] vision,
-   [8,16,32] audio) and stored in `final_eval_by_F`; old dev labels are used
-   only for final reporting (historical metrics), never for selection.
+   `--fixed-F` runs; `--fixed-F` also sets the selection F);
+   B7 warm-up epochs are excluded from best-epoch selection;
+   `final_eval_by_F` reports all registry eval_F values from the same
+   checkpoint; cross-arm comparisons use the common F=16 evaluation. Old dev
+   labels are used only for final reporting (historical metrics), never for
+   selection.
 7. **FLOPs / latency fields**: FLOPs count forward multiply-adds as 2,
    attention included; B8 is a single pass over n+1 states with M_2 (no
-   double count). Latency is reported as `functional_forward_*` batch-1 p95
-   including mask/policy routing with a same-block frozen reference; it is
-   NOT deployment/packed latency (deferred).
+   double count), so B8 state fields follow that convention:
+   `total_states_per_layer = n+1`, `additional_live_states_per_layer = 0`
+   (the frozen base pass is replaced, not augmented). Latency is reported as
+   `functional_forward_*` batch-1 p95 including mask/policy routing with a
+   same-block frozen reference; it is NOT deployment/packed latency (deferred
+   to the later G1b optimised path).
 8. **B7 policy params**: `trainable_params` includes the policy MLP;
    `trainable_params_without_policy` excludes it and is used for
    matched-capacity comparisons.

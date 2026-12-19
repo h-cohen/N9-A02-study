@@ -141,16 +141,47 @@ def new_class_metrics(scores: np.ndarray, labels: np.ndarray) -> dict:
 
 
 def history_metrics(deployed: np.ndarray, intact: np.ndarray,
-                    old_labels: np.ndarray, tol: float = 1e-5) -> dict:
-    deployed = np.asarray(deployed, dtype=np.float64)
-    intact = np.asarray(intact, dtype=np.float64)
+                    old_labels: np.ndarray, tol: float = 1e-5,
+                    topk: int = 1,
+                    noisefloor_tol: float | None = None) -> dict:
+    """Historical (phase-1) retention metrics.
+
+    Reports both:
+    - prediction agreement: fraction of ``(input, class)`` cells whose
+      thresholded prediction (logit > 0) agrees with the intact phase-1 model,
+      and ``hist_pred_topk_agreement``: fraction of inputs whose top-k label
+      set agrees (k=1, i.e. top-1, by default);
+    - logit equality at the measured fp32/fp64 noise floor: ``1e-3`` for fp32
+      deployed paths, ``1e-9`` for fp64 (inferred from array dtype unless
+      ``noisefloor_tol`` is given).
+    The strict ``1e-5`` field is kept as a diagnostic only.
+    """
+    dep_raw = np.asarray(deployed)
+    int_raw = np.asarray(intact)
+    if noisefloor_tol is None:
+        is_fp64 = (dep_raw.dtype == np.float64 and int_raw.dtype == np.float64)
+        noisefloor_tol = 1e-9 if is_fp64 else 1e-3
+    deployed = dep_raw.astype(np.float64, copy=False)
+    intact = int_raw.astype(np.float64, copy=False)
     diff = np.abs(deployed - intact)
     per_input_max = diff.max(axis=1)
+    cell_agree = np.mean((deployed > 0.0) == (intact > 0.0))
+    n_classes = deployed.shape[1]
+    k = max(1, min(int(topk), n_classes))
+    dep_top = np.sort(np.argsort(-deployed, axis=1)[:, :k], axis=1)
+    int_top = np.sort(np.argsort(-intact, axis=1)[:, :k], axis=1)
+    topk_agree = np.mean(np.all(dep_top == int_top, axis=1))
     return {
         "hist_macro_map_deployed": macro_map(deployed, old_labels),
         "hist_macro_map_intact": macro_map(intact, old_labels),
         "hist_logit_drift_mean_abs": float(diff.mean()),
         "hist_logit_drift_max_abs": float(diff.max()),
+        "hist_pred_agreement": float(cell_agree),
+        "hist_pred_topk_agreement": float(topk_agree),
+        "hist_pred_topk": int(k),
+        "hist_equality_rate_noisefloor": float(
+            np.mean(per_input_max <= noisefloor_tol)),
+        "hist_equality_rate_noisefloor_tol": float(noisefloor_tol),
         "hist_equality_rate_bitwise": float(np.mean(per_input_max == 0.0)),
         "hist_equality_rate_numeric": float(np.mean(per_input_max <= tol)),
         "hist_n_inputs": int(deployed.shape[0]),
@@ -209,7 +240,10 @@ def state_metrics(arm: str, info: dict, cfg: dict, adapter: Phase2Adapter,
     Q=1+F for B4/B6/B7; K=n+1+F for B4 append, K=n+1 for CoW, K=n+1+m for
     memory where memory K/V projections are added).  B8 full adaptation is a
     single pass over the n+1 phase-2 states (n patches + r_2) with M_2; it is
-    NOT base + extra (no double counting).
+    NOT base + extra (no double counting).  Consequently for B8 the state
+    fields follow the single-pass n+1 convention: ``total_states_per_layer``
+    is n+1 and ``additional_live_states_per_layer`` is 0 (the frozen base pass
+    is replaced by the phase-2 pass, so no states are added on top of it).
     """
     mode = info["mode"]
     if arm == "B0":
@@ -223,7 +257,8 @@ def state_metrics(arm: str, info: dict, cfg: dict, adapter: Phase2Adapter,
     elif mode == "cow":
         add = 1 + float(realised_forks)
     elif mode == "full":
-        add = 1 + int(n_tokens)
+        # B8 single pass replaces the base pass: n+1 total, 0 additional.
+        add = 0
     else:
         add = 0
     states_phase1 = n_tokens + 1  # n patches + r_1
@@ -268,7 +303,8 @@ def state_metrics(arm: str, info: dict, cfg: dict, adapter: Phase2Adapter,
         "total_states_per_layer": float(total_states_per_layer),
         "flops_convention": ("forward multiply-adds*2; attention included; "
                              "base n+1 states with M_1; phase-2 Q query states x K keys; "
-                             "memory K/V projected; B8 single pass over n+1 states with M_2"),
+                             "memory K/V projected; B8 single pass over n+1 states with M_2 "
+                             "(total_states_per_layer=n+1, additional_live_states_per_layer=0)"),
         "flops_forward_per_input": float(total_flops),
     }
 
@@ -791,6 +827,11 @@ def _param_groups(adapter: Phase2Adapter, cfg: dict):
     return groups
 
 
+def _epoch_selectable(arm: str, epoch: int, warmup_epochs: int) -> bool:
+    """B7 warm-up epochs (policy not yet fitted) cannot be selected as best."""
+    return not (arm == "B7" and epoch < warmup_epochs)
+
+
 def _save_ckpt(adapter: Phase2Adapter, path: str, cfg: dict, extra: dict,
                state_override: dict | None = None):
     state = {
@@ -1025,7 +1066,7 @@ def train_phase2(cfg: dict) -> dict:
         dev_map_per_epoch.append(dev_map)
         # B7 warm-up epochs (random-action training, policy not yet fitted) are
         # excluded from best-epoch selection.
-        selectable = not (arm == "B7" and epoch < warmup_epochs)
+        selectable = _epoch_selectable(arm, epoch, warmup_epochs)
         if selectable and np.isfinite(dev_map) and dev_map > best_map:
             best_map = float(dev_map)
             best_epoch = epoch

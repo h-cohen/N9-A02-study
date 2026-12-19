@@ -212,6 +212,11 @@ def main():
             mean_vals = []
             bitwise = 0
             numeric = 0
+            noiseeq = 0
+            cell_match = 0
+            cell_total = 0
+            top1_match = 0
+            noise_tol = None
             for i in range(n_take):
                 h0 = h0s[i].to(device)
                 n = h0.shape[1]
@@ -227,7 +232,9 @@ def main():
                     else:
                         z = versioned_forward(bb, params2, None, V,
                                               head_mode="register", h0=h0)[0]
-                d = np.abs(z.detach().float().cpu().numpy() - intact[i])
+                z_np = z.detach().float().cpu().numpy()
+                noise_tol = 1e-9 if z.dtype == torch.float64 else 1e-3
+                d = np.abs(z_np - intact[i])
                 m = float(d.max())
                 max_abs = max(max_abs, m)
                 mean_vals.append(float(d.mean()))
@@ -235,9 +242,18 @@ def main():
                     bitwise += 1
                 if m <= TOL_NUMERIC:
                     numeric += 1
+                if m <= noise_tol:
+                    noiseeq += 1
+                cell_match += int(np.sum((z_np > 0) == (intact[i] > 0)))
+                cell_total += int(z_np.size)
+                top1_match += int(np.argmax(z_np) == np.argmax(intact[i]))
             arm_res[path] = {
                 "max_abs_diff": max_abs,
                 "mean_abs_diff": float(np.mean(mean_vals)),
+                "prediction_agreement_cell_rate": cell_match / max(1, cell_total),
+                "prediction_agreement_top1_rate": top1_match / n_take,
+                "equality_rate_noisefloor": noiseeq / n_take,
+                "noisefloor_tol": noise_tol,
                 "bitwise_equality_rate": bitwise / n_take,
                 "numeric_equality_rate_le_1e-5": numeric / n_take,
             }
