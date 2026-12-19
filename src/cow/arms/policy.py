@@ -3,9 +3,14 @@
 CoW-F learned allocation predicts the fork-only new-loss improvement
 ``n^RF_j = loss(reuse at j) - loss(fork at j)`` with a 2-layer MLP (hidden 128)
 on pre-branch features (patch embedding + 3x3 neighbourhood mean).  Exact
-single-patch targets are computed on a small affordable subset; first-order
-proxies ``-g_j . (h_adapt_j - h_reuse_j)`` at layer L/2 are used elsewhere and
-flagged.  No old labels, no old data, no O-fit.
+single-patch targets are computed on a small affordable subset via the CoW
+phase-2 path (``phase2_forward(..., mode="cow")``).  First-order proxies
+``-g_j . (h_adapt_j - h_reuse_j)`` at layer L/2 are used elsewhere and flagged;
+**the proxy uses ``full_adapt_forward`` (the B8 full private-adaptation path,
+all patch states adapted), not the arm's CoW path**, while exact targets use
+the CoW path.  This proxy-vs-exact mismatch is reported with the exact/proxy
+correlation and its caveat in the run metrics, and is never tuned on.  No old
+labels, no old data, no O-fit.
 """
 
 from __future__ import annotations
@@ -21,7 +26,12 @@ from cow.arms.phase2_model import (
 
 
 def proxy_targets(bb, fw, p1, adapter, h0: torch.Tensor, labels: torch.Tensor):
-    """First-order fork-only proxy ``-g . (h_adapt - h_reuse)`` at layer L/2."""
+    """First-order fork-only proxy ``-g . (h_adapt - h_reuse)`` at layer L/2.
+
+    Caveat: ``h_adapt`` comes from ``full_adapt_forward`` (B8 full private
+    adaptation), whereas exact targets come from the CoW path; report the
+    proxy-vs-exact correlation with this caveat (no tuning).
+    """
     mid_layer = bb.num_layers // 2
     with torch.no_grad():
         h_reuse = base_patch_states_mid(bb, fw, p1, h0, mid_layer)
@@ -44,6 +54,8 @@ def exact_targets(bb, fw, p1, adapter, h0_1: torch.Tensor,
                   amp_ctx=None):
     """Exact single-patch n^RF targets for one input at selected positions.
 
+    Uses the CoW phase-2 path (``phase2_forward(..., mode="cow")``), unlike the
+    first-order proxy which uses ``full_adapt_forward``.
     ``h0_1`` is ``[1, n, d]``; ``label_1`` is ``[1, C]``; returns numpy
     ``[len(positions)]`` of ``loss(reuse) - loss(fork at j)`` with all other
     positions reused (R0).  Loss is mean BCE over the current-phase classes.

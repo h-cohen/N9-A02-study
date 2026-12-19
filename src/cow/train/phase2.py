@@ -37,6 +37,14 @@ from cow.train.trainer import LOG_EVERY, _amp_ctx, _make_scheduler
 LOG_EVERY = LOG_EVERY
 
 
+class HistoryMetricsError(RuntimeError):
+    """Raised when historical (phase-1) metric computation fails.
+
+    The failure is never swallowed: the run is recorded as failed with
+    ``history_error`` in the record.
+    """
+
+
 # --------------------------------------------------------------------- utils
 
 
@@ -153,6 +161,12 @@ def history_metrics(deployed: np.ndarray, intact: np.ndarray,
 
 
 def param_metrics(bb, p1, adapter: Phase2Adapter, arm: str):
+    """Parameter counts.
+
+    ``trainable_params`` includes the B7 policy MLP when present;
+    ``trainable_params_without_policy`` excludes it and is the field used for
+    matched-capacity comparisons across arms.
+    """
     trainable = sum(p.numel() for p in adapter.parameters() if p.requires_grad)
     by_group = {}
     if adapter.use_lora:
@@ -163,8 +177,10 @@ def param_metrics(bb, p1, adapter: Phase2Adapter, arm: str):
         by_group["head"] = sum(p.numel() for p in adapter.head.parameters())
     if adapter.memory is not None:
         by_group["memory"] = int(adapter.memory.numel())
+    policy_params = 0
     if adapter.policy is not None:
-        by_group["policy"] = sum(p.numel() for p in adapter.policy.parameters())
+        policy_params = sum(p.numel() for p in adapter.policy.parameters())
+        by_group["policy"] = policy_params
     backbone = sum(p.numel() for p in bb.model.parameters())
     phase1 = (sum(A.numel() + B.numel() for k in p1.loras for A, B in p1.loras[k])
               + sum(r.numel() for r in p1.registers)
@@ -172,6 +188,8 @@ def param_metrics(bb, p1, adapter: Phase2Adapter, arm: str):
     total = backbone + phase1 + trainable
     return {
         "trainable_params": int(trainable),
+        "trainable_params_without_policy": int(trainable - policy_params),
+        "policy_params": int(policy_params),
         "trainable_params_by_group": by_group,
         "phase1_params": int(phase1),
         "backbone_params": int(backbone),
@@ -182,6 +200,17 @@ def param_metrics(bb, p1, adapter: Phase2Adapter, arm: str):
 
 def state_metrics(arm: str, info: dict, cfg: dict, adapter: Phase2Adapter,
                   realised_forks: float, n_tokens: int):
+    """Additional live states and analytic forward FLOPs per input.
+
+    FLOPs convention: forward multiply-adds counted as 2 FLOPs, attention
+    included (QK^T and AV cost 4*Q*K*d per layer).  The frozen phase-1 base
+    pass runs over the n+1 phase-1 states (n patches + r_1) with M_1.
+    Phase-2 query states Q run with M_2 and read K keys (Q=1 for B1/B2/B3;
+    Q=1+F for B4/B6/B7; K=n+1+F for B4 append, K=n+1 for CoW, K=n+1+m for
+    memory where memory K/V projections are added).  B8 full adaptation is a
+    single pass over the n+1 phase-2 states (n patches + r_2) with M_2; it is
+    NOT base + extra (no double counting).
+    """
     mode = info["mode"]
     if arm == "B0":
         add = 0
@@ -225,16 +254,21 @@ def state_metrics(arm: str, info: dict, cfg: dict, adapter: Phase2Adapter,
     elif mode in ("zero",):
         Q = 1
         K = n_tokens + 1
-    extra_per_layer = 0.0
-    if Q > 0:
-        extra_per_layer = (8 * Q * d * d + 4 * Q * d * ffn
-                           + 4 * Q * K * d + extra_proj)
-    total_flops = L * (base_per_layer + extra_per_layer)
+    if mode == "full":
+        # single pass over n+1 phase-2 states with M_2 (n patches + r_2)
+        total_flops = L * (8 * S1 * d * d + 4 * S1 * d * ffn + 4 * S1 * S1 * d)
+    else:
+        extra_per_layer = 0.0
+        if Q > 0:
+            extra_per_layer = (8 * Q * d * d + 4 * Q * d * ffn
+                               + 4 * Q * K * d + extra_proj)
+        total_flops = L * (base_per_layer + extra_per_layer)
     return {
         "additional_live_states_per_layer": float(add),
         "total_states_per_layer": float(total_states_per_layer),
-        "flops_convention": ("forward multiply-adds*2; base n+1 states; "
-                             "phase-2 Q query states x K keys; memory K/V projected"),
+        "flops_convention": ("forward multiply-adds*2; attention included; "
+                             "base n+1 states with M_1; phase-2 Q query states x K keys; "
+                             "memory K/V projected; B8 single pass over n+1 states with M_2"),
         "flops_forward_per_input": float(total_flops),
     }
 
@@ -428,6 +462,10 @@ def generate_policy_targets(bb, fw, p1, adapter, cfg, train_items, source,
         "target_patches": int(row_cursor),
         "exact_patches": int(len(exact_vals)),
         "exact_proxy_corr": corr,
+        "exact_proxy_corr_caveat": (
+            "proxy = first-order -g.(h_adapt-h_reuse) from full_adapt_forward "
+            "(B8 path), exact = single-patch loss flip from the CoW path "
+            "(phase2_forward mode='cow'); single small sample, not tuned"),
         "policy_target_wall_s": float(time.time() - t0),
         "policy_target_proxy_wall_s": float(proxy_total_wall),
         "policy_target_exact_wall_s": float(exact_wall),
@@ -539,7 +577,12 @@ def compute_history_subset(arm: str, info: dict, bb, fw, p1, adapter, cfg,
                            dev_items, old_dev_items, dev_source,
                            load_dev_input, device, n_sub: int,
                            eval_f: int):
-    """Historical (phase-1) metrics on a/dev subset using the packed path for CoW."""
+    """Historical (phase-1) metrics on a/dev subset.
+
+    For CoW arms (B2/B5/B6/B7/B8) the deployed phase-1 logits are produced by
+    the P=2 versioned path with the **phase-1 head (index 0)** and compared to
+    ``plain_forward(..., p=1)`` on the 40-class old labels.  Failures propagate.
+    """
     from cow.arms.phase2_model import b5_forward, base_forward_states
     from cow.params import CowParams
     adapter.eval()
@@ -571,8 +614,10 @@ def compute_history_subset(arm: str, info: dict, bb, fw, p1, adapter, cfg,
                 with _amp_ctx(device, amp):
                     zs = []
                     for b in range(B):
+                        # phase-1 head (index 0) vs the 40-class intact logits
                         z1 = b5_forward(bb, p1, adapter, h0[b:b + 1],
-                                        mask=mask[b:b + 1], path="versioned")
+                                        mask=mask[b:b + 1], path="versioned",
+                                        head_phase=1)
                         zs.append(z1)
                     dep = torch.cat(zs, dim=0)
             elif arm == "B8":
@@ -581,7 +626,8 @@ def compute_history_subset(arm: str, info: dict, bb, fw, p1, adapter, cfg,
                 with _amp_ctx(device, amp):
                     dep = torch.cat([
                         b5_forward(bb, p1, adapter, h0[b:b + 1],
-                                   mask=all_ones[b:b + 1], path="versioned")
+                                   mask=all_ones[b:b + 1], path="versioned",
+                                   head_phase=1)
                         for b in range(B)], dim=0)
             else:
                 # phase-1 read graph untouched by construction: base path
@@ -622,48 +668,31 @@ def measure_inference_metrics(arm: str, info: dict, bb, fw, p1, adapter, cfg,
                               dev_items, load_dev_input, device, amp: bool,
                               warmup: int = 5, iters_b1: int = 20,
                               iters_b32: int = 10):
-    """Batch-1 p50/p95 latency and batch-32 throughput vs contemporaneous frozen ref.
+    """Functional-forward latency (NOT deployment latency).
 
-    Uses the batched functional phase-2 forward (the fastest path in this code
-    base for the general arms) on the target device; the frozen reference is
-    the fixed phase-1 plain forward on the same inputs.  Device work is
-    synchronised around each timed call.
+    Batch-1 p50/p95 and batch-32 throughput of the batched functional phase-2
+    forward, with mask construction and B7 policy routing **inside the timed
+    region**, on the target device; a contemporaneous frozen phase-1
+    ``plain_forward`` reference is measured in the same block.  Fields are
+    labelled ``functional_forward`` and must not be reported as deployment
+    latency: the packed/optimised deployment timing for arms is done later.
+    Device work is synchronised around each timed call.
     """
     import time as _time
     adapter.eval()
     n = min(32, len(dev_items))
     i0 = int(cfg.get("selection_F", 16))
-    seed = int(cfg.get("seed", 0))
     raws = torch.stack([load_dev_input(dev_items[j][0]) for j in range(n)]) \
         if n > 0 else None
     if raws is None:
         return {}
     raw1 = raws[:1].to(device)
     raw32 = raws[:min(32, n)].to(device)
+    item_ids1 = [dev_items[0][0]]
+    item_ids32 = [dev_items[j][0] for j in range(raw32.shape[0])]
     with torch.no_grad():
         h0_1 = bb.front_end(raw1)[0].float()
         h0_32 = bb.front_end(raw32)[0].float()
-        B, ntok, _ = h0_1.shape
-        mask1 = _batch_masks(arm, info, cfg, [dev_items[0][0]], ntok, None,
-                             False, i0)
-        mask32 = _batch_masks(arm, info, cfg,
-                              [dev_items[j][0] for j in range(raw32.shape[0])],
-                              ntok, None, False, i0)
-        mask1 = mask1.to(device)
-        mask32 = mask32.to(device)
-        has_mask = info["mode"] in ("cow", "append")
-        if not has_mask:
-            mask1 = mask32 = None
-        ps1 = ps32 = None
-        if arm == "B7":
-            ps1 = POL.decoded_policy_scores(adapter, h0_1, cfg["grid_shape"])
-            ps32 = POL.decoded_policy_scores(adapter, h0_32, cfg["grid_shape"])
-            mask1 = _batch_masks(arm, info, cfg, [dev_items[0][0]], ntok,
-                                 None, False, i0, policy_scores=ps1).to(device)
-            mask32 = _batch_masks(arm, info, cfg,
-                                  [dev_items[j][0] for j in range(raw32.shape[0])],
-                                  ntok, None, False, i0,
-                                  policy_scores=ps32).to(device)
 
         def _sync():
             if torch.device(device).type == "cuda":
@@ -673,7 +702,16 @@ def measure_inference_metrics(arm: str, info: dict, bb, fw, p1, adapter, cfg,
             with _amp_ctx(device, amp):
                 return plain_forward(bb, p1, raw_b, p=1, h0=h0_b)
 
-        def _arm(raw_b, h0_b, mask_b):
+        def _arm(raw_b, h0_b, item_ids_b):
+            B, ntok, _ = h0_b.shape
+            pscores = None
+            if arm == "B7":
+                pscores = POL.decoded_policy_scores(adapter, h0_b,
+                                                    cfg["grid_shape"])
+            mask_b = None
+            if info["mode"] in ("cow", "append"):
+                mask_b = _batch_masks(arm, info, cfg, item_ids_b, ntok, None,
+                                      False, i0, policy_scores=pscores).to(device)
             if info["mode"] == "pooled":
                 with _amp_ctx(device, amp):
                     feats = phase1_pooled_features(bb, fw, p1, h0_b)
@@ -694,13 +732,23 @@ def measure_inference_metrics(arm: str, info: dict, bb, fw, p1, adapter, cfg,
             ts = np.asarray(ts)
             return float(np.median(ts) * 1000.0), float(np.percentile(ts, 95) * 1000.0)
 
-        out = {"inference_impl": "batched functional phase-2 forward; frozen ref = phase-1 plain_forward"}
+        out = {
+            "latency_impl": "functional_forward",
+            "latency_note": (
+                "batch-1 p95 of the batched functional phase-2 forward with "
+                "mask/policy routing timed, same-block frozen phase-1 "
+                "plain_forward reference; NOT deployment/packed latency "
+                "(deployment timing deferred)"),
+        }
         f_p50, f_p95 = _time_it(lambda: _frozen(raw1, h0_1), iters_b1)
-        a_p50, a_p95 = _time_it(lambda: _arm(raw1, h0_1, mask1), iters_b1)
+        a_p50, a_p95 = _time_it(lambda: _arm(raw1, h0_1, item_ids1), iters_b1)
         out.update({
-            "batch1_p50_ms_arm": a_p50, "batch1_p95_ms_arm": a_p95,
-            "batch1_p50_ms_frozen_ref": f_p50, "batch1_p95_ms_frozen_ref": f_p95,
-            "batch1_p95_ratio_vs_frozen": (a_p95 / f_p95 if f_p95 > 0 else None),
+            "functional_forward_batch1_p50_ms_arm": a_p50,
+            "functional_forward_batch1_p95_ms_arm": a_p95,
+            "functional_forward_batch1_p50_ms_frozen_ref": f_p50,
+            "functional_forward_batch1_p95_ms_frozen_ref": f_p95,
+            "functional_forward_batch1_p95_ratio_vs_frozen": (
+                a_p95 / f_p95 if f_p95 > 0 else None),
         })
         if raw32.shape[0] >= 2:
             def _thr(fn):
@@ -713,9 +761,9 @@ def measure_inference_metrics(arm: str, info: dict, bb, fw, p1, adapter, cfg,
                 _sync()
                 return float(raw32.shape[0] * iters_b32
                              / max(1e-9, _time.perf_counter() - t0))
-            out["batch32_throughput_arm_img_s"] = _thr(
-                lambda: _arm(raw32, h0_32, mask32))
-            out["batch32_throughput_frozen_ref_img_s"] = _thr(
+            out["functional_forward_batch32_throughput_arm_img_s"] = _thr(
+                lambda: _arm(raw32, h0_32, item_ids32))
+            out["functional_forward_batch32_throughput_frozen_ref_img_s"] = _thr(
                 lambda: _frozen(raw32, h0_32))
     return out
 
@@ -867,6 +915,8 @@ def train_phase2(cfg: dict) -> dict:
     best_labels = None
     best_eval_stats = None
     last_eval_stats = None
+    last_scores = None
+    last_labels = None
     policy_metrics = {}
     b7_targets_done = (arm != "B7")
     eval_f = int(cfg["selection_F"])
@@ -968,10 +1018,15 @@ def train_phase2(cfg: dict) -> dict:
             load_dev_input, device, eval_f, dev_pooled=dev_pooled)
         eval_wall_per_epoch.append(time.time() - te0)
         last_eval_stats = estats
+        last_scores = scores
+        last_labels = labels
         nm = new_class_metrics(scores, labels)
         dev_map = nm["new_macro_map"]
         dev_map_per_epoch.append(dev_map)
-        if np.isfinite(dev_map) and dev_map > best_map:
+        # B7 warm-up epochs (random-action training, policy not yet fitted) are
+        # excluded from best-epoch selection.
+        selectable = not (arm == "B7" and epoch < warmup_epochs)
+        if selectable and np.isfinite(dev_map) and dev_map > best_map:
             best_map = float(dev_map)
             best_epoch = epoch
             best_state = _model_state(adapter)
@@ -983,11 +1038,35 @@ def train_phase2(cfg: dict) -> dict:
             f"eval {eval_wall_per_epoch[-1]:.1f}s best {best_map:.4f}@{best_epoch + 1}")
 
     last_state = _model_state(adapter)
-    # ---- restore best state and compute final mandatory metrics
-    if best_state is not None:
-        adapter.load_state_dict(best_state, strict=True)
+    # ---- restore best state; explicit documented fallback if every dev mAP is NaN
+    best_fallback_last = False
+    if best_state is None:
+        if last_scores is None:
+            raise RuntimeError("no dev evaluation was produced (no selectable epoch)")
+        best_fallback_last = True
+        best_epoch = epochs - 1
+        best_map = float(dev_map_per_epoch[-1]) if dev_map_per_epoch else float("nan")
+        best_state = last_state
+        best_scores = last_scores
+        best_labels = last_labels
+        best_eval_stats = last_eval_stats
+        log("WARNING: no finite dev mAP in any selectable epoch; "
+            "best_fallback_last=true (saving last epoch as best.pt)")
+    adapter.load_state_dict(best_state, strict=True)
     adapter.eval()
-    final_new = new_class_metrics(best_scores, best_labels) if best_scores is not None else {}
+    # final dev evaluation at every registry eval_F (selection F included)
+    eval_fs = sorted({int(x) for x in cfg.get("eval_F", [eval_f])} | {int(eval_f)})
+    final_eval_by_F = {}
+    for f in eval_fs:
+        sc_f, lb_f, st_f = evaluate_dev(
+            arm, info, bb, fw, p1, adapter, cfg, dev_items, dev_source,
+            load_dev_input, device, f, dev_pooled=dev_pooled)
+        m_f = new_class_metrics(sc_f, lb_f)
+        final_eval_by_F[str(f)] = {**m_f, "eval_stats": st_f}
+    final_new = {k: v for k, v in final_eval_by_F[str(int(eval_f))].items()
+                 if k != "eval_stats"}
+    best_eval_stats = final_eval_by_F[str(int(eval_f))]["eval_stats"]
+    final_new["selection_F"] = int(eval_f)
     peak_mem = 0
     if torch.cuda.is_available() and torch.device(device).type == "cuda":
         peak_mem = int(torch.cuda.max_memory_allocated(device))
@@ -1008,7 +1087,7 @@ def train_phase2(cfg: dict) -> dict:
                 int(cfg.get("history_subset", 500)), eval_f)
             hist.update(hinfo)
         except Exception as e:  # noqa: BLE001
-            hist = {"history_error": f"{type(e).__name__}: {e}"}
+            raise HistoryMetricsError(f"{type(e).__name__}: {e}") from e
 
     # ---- optional inference cost measurement (batch-1 p95, batch-32 throughput)
     inf_metrics = {}
@@ -1027,6 +1106,7 @@ def train_phase2(cfg: dict) -> dict:
         os.makedirs(ckpt_dir, exist_ok=True)
         best_path = os.path.join(ckpt_dir, "best.pt")
         extra = {"best_epoch": best_epoch, "best_dev_map": best_map,
+                 "best_fallback_last": bool(best_fallback_last),
                  "phase1_ckpt": cfg.get("phase1_ckpt"),
                  "phase1_ckpt_sha256": cfg.get("phase1_ckpt_sha256")}
         sha = _save_ckpt(adapter, best_path, {k: v for k, v in cfg.items()
@@ -1045,7 +1125,12 @@ def train_phase2(cfg: dict) -> dict:
         "eval_wall_per_epoch_s": eval_wall_per_epoch,
         "best_dev_map": best_map,
         "best_epoch": best_epoch,
+        "best_fallback_last": bool(best_fallback_last),
         "best_eval_stats": best_eval_stats,
+        "final_eval_by_F": final_eval_by_F,
+        "final_eval_F": [int(f) for f in eval_fs],
+        "b7_warmup_epochs": int(warmup_epochs),
+        "b7_warmup_excluded_from_selection": bool(arm == "B7"),
         "peak_memory_bytes": peak_mem,
         "feature_pass_wall_s": feature_wall,
         "training_wall_s": float(total_wall),

@@ -64,6 +64,12 @@ def parse_args():
     p.add_argument("--n-train", type=int, default=None)
     p.add_argument("--n-dev", type=int, default=None)
     p.add_argument("--selection-F", type=int, default=None)
+    p.add_argument("--train-budget-schedule", default=None,
+                   help="comma-separated fork budgets for random-action training "
+                        "(default: registry stream budgets)")
+    p.add_argument("--fixed-F", type=int, default=None,
+                   help="fixed fork budget for B6/B4 training; also sets "
+                        "selection F (e.g. 16 or 8)")
     p.add_argument("--phase1-ckpt", default=None)
     p.add_argument("--no-amp", action="store_true")
     p.add_argument("--no-cache", action="store_true")
@@ -110,7 +116,8 @@ def _append_results(run_id, status, cfg, metrics, duration, notes=""):
         "git_commit": cfg.get("git_commit"), "status": status,
         "params": {k: cfg.get(k) for k in (
             "arm", "stream", "seed", "smoke", "epochs", "batch_size",
-            "n_train", "n_dev", "selection_F", "phase1_ckpt",
+            "n_train", "n_dev", "selection_F", "budgets", "fixed_F",
+            "eval_F", "phase1_ckpt",
             "max_train_batches", "max_dev_batches", "device")},
         "metrics": metrics, "seeds": [cfg.get("seed", 0)],
         "hardware": cfg.get("device"),
@@ -276,6 +283,8 @@ def main():
         "run_id": run_id, "exp_id": EXP_ID, "arm": args.arm,
         "stream": args.stream, "seed": seed, "smoke": smoke,
         "device": device, "phase1_ckpt": ckpt,
+        "fixed_F": args.fixed_F,
+        "train_budget_schedule": args.train_budget_schedule,
         "git_commit": _git_commit(),
         "started_at": _dt.datetime.now(_dt.timezone.utc).isoformat(),
         "cuda_visible_devices": os.environ.get("CUDA_VISIBLE_DEVICES"),
@@ -304,7 +313,21 @@ def main():
         if smoke:
             epochs = 1
             batch_size = min(batch_size, 4)
-        sel_F = args.selection_F if args.selection_F is not None else int(base_cfg["selection_F"])
+        sel_F = (args.selection_F if args.selection_F is not None else
+                 (int(args.fixed_F) if args.fixed_F is not None
+                  else int(base_cfg["selection_F"])))
+        budgets = list(base_cfg["budgets"])
+        if args.train_budget_schedule is not None:
+            budgets = [int(x) for x in args.train_budget_schedule.split(",")
+                       if x.strip() != ""]
+            if not budgets:
+                raise ValueError("--train-budget-schedule is empty")
+        if args.fixed_F is not None:
+            if args.train_budget_schedule is not None:
+                raise ValueError("give only one of --fixed-F and --train-budget-schedule")
+            if int(args.fixed_F) < 0:
+                raise ValueError(f"--fixed-F must be >= 0, got {args.fixed_F}")
+            budgets = [int(args.fixed_F)]
 
         source, dev_source = _build_sources(
             args, args.stream, train_items, dev_items, num_new, batch_size,
@@ -324,6 +347,8 @@ def main():
             args.stream, args.arm,
             smoke=smoke, seed=seed,
             epochs=epochs, batch_size=batch_size, selection_F=sel_F,
+            budgets=budgets,
+            fixed_F=(int(args.fixed_F) if args.fixed_F is not None else None),
             phase1_ckpt=ckpt, phase1_ckpt_sha256=_sha256_file(ckpt),
             amp=amp, workers=(args.workers if not smoke else 0),
             history_subset=(args.history_subset if args.history_subset is not None
@@ -402,6 +427,8 @@ def main():
             return
         res = P2.train_phase2(cfg)
         metrics = res["metrics"]
+        if metrics.get("history_error"):
+            status = "failed"
         # save last adapter as well (training returns best-loaded adapter)
         last_info = P2.save_last_checkpoint(res["adapter"], cfg, metrics,
                                             last_state=res.get("last_state"))
@@ -427,8 +454,11 @@ def main():
         duration = time.time() - t0
         status = "failed"
         print(f"\nRUN FAILED: {type(e).__name__}: {e}")
+        failed_metrics = {}
+        if isinstance(e, P2.HistoryMetricsError):
+            failed_metrics = {"history_error": str(e)}
         try:
-            _append_results(run_id, status, cfg_record, {}, duration,
+            _append_results(run_id, status, cfg_record, failed_metrics, duration,
                             notes=f"failed: {type(e).__name__}: {e}")
         except Exception as e2:  # noqa: BLE001
             print(f"results.jsonl append failed: {e2}")

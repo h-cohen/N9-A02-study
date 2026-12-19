@@ -21,10 +21,12 @@ timings). **No full training has been run.** Stop here for approval.
   test split never opened; guards inherited from `train/data.py`).
 - `experiments/G2_headroom/{run.py,retention_check.py,timing.py,prepare_caches.py}`
   and this file.
-- `tests/test_phase2.py` — 9 fast tests (forward == versioned fp64 on synthetic
+- `tests/test_phase2.py` — 17 fast tests (forward == versioned fp64 on synthetic
   ViT and BEATs, B5 packed/versioned equivalence, base path == intact P=1,
   stable/paired masks, policy non-positive budget rule, policy features,
-  metrics, phase-2 label restriction).
+  metrics, phase-2 label restriction, no-drift historical metrics for
+  B2/B6/B7/B8, FLOPs counters with B8 single-pass convention, policy-param
+  split).
 - Sandler et al. 2022 read first: arXiv:2203.15243, CVPR 2022, §2.2/Table 1;
   B3 implements task-specific memory tokens appended at every layer as
   keys/values, not propagated, not attended by memory, old queries protected.
@@ -35,9 +37,11 @@ timings). **No full training has been run.** Stop here for approval.
 - `--smoke` for every arm B0-B8 on both COCO vision and FSD50K audio
   (CPU, 16 train / 16 dev, 1 epoch, batch 4): all `status=ok`; B5 runs only the
   numerical equivalence check (`max|B6-B5| = 1.19e-6` vision, `1.04e-7` audio;
-  no second training). Each smoke run finishes well under 2 min (19-29 s).
-  Audio smoke dev mAP is `nan` on the 16-item tiny dev subset (no class has
-  both pools); checkpoints and metrics still save.
+  no second training). Each smoke run finishes well under 2 min (audio B7 ~48 s
+  after evaluating all registry eval_F). Audio smoke dev mAP is `nan` on the
+  16-item tiny dev subset (no class has both pools); this is explicit:
+  `best_fallback_last=true` is recorded in the run metrics and checkpoint
+  extra, and checkpoints/metrics still save.
 
 ## Retention check (STOP-flag for decision)
 
@@ -94,10 +98,12 @@ Run IDs: `G2_headroom_20261219-0421_retention_vision`,
 - B6 training epochs use the specified random-action schedule (F sampled from
   `{0,1,2,4,8,16}` vision / `{0,1,2,4,8,16,32}` audio); the fixed-F=16
   training step is reported separately as the matched-state operating point.
-- B7 total includes planned 20% target generation: proxy stream + 16 exact
-  inputs x 32 patches + 10-epoch policy fit (extrapolated from a 32-input
-  sample; vision target sample 2.8 s, audio 8.2 s; exact-proxy correlation
-  0.214 vision / -0.045 audio on the sample, single sample only).
+- B7 total includes **measured** planned 20% target generation (see below):
+  proxy stream over 4,387 vision / 239 audio inputs + 16 exact inputs x 32
+  patches + 10-epoch policy fit, measured once on GPU 0 on the real planned
+  subset (no extrapolation); measured exact-proxy correlation 0.115 vision /
+  0.080 audio (correlation caveat in Run metrics: proxy uses
+  `full_adapt_forward` B8 path, exact uses the CoW path; no tuning).
 
 ## Per-arm timings (seconds) and projected GPU-h per run
 
@@ -111,9 +117,9 @@ Run IDs: `G2_headroom_20261219-0421_retention_vision`,
 | B3 | 0.1412 | 0.0555 | 96.9 | 20.9 | — | 0.491 |
 | B4 | 0.1957 | 0.0772 | 134.3 | 29.1 | — | 0.681 |
 | B6 (schedule) | 0.2135 | 0.0856 | 146.5 | 32.3 | — | 0.745 |
-| B7 (+targets) | 0.3163 | 0.0951 | 217.0 | 35.8 | targets 145.8 s (0.0405 GPU-h) | 1.094 |
+| B7 (+targets) | 0.3163 | 0.0951 | 217.0 | 35.8 | targets measured 42.5 s (0.0118 GPU-h) | 1.065 |
 | B8 | 0.1124 | 0.0463 | 77.1 | 17.5 | — | 0.394 |
-| **vision total** | | | | | | **4.261** |
+| **vision total** | | | | | | **4.232** |
 
 B6 at fixed F=16: train 0.3828 s/batch (std 0.055) -> 262.6 s/epoch, run total
 1.229 GPU-h (vs 0.745 on the random schedule).
@@ -130,38 +136,50 @@ B6 at fixed F=16: train 0.3828 s/batch (std 0.055) -> 262.6 s/epoch, run total
 | **audio minimum total** | | | | | | **1.881** |
 | B3 (optional) | 1.0653 | 0.3859 | 40.5 | 50.5 | — | 0.506 |
 | B4 (optional) | 1.1781 | 0.3893 | 44.8 | 51.0 | — | 0.532 |
-| B7 (optional, +targets) | 1.1803 | 0.4193 | 44.9 | 54.9 | targets 18.8 s (0.0052 GPU-h) | 0.560 |
+| B7 (optional, +targets) | 1.1803 | 0.4193 | 44.9 | 54.9 | targets measured 18.0 s (0.0050 GPU-h) | 0.560 |
 | **audio all arms total** | | | | | | **3.478** |
 
 B6 at fixed F=16: train 1.4395 s/batch (std 0.121) -> 54.7 s/epoch, run total
 0.611 GPU-h (vs 0.555 schedule).
 
-### B7 target-generation and routing cost
+### B7 target-generation and routing cost (measured on the real planned subset)
 
-- Vision: planned targets 145.8 s = 0.0405 GPU-h (proxy stream 82.6 s,
-  exact 16x32 flips 2.2 s, 10-epoch policy fit 61.1 s); routing (policy MLP +
-  top-k masks) 8.9 ms/batch, main 60% epochs (9x686) ≈ 0.015 GPU-h, included in
-  the B7 training-step timing.
-- Audio: planned targets 18.8 s = 0.0052 GPU-h (proxy 9.1 s, exact 6.9 s, fit
-  2.8 s); routing 11.8 ms/batch, main 12x38 batches ≈ 0.0015 GPU-h.
+Measured once on physical GPU 0 (idle; RTX A6000, bf16 autocast) with
+`experiments/G2_headroom/measure_b7_targets.py`; results in
+`b7_targets_measured.json` and `experiments/results.jsonl`:
+
+| stream | run_id | inputs | patches | proxy s | exact s | fit s | wall s | GPU-h (measured) |
+|---|---|---:|---:|---:|---:|---:|---:|---:|
+| vision | G2_headroom_20261219-0531_b7targets_vision | 4,387 | 859,852 | 21.4 | 2.1 | 20.1 | 42.5 | 0.01182 |
+| audio | G2_headroom_20261219-0532_b7targets_audio | 239 | 118,544 | 14.3 | 6.9 | 3.6 | 18.0 | 0.00501 |
+
+- These are **measured** planned-subset policy-target GPU-h (not
+  extrapolated; the earlier Stage A projection of 145.8 s vision / 18.8 s
+  audio is superseded for vision).
+- Vision routing (policy MLP + top-k masks) 8.9 ms/batch, main 60% epochs
+  (9x686) ≈ 0.015 GPU-h, included in the B7 training-step timing; audio
+  routing 11.8 ms/batch, main 12x38 batches ≈ 0.0015 GPU-h.
 - B7 target exact subset: 16 inputs x 32 single-patch flips; proxies elsewhere,
-  flagged (`exact_flags`), no old labels/O-fit.
+  flagged (`exact_flags`), no old labels/O-fit. Measured exact-proxy
+  correlation 0.115 vision / 0.080 audio: proxy uses `full_adapt_forward` (B8
+  path), exact uses the CoW path; caveat stored in run metrics
+  (`exact_proxy_corr_caveat`), no tuning.
 
 ## Projection vs the 40 GPU-h guard
 
 | plan | GPU-h |
 |---|---:|
-| vision planned (8 runs) | 4.261 |
+| vision planned (8 runs) | 4.232 |
 | audio minimum (5 runs) | 1.881 |
-| **minimal total (vision + audio minimum)** | **6.142** |
-| audio optional B3+B4+B7 | 1.597 |
-| **total with all audio arms** | **7.740** |
+| **minimal total (vision + audio minimum)** | **6.113** |
+| audio optional B3+B4+B7 | 1.598 |
+| **total with all audio arms** | **7.711** |
 
 Guard: combined G1/G2 = 40 GPU-h. Used so far: G1 ≈ 0.4 GPU-h; G1b share
 capped at ≤5 GPU-h. Worst-case remaining ≈ 40 − 5 − 0.4 = **34.6 GPU-h**
-(if G1b has not spent its full share, more remains). The minimal plan is 6.14
+(if G1b has not spent its full share, more remains). The minimal plan is 6.11
 GPU-h (≈18% of remaining worst-case budget; ≈15% of 40); with all audio arms
-7.74 GPU-h (≈22% of remaining). Even using fixed-F=16 B6 training for both
+7.71 GPU-h (≈22% of remaining). Even using fixed-F=16 B6 training for both
 streams adds only ~0.54 GPU-h. Extra final dev evaluations at F=8/16/32
 (beyond the per-epoch selection F=16) add <0.1 GPU-h. **Guard is not tight.**
 
@@ -192,5 +210,16 @@ streams adds only ~0.54 GPU-h. Extra final dev evaluations at F=8/16/32
 5. **B7 policy details**: 3x3 neighbourhood includes the center (edge-aware),
    exact targets are 16 inputs x 32 single-patch flips (others proxy, flagged);
    policy decode uses stored target mean/std.
-6. **Dev selection**: new-class dev mAP at selection F=16; old dev labels are
-   used only for final reporting (historical metrics), never for selection.
+6. **Dev selection**: new-class dev mAP at selection F=16 (or the fixed F for
+   `--fixed-F` runs); B7 warm-up epochs are excluded from best-epoch selection;
+   final dev evaluation is run at every registry eval_F ([8,16] vision,
+   [8,16,32] audio) and stored in `final_eval_by_F`; old dev labels are used
+   only for final reporting (historical metrics), never for selection.
+7. **FLOPs / latency fields**: FLOPs count forward multiply-adds as 2,
+   attention included; B8 is a single pass over n+1 states with M_2 (no
+   double count). Latency is reported as `functional_forward_*` batch-1 p95
+   including mask/policy routing with a same-block frozen reference; it is
+   NOT deployment/packed latency (deferred).
+8. **B7 policy params**: `trainable_params` includes the policy MLP;
+   `trainable_params_without_policy` excludes it and is used for
+   matched-capacity comparisons.

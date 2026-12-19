@@ -561,13 +561,20 @@ def build_p2_cow_params(p1: CowParams, adapter: Phase2Adapter) -> CowParams:
 
 
 def b5_forward(bb, p1: CowParams, adapter: Phase2Adapter, h0: torch.Tensor,
-               mask: torch.Tensor | None = None, path: str = "versioned"):
+               mask: torch.Tensor | None = None, path: str = "versioned",
+               head_phase: int = 2):
     """Independent sparse-replacement (B5) via the P=2 versioned/packed path.
 
     At phase 2 the fixed-latest read rule with fork-only maps is identical to
     CoW-F/B6; this is used to verify equivalence numerically and is never
     trained separately.  Batch size is 1 per call (one item at a time).
+
+    ``head_phase`` selects which phase's head produces the logits (default 2 =
+    phase-2 new-class head; 1 = phase-1 historical head, used by the retention /
+    historical metrics check).
     """
+    if int(head_phase) not in (1, 2):
+        raise ValueError(f"head_phase must be 1 or 2, got {head_phase!r}")
     from cow.maps import init_version_map, apply_action, FORK
     from cow.versioned import versioned_forward
     from cow.packed import packed_forward
@@ -581,12 +588,12 @@ def b5_forward(bb, p1: CowParams, adapter: Phase2Adapter, h0: torch.Tensor,
             pos = torch.nonzero(mask[b].to(h0.device), as_tuple=False).squeeze(-1)
             apply_action(V[0], pos, phase=2, action=FORK)
         if path == "packed":
-            z = packed_forward(bb, params2, None, V, head_mode="register",
-                               h0=h0[b:b + 1])[1]
+            zs = packed_forward(bb, params2, None, V, head_mode="register",
+                                h0=h0[b:b + 1])
         else:
-            z = versioned_forward(bb, params2, None, V, head_mode="register",
-                                  h0=h0[b:b + 1])[1]
-        outs.append(z)
+            zs = versioned_forward(bb, params2, None, V, head_mode="register",
+                                   h0=h0[b:b + 1])
+        outs.append(zs[int(head_phase) - 1])
     return torch.cat(outs, dim=0)
 
 

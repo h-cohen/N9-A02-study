@@ -306,3 +306,113 @@ def test_phase2_label_restriction_synthetic():
         streams, "dev", "/unused", img2cats={2: {"kite"}}, file_names={})
     assert [i for i, _ in dv] == [2, 3]
     assert dv[1][1].tolist() == [0.0]
+
+
+@pytest.mark.parametrize("arm", ["B2", "B6", "B7", "B8"])
+def test_history_metrics_no_drift_cow_arms(arm, monkeypatch):
+    """Historical mAP/drift/equality are produced with the phase-1 head and
+    equal 'no drift' (within fp64 noise) for B2/B6/B7/B8 on a tiny model."""
+    from cow.arms.registry import arm_info
+    from cow.maps import init_version_map
+    from cow.train import phase2 as P2
+    from cow.versioned import versioned_forward
+
+    bb, p1 = _setup("vit", seed=10, dtype=torch.float32)
+    info = arm_info(arm)
+    adapter = init_adapter(
+        bb, dim=bb.dim, num_classes=2, rank=4, seed=11,
+        use_lora=bool(info["lora"]), use_register=bool(info["register"]),
+        n_memory=0, use_policy=bool(info["policy"])).to(torch.float32)
+    g = torch.Generator().manual_seed(12)
+    with torch.no_grad():
+        for p in adapter.parameters():
+            p.add_(torch.randn(p.shape, generator=g, dtype=p.dtype) * 0.02)
+    # tiny front end: raw input already holds [B, n, d] token features
+    bb.front_end = lambda raw: (raw, None, None)
+
+    def _ref_plain(bb_, p1_, raw, p=1, h0=None, keep=None):
+        assert p == 1
+        n = h0.shape[1]
+        V = init_version_map(1, n, 1, device=h0.device)
+        return torch.cat([
+            versioned_forward(bb_, p1_, None, V, head_mode="register",
+                              h0=h0[b:b + 1])[0]
+            for b in range(h0.shape[0])], dim=0)
+
+    monkeypatch.setattr(P2, "plain_forward", _ref_plain)
+
+    B, n = 4, 5
+    raws = torch.randn(B, n, bb.dim, generator=torch.Generator().manual_seed(13),
+                       dtype=torch.float32)
+    dev_items = [(f"item{i}", np.array([1.0, 0.0])) for i in range(B)]
+    old_dev_items = [
+        (f"item{i}", np.array([1.0, 0.0, 0.0]) if i % 2 == 0
+         else np.array([0.0, 1.0, 1.0])) for i in range(B)]
+    raw_map = {f"item{i}": raws[i] for i in range(B)}
+
+    def _load_dev_input(k):
+        return raw_map[k]
+
+    cfg = {"seed": 0, "budgets": [0, 1, 2, 4, 8, 16], "selection_F": 4,
+           "amp": False, "workers": 0, "history_batch_size": 2,
+           "grid_shape": [1, n], "policy_exploration": 0.2}
+    hist, hinfo = P2.compute_history_subset(
+        arm, info, bb, None, p1, adapter, cfg, dev_items, old_dev_items,
+        None, _load_dev_input, "cpu", n_sub=B, eval_f=4)
+    for key in ("hist_macro_map_deployed", "hist_macro_map_intact",
+                "hist_logit_drift_mean_abs", "hist_logit_drift_max_abs",
+                "hist_equality_rate_bitwise", "hist_equality_rate_numeric"):
+        assert key in hist, key
+    assert np.isfinite(hist["hist_macro_map_deployed"])
+    assert hist["hist_macro_map_deployed"] == pytest.approx(
+        hist["hist_macro_map_intact"])
+    assert hist["hist_logit_drift_max_abs"] < 1e-4
+    assert hist["hist_equality_rate_numeric"] == 1.0
+    assert hinfo["history_n_inputs"] == B
+
+
+def test_flops_counters_and_b8_single_pass():
+    """FLOPs convention: MA*2, attention included; B8 is one pass over n+1
+    states with M_2 (no base+extra double count)."""
+    from cow.train.phase2 import state_metrics
+    cfg = {"dim": 768, "ffn_dim": 3072, "num_layers": 12}
+    d, ffn, L = cfg["dim"], cfg["ffn_dim"], cfg["num_layers"]
+    n = 196
+    S = n + 1
+    base = 8 * S * d * d + 4 * S * d * ffn + 4 * S * S * d
+    adapter = SimpleNamespace(n_memory=3)
+
+    full = state_metrics("B8", {"mode": "full"}, cfg, adapter, n, n)
+    assert full["flops_forward_per_input"] == pytest.approx(L * base)
+    # not the double-counted base + extra pass
+    assert full["flops_forward_per_input"] != pytest.approx(2 * L * base)
+
+    b2 = state_metrics("B2", {"mode": "zero"}, cfg, adapter, 0, n)
+    assert b2["flops_forward_per_input"] == pytest.approx(
+        L * (base + 8 * d * d + 4 * d * ffn + 4 * S * d))
+
+    b6 = state_metrics("B6", {"mode": "cow"}, cfg, adapter, 8, n)
+    assert b6["flops_forward_per_input"] == pytest.approx(
+        L * (base + 8 * 9 * d * d + 4 * 9 * d * ffn + 4 * 9 * S * d))
+
+    b4 = state_metrics("B4", {"mode": "append"}, cfg, adapter, 8, n)
+    assert b4["flops_forward_per_input"] == pytest.approx(
+        L * (base + 8 * 9 * d * d + 4 * 9 * d * ffn + 4 * 9 * (S + 8) * d))
+
+    b3 = state_metrics("B3", {"mode": "memory"}, cfg, adapter, 0, n)
+    assert b3["flops_forward_per_input"] == pytest.approx(
+        L * (base + 8 * d * d + 4 * d * ffn + 4 * 1 * (S + 3) * d
+             + 4 * 3 * d * d))
+
+
+def test_param_metrics_policy_split():
+    from cow.arms.phase2_model import init_adapter
+    from cow.train.phase2 import param_metrics
+    bb, p1 = _setup("vit", seed=14, dtype=torch.float32)
+    bb.model = bb.encoder  # nn.Module with parameters() for param_metrics
+    a = init_adapter(bb, dim=bb.dim, num_classes=2, rank=4, seed=0,
+                     use_lora=True, use_register=True, use_policy=True)
+    m = param_metrics(bb, p1, a, "B7")
+    assert m["policy_params"] > 0
+    assert (m["trainable_params"] - m["trainable_params_without_policy"]
+            == m["policy_params"])
