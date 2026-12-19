@@ -1,0 +1,146 @@
+stream,variant,arm,run_id,class_index,class_name,ap
+vision,B0,B0,G2_headroom_20261219-0752_stageB_q1_01b_visionB0_cpu_s0,0,frisbee,0.768485261136
+vision,B0,B0,G2_headroom_20261219-0752_stageB_q1_01b_visionB0_cpu_s0,1,giraffe,0.987024748181
+vision,B0,B0,G2_headroom_20261219-0752_stageB_q1_01b_visionB0_cpu_s0,2,hair drier,0.559043789969
+vision,B0,B0,G2_headroom_20261219-0752_stageB_q1_01b_visionB0_cpu_s0,3,handbag,0.157003078987
+vision,B0,B0,G2_headroom_20261219-0752_stageB_q1_01b_visionB0_cpu_s0,4,hot dog,0.720091039244
+vision,B0,B0,G2_headroom_20261219-0752_stageB_q1_01b_visionB0_cpu_s0,5,keyboard,0.768934312302
+vision,B0,B0,G2_headroom_20261219-0752_stageB_q1_01b_visionB0_cpu_s0,6,kite,0.879329235087
+vision,B0,B0,G2_headroom_20261219-0752_stageB_q1_01b_visionB0_cpu_s0,7,knife,0.447299326978
+vision,B0,B0,G2_headroom_20261219-0752_stageB_q1_01b_visionB0_cpu_s0,8,laptop,0.693011312064
+vision,B0,B0,G2_headroom_20261219-0752_stageB_q1_01b_visionB0_cpu_s0,9,microwave,0.534306574882
+vision,B1,B1,G2_headroom_20261219-0821_stageB_q1_02_visionB1_s0,0,frisbee,0.838716445203
+vision,B1,B1,G2_headroom_20261219-0821_stageB_q1_02_visionB1_s0,1,giraffe,0.991483784882
+vision,B1,B1,G2_headroom_20261219-0821_stageB_q1_02_visionB1_s0,2,hair drier,0.425499521360
+vision,B1,B1,G2_headroom_20261219-0821_stageB_q1_02_visionB1_s0,3,handbag,0.308002931404
+vision,B1,B1,G2_headroom_20261219-0821_stageB_q1_02_visionB1_s0,4,hot dog,0.742331287745
+vision,B1,B1,G2_headroom_20261219-0821_stageB_q1_02_visionB1_s0,5,keyboard,0.827145448926
+vision,B1,B1,G2_headroom_20261219-0821_stageB_q1_02_visionB1_s0,6,kite,0.903813649136
+vision,B1,B1,G2_headroom_20261219-0821_stageB_q1_02_visionB1_s0,7,knife,0.465110081662
+vision,B1,B1,G2_headroom_20261219-0821_stageB_q1_02_visionB1_s0,8,laptop,0.711934195766
+vision,B1,B1,G2_headroom_20261219-0821_stageB_q1_02_visionB1_s0,9,microwave,0.570472962576
+vision,B2,B2,G2_headroom_20261219-0845_stageB_q1_03_visionB2_s0,0,frisbee,0.865880526656
+vision,B2,B2,G2_headroom_20261219-0845_stageB_q1_03_visionB2_s0,1,giraffe,0.991423969049
+vision,B2,B2,G2_headroom_20261219-0845_stageB_q1_03_visionB2_s0,2,hair drier,0.486159038328
+vision,B2,B2,G2_headroom_20261219-0845_stageB_q1_03_visionB2_s0,3,handbag,0.323050151260
+vision,B2,B2,G2_headroom_20261219-0845_stageB_q1_03_visionB2_s0,4,hot dog,0.743465185667
+vision,B2,B2,G2_headroom_20261219-0845_stageB_q1_03_visionB2_s0,5,keyboard,0.856794492754
+vision,B2,B2,G2_headroom_20261219-0845_stageB_q1_03_visionB2_s0,6,kite,0.911951119918
+vision,B2,B2,G2_headroom_20261219-0845_stageB_q1_03_visionB2_s0,7,knife,0.511937068839
+vision,B2,B2,G2_headroom_20261219-0845_stageB_q1_03_visionB2_s0,8,laptop,0.765181841406
+vision,B2,B2,G2_headroom_20261219-0845_stageB_q1_03_visionB2_s0,9,microwave,0.603363498070
+vision,B3,B3,G2_headroom_20261219-0936_stageB_q1_05_visionB3_s0,0,frisbee,0.870586736626
+vision,B3,B3,G2_headroom_20261219-0936_stageB_q1_05_visionB3_s0,1,giraffe,0.991827300355
+vision,B3,B3,G2_headroom_20261219-0936_stageB_q1_05_visionB3_s0,2,hair drier,0.446814669596
+vision,B3,B3,G2_headroom_20261219-0936_stageB_q1_05_visionB3_s0,3,handbag,0.311245219460
+vision,B3,B3,G2_headroom_20261219-0936_stageB_q1_05_visionB3_s0,4,hot dog,0.744157806291
+vision,B3,B3,G2_headroom_20261219-0936_stageB_q1_05_visionB3_s0,5,keyboard,0.859535242764
+vision,B3,B3,G2_headroom_20261219-0936_stageB_q1_05_visionB3_s0,6,kite,0.909385898756
+vision,B3,B3,G2_headroom_20261219-0936_stageB_q1_05_visionB3_s0,7,knife,0.530933832545
+vision,B3,B3,G2_headroom_20261219-0936_stageB_q1_05_visionB3_s0,8,laptop,0.786826318307
+vision,B3,B3,G2_headroom_20261219-0936_stageB_q1_05_visionB3_s0,9,microwave,0.621996380110
+vision,B4,B4,G2_headroom_20261219-1152_stageB_q2_04_visionB4_fixedF16_s0,0,frisbee,0.861322770068
+vision,B4,B4,G2_headroom_20261219-1152_stageB_q2_04_visionB4_fixedF16_s0,1,giraffe,0.990868891216
+vision,B4,B4,G2_headroom_20261219-1152_stageB_q2_04_visionB4_fixedF16_s0,2,hair drier,0.472267909627
+vision,B4,B4,G2_headroom_20261219-1152_stageB_q2_04_visionB4_fixedF16_s0,3,handbag,0.325134555124
+vision,B4,B4,G2_headroom_20261219-1152_stageB_q2_04_visionB4_fixedF16_s0,4,hot dog,0.746280873021
+vision,B4,B4,G2_headroom_20261219-1152_stageB_q2_04_visionB4_fixedF16_s0,5,keyboard,0.857962226306
+vision,B4,B4,G2_headroom_20261219-1152_stageB_q2_04_visionB4_fixedF16_s0,6,kite,0.911417488117
+vision,B4,B4,G2_headroom_20261219-1152_stageB_q2_04_visionB4_fixedF16_s0,7,knife,0.505546490888
+vision,B4,B4,G2_headroom_20261219-1152_stageB_q2_04_visionB4_fixedF16_s0,8,laptop,0.761411000441
+vision,B4,B4,G2_headroom_20261219-1152_stageB_q2_04_visionB4_fixedF16_s0,9,microwave,0.601967786854
+vision,B6_F16,B6,G2_headroom_20261219-1014_stageB_q2_02b_visionB6_fixedF16_s0,0,frisbee,0.859003184646
+vision,B6_F16,B6,G2_headroom_20261219-1014_stageB_q2_02b_visionB6_fixedF16_s0,1,giraffe,0.990918688755
+vision,B6_F16,B6,G2_headroom_20261219-1014_stageB_q2_02b_visionB6_fixedF16_s0,2,hair drier,0.462211979633
+vision,B6_F16,B6,G2_headroom_20261219-1014_stageB_q2_02b_visionB6_fixedF16_s0,3,handbag,0.322765096746
+vision,B6_F16,B6,G2_headroom_20261219-1014_stageB_q2_02b_visionB6_fixedF16_s0,4,hot dog,0.745213944637
+vision,B6_F16,B6,G2_headroom_20261219-1014_stageB_q2_02b_visionB6_fixedF16_s0,5,keyboard,0.857742687895
+vision,B6_F16,B6,G2_headroom_20261219-1014_stageB_q2_02b_visionB6_fixedF16_s0,6,kite,0.906149670088
+vision,B6_F16,B6,G2_headroom_20261219-1014_stageB_q2_02b_visionB6_fixedF16_s0,7,knife,0.516681687539
+vision,B6_F16,B6,G2_headroom_20261219-1014_stageB_q2_02b_visionB6_fixedF16_s0,8,laptop,0.760721743218
+vision,B6_F16,B6,G2_headroom_20261219-1014_stageB_q2_02b_visionB6_fixedF16_s0,9,microwave,0.596750308998
+vision,B6_F8,B6,G2_headroom_20261219-1104_stageB_q2_03_visionB6_fixedF8_s0,0,frisbee,0.864935651003
+vision,B6_F8,B6,G2_headroom_20261219-1104_stageB_q2_03_visionB6_fixedF8_s0,1,giraffe,0.991406223628
+vision,B6_F8,B6,G2_headroom_20261219-1104_stageB_q2_03_visionB6_fixedF8_s0,2,hair drier,0.463909788100
+vision,B6_F8,B6,G2_headroom_20261219-1104_stageB_q2_03_visionB6_fixedF8_s0,3,handbag,0.322832914281
+vision,B6_F8,B6,G2_headroom_20261219-1104_stageB_q2_03_visionB6_fixedF8_s0,4,hot dog,0.743545101766
+vision,B6_F8,B6,G2_headroom_20261219-1104_stageB_q2_03_visionB6_fixedF8_s0,5,keyboard,0.855561285520
+vision,B6_F8,B6,G2_headroom_20261219-1104_stageB_q2_03_visionB6_fixedF8_s0,6,kite,0.911591220945
+vision,B6_F8,B6,G2_headroom_20261219-1104_stageB_q2_03_visionB6_fixedF8_s0,7,knife,0.513265143000
+vision,B6_F8,B6,G2_headroom_20261219-1104_stageB_q2_03_visionB6_fixedF8_s0,8,laptop,0.764659773108
+vision,B6_F8,B6,G2_headroom_20261219-1104_stageB_q2_03_visionB6_fixedF8_s0,9,microwave,0.599454911837
+vision,B6_sched,B6,G2_headroom_20261219-0839_stageB_q2_01b_visionB6_sched_s0,0,frisbee,0.863265788713
+vision,B6_sched,B6,G2_headroom_20261219-0839_stageB_q2_01b_visionB6_sched_s0,1,giraffe,0.991385869609
+vision,B6_sched,B6,G2_headroom_20261219-0839_stageB_q2_01b_visionB6_sched_s0,2,hair drier,0.468880208673
+vision,B6_sched,B6,G2_headroom_20261219-0839_stageB_q2_01b_visionB6_sched_s0,3,handbag,0.323742666301
+vision,B6_sched,B6,G2_headroom_20261219-0839_stageB_q2_01b_visionB6_sched_s0,4,hot dog,0.743825739463
+vision,B6_sched,B6,G2_headroom_20261219-0839_stageB_q2_01b_visionB6_sched_s0,5,keyboard,0.856792080864
+vision,B6_sched,B6,G2_headroom_20261219-0839_stageB_q2_01b_visionB6_sched_s0,6,kite,0.912931722789
+vision,B6_sched,B6,G2_headroom_20261219-0839_stageB_q2_01b_visionB6_sched_s0,7,knife,0.516055868992
+vision,B6_sched,B6,G2_headroom_20261219-0839_stageB_q2_01b_visionB6_sched_s0,8,laptop,0.763801226390
+vision,B6_sched,B6,G2_headroom_20261219-0839_stageB_q2_01b_visionB6_sched_s0,9,microwave,0.601606391187
+vision,B7,B7,G2_headroom_20261219-1255_stageB_r2_g0_01_visionB7_s0,0,frisbee,0.889259047996
+vision,B7,B7,G2_headroom_20261219-1255_stageB_r2_g0_01_visionB7_s0,1,giraffe,0.984596778247
+vision,B7,B7,G2_headroom_20261219-1255_stageB_r2_g0_01_visionB7_s0,2,hair drier,0.297063356342
+vision,B7,B7,G2_headroom_20261219-1255_stageB_r2_g0_01_visionB7_s0,3,handbag,0.266892606792
+vision,B7,B7,G2_headroom_20261219-1255_stageB_r2_g0_01_visionB7_s0,4,hot dog,0.768346204126
+vision,B7,B7,G2_headroom_20261219-1255_stageB_r2_g0_01_visionB7_s0,5,keyboard,0.773011872788
+vision,B7,B7,G2_headroom_20261219-1255_stageB_r2_g0_01_visionB7_s0,6,kite,0.927395823055
+vision,B7,B7,G2_headroom_20261219-1255_stageB_r2_g0_01_visionB7_s0,7,knife,0.522606649765
+vision,B7,B7,G2_headroom_20261219-1255_stageB_r2_g0_01_visionB7_s0,8,laptop,0.735116159494
+vision,B7,B7,G2_headroom_20261219-1255_stageB_r2_g0_01_visionB7_s0,9,microwave,0.592721598709
+vision,B8,B8,G2_headroom_20261219-0911_stageB_q1_04_visionB8_s0,0,frisbee,0.800956858152
+vision,B8,B8,G2_headroom_20261219-0911_stageB_q1_04_visionB8_s0,1,giraffe,0.978167988671
+vision,B8,B8,G2_headroom_20261219-0911_stageB_q1_04_visionB8_s0,2,hair drier,0.397603261093
+vision,B8,B8,G2_headroom_20261219-0911_stageB_q1_04_visionB8_s0,3,handbag,0.275497147712
+vision,B8,B8,G2_headroom_20261219-0911_stageB_q1_04_visionB8_s0,4,hot dog,0.752906953998
+vision,B8,B8,G2_headroom_20261219-0911_stageB_q1_04_visionB8_s0,5,keyboard,0.813733466731
+vision,B8,B8,G2_headroom_20261219-0911_stageB_q1_04_visionB8_s0,6,kite,0.871440609046
+vision,B8,B8,G2_headroom_20261219-0911_stageB_q1_04_visionB8_s0,7,knife,0.415594263167
+vision,B8,B8,G2_headroom_20261219-0911_stageB_q1_04_visionB8_s0,8,laptop,0.713407881713
+vision,B8,B8,G2_headroom_20261219-0911_stageB_q1_04_visionB8_s0,9,microwave,0.522291962255
+audio,B0,B0,G2_headroom_20261219-1014_stageB_q1_06b_audioB0_cpu_s0,0,Chewing_and_mastication,0.470012393894
+audio,B0,B0,G2_headroom_20261219-1014_stageB_q1_06b_audioB0_cpu_s0,1,Walk_and_footsteps,0.242814443212
+audio,B0,B0,G2_headroom_20261219-1014_stageB_q1_06b_audioB0_cpu_s0,2,Slam,0.340945759059
+audio,B0,B0,G2_headroom_20261219-1014_stageB_q1_06b_audioB0_cpu_s0,3,Subway_and_metro_and_underground,0.499421342879
+audio,B0,B0,G2_headroom_20261219-1014_stageB_q1_06b_audioB0_cpu_s0,4,Crumpling_and_crinkling,0.551579911838
+audio,B1,B1,G2_headroom_20261219-1014_stageB_q1_07_audioB1_s0,0,Chewing_and_mastication,0.320188614682
+audio,B1,B1,G2_headroom_20261219-1014_stageB_q1_07_audioB1_s0,1,Walk_and_footsteps,0.200900485643
+audio,B1,B1,G2_headroom_20261219-1014_stageB_q1_07_audioB1_s0,2,Slam,0.339035690088
+audio,B1,B1,G2_headroom_20261219-1014_stageB_q1_07_audioB1_s0,3,Subway_and_metro_and_underground,0.360937350379
+audio,B1,B1,G2_headroom_20261219-1014_stageB_q1_07_audioB1_s0,4,Crumpling_and_crinkling,0.494152950524
+audio,B2,B2,G2_headroom_20261219-1049_stageB_q1_08_audioB2_s0,0,Chewing_and_mastication,0.377207096860
+audio,B2,B2,G2_headroom_20261219-1049_stageB_q1_08_audioB2_s0,1,Walk_and_footsteps,0.192606346643
+audio,B2,B2,G2_headroom_20261219-1049_stageB_q1_08_audioB2_s0,2,Slam,0.442439128174
+audio,B2,B2,G2_headroom_20261219-1049_stageB_q1_08_audioB2_s0,3,Subway_and_metro_and_underground,0.348800659543
+audio,B2,B2,G2_headroom_20261219-1049_stageB_q1_08_audioB2_s0,4,Crumpling_and_crinkling,0.595314960775
+audio,B3,B3,G2_headroom_20261219-1142_stageB_q1_10_audioB3_s0,0,Chewing_and_mastication,0.389954198747
+audio,B3,B3,G2_headroom_20261219-1142_stageB_q1_10_audioB3_s0,1,Walk_and_footsteps,0.194203643139
+audio,B3,B3,G2_headroom_20261219-1142_stageB_q1_10_audioB3_s0,2,Slam,0.439456716529
+audio,B3,B3,G2_headroom_20261219-1142_stageB_q1_10_audioB3_s0,3,Subway_and_metro_and_underground,0.344036868114
+audio,B3,B3,G2_headroom_20261219-1142_stageB_q1_10_audioB3_s0,4,Crumpling_and_crinkling,0.604676552096
+audio,B4,B4,G2_headroom_20261219-1443_stageB_r2_g0_03_audioB4_s0,0,Chewing_and_mastication,0.369310646049
+audio,B4,B4,G2_headroom_20261219-1443_stageB_r2_g0_03_audioB4_s0,1,Walk_and_footsteps,0.191207949686
+audio,B4,B4,G2_headroom_20261219-1443_stageB_r2_g0_03_audioB4_s0,2,Slam,0.444564536721
+audio,B4,B4,G2_headroom_20261219-1443_stageB_r2_g0_03_audioB4_s0,3,Subway_and_metro_and_underground,0.350313072978
+audio,B4,B4,G2_headroom_20261219-1443_stageB_r2_g0_03_audioB4_s0,4,Crumpling_and_crinkling,0.591937264090
+audio,B6_F16,B6,G2_headroom_20261219-1333_stageB_r2_g4_02_audioB6_fixedF16_s0,0,Chewing_and_mastication,0.377408309311
+audio,B6_F16,B6,G2_headroom_20261219-1333_stageB_r2_g4_02_audioB6_fixedF16_s0,1,Walk_and_footsteps,0.192531512481
+audio,B6_F16,B6,G2_headroom_20261219-1333_stageB_r2_g4_02_audioB6_fixedF16_s0,2,Slam,0.444967567042
+audio,B6_F16,B6,G2_headroom_20261219-1333_stageB_r2_g4_02_audioB6_fixedF16_s0,3,Subway_and_metro_and_underground,0.349058242899
+audio,B6_F16,B6,G2_headroom_20261219-1333_stageB_r2_g4_02_audioB6_fixedF16_s0,4,Crumpling_and_crinkling,0.592585664440
+audio,B6_sched,B6,G2_headroom_20261219-1255_stageB_r2_g4_01_audioB6_sched_s0,0,Chewing_and_mastication,0.376558361376
+audio,B6_sched,B6,G2_headroom_20261219-1255_stageB_r2_g4_01_audioB6_sched_s0,1,Walk_and_footsteps,0.189847364722
+audio,B6_sched,B6,G2_headroom_20261219-1255_stageB_r2_g4_01_audioB6_sched_s0,2,Slam,0.443537165316
+audio,B6_sched,B6,G2_headroom_20261219-1255_stageB_r2_g4_01_audioB6_sched_s0,3,Subway_and_metro_and_underground,0.346989693260
+audio,B6_sched,B6,G2_headroom_20261219-1255_stageB_r2_g4_01_audioB6_sched_s0,4,Crumpling_and_crinkling,0.595882851973
+audio,B7,B7,G2_headroom_20261219-1404_stageB_r2_g0_02_audioB7_s0,0,Chewing_and_mastication,0.443945534036
+audio,B7,B7,G2_headroom_20261219-1404_stageB_r2_g0_02_audioB7_s0,1,Walk_and_footsteps,0.192737074193
+audio,B7,B7,G2_headroom_20261219-1404_stageB_r2_g0_02_audioB7_s0,2,Slam,0.415491041862
+audio,B7,B7,G2_headroom_20261219-1404_stageB_r2_g0_02_audioB7_s0,3,Subway_and_metro_and_underground,0.319507916462
+audio,B7,B7,G2_headroom_20261219-1404_stageB_r2_g0_02_audioB7_s0,4,Crumpling_and_crinkling,0.564464938740
+audio,B8,B8,G2_headroom_20261219-1121_stageB_q1_09_audioB8_s0,0,Chewing_and_mastication,0.328946301890
+audio,B8,B8,G2_headroom_20261219-1121_stageB_q1_09_audioB8_s0,1,Walk_and_footsteps,0.201711838548
+audio,B8,B8,G2_headroom_20261219-1121_stageB_q1_09_audioB8_s0,2,Slam,0.342878950551
+audio,B8,B8,G2_headroom_20261219-1121_stageB_q1_09_audioB8_s0,3,Subway_and_metro_and_underground,0.355735008270
+audio,B8,B8,G2_headroom_20261219-1121_stageB_q1_09_audioB8_s0,4,Crumpling_and_crinkling,0.505577999034

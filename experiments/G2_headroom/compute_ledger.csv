@@ -1,0 +1,70 @@
+run_id,category,status,hardware,duration_sec,gpu_h,note
+G2_headroom_20261219-0347_visionB0_s0_smoke,stageA,failed,cpu,21.00,0.00000000,failed: TypeError: stream_config() got multiple values for argument 'arm'
+G2_headroom_20261219-0348_visionB0_s0_smoke,stageA,ok,cpu,24.20,0.00000000,phase-2 smoke
+G2_headroom_20261219-0348_visionB1_s0_smoke,stageA,ok,cpu,23.00,0.00000000,phase-2 smoke
+G2_headroom_20261219-0349_visionB2_s0_smoke,stageA,ok,cpu,22.10,0.00000000,phase-2 smoke
+G2_headroom_20261219-0349_visionB3_s0_smoke,stageA,ok,cpu,23.30,0.00000000,phase-2 smoke
+G2_headroom_20261219-0350_visionB4_s0_smoke,stageA,ok,cpu,22.80,0.00000000,phase-2 smoke
+G2_headroom_20261219-0350_visionB5_s0_smoke,stageA,ok,cpu,19.00,0.00000000,B5 equivalence check (no training)
+G2_headroom_20261219-0350_visionB6_s0_smoke,stageA,ok,cpu,23.30,0.00000000,phase-2 smoke
+G2_headroom_20261219-0351_visionB7_s0_smoke,stageA,failed,cpu,19.40,0.00000000,failed: RuntimeError: One of the differentiated Tensors appears to not have been used in the graph. Set allow_unused=True if this is the desired behavior.
+G2_headroom_20261219-0351_visionB8_s0_smoke,stageA,ok,cpu,26.80,0.00000000,phase-2 smoke
+G2_headroom_20261219-0352_visionB7_s0_smoke,stageA,ok,cpu,27.70,0.00000000,phase-2 smoke
+G2_headroom_20261219-0353_audioB2_s0_smoke,stageA,ok,cpu,22.50,0.00000000,phase-2 smoke
+G2_headroom_20261219-0357_audioB0_s0_smoke,stageA,ok,cpu,19.40,0.00000000,phase-2 smoke
+G2_headroom_20261219-0357_audioB1_s0_smoke,stageA,ok,cpu,22.90,0.00000000,phase-2 smoke
+G2_headroom_20261219-0357_audioB3_s0_smoke,stageA,ok,cpu,23.90,0.00000000,phase-2 smoke
+G2_headroom_20261219-0358_audioB4_s0_smoke,stageA,ok,cpu,25.10,0.00000000,phase-2 smoke
+G2_headroom_20261219-0358_audioB5_s0_smoke,stageA,ok,cpu,7.40,0.00000000,B5 equivalence check (no training)
+G2_headroom_20261219-0358_audioB6_s0_smoke,stageA,ok,cpu,27.70,0.00000000,phase-2 smoke
+G2_headroom_20261219-0359_audioB7_s0_smoke,stageA,ok,cpu,29.30,0.00000000,phase-2 smoke
+G2_headroom_20261219-0359_audioB8_s0_smoke,stageA,ok,cpu,21.20,0.00000000,phase-2 smoke
+G2_headroom_20261219-0406_retention_vision,stageA,ok,cuda,0.00,0.00000000,Stage A retention check (phase-1 logits packed/versioned vs intact)
+G2_headroom_20261219-0411_timing_vision,stageA,ok,cuda,37.10,0.01030556,Stage A per-arm timing (extrapolated to full epochs/dev)
+G2_headroom_20261219-0414_timing_audio,stageA,ok,cuda,163.50,0.04541667,Stage A per-arm timing (extrapolated to full epochs/dev)
+G2_headroom_20261219-0421_retention_vision,stageA,ok,cuda,319.90,0.08886111,Stage A retention check (phase-1 logits packed/versioned vs intact)
+G2_headroom_20261219-0431_retention_audio,stageA,failed,cuda,533.90,0.14830556,Stage A retention check (phase-1 logits packed/versioned vs intact)
+G2_headroom_20261219-0452_visionB0_s0_smoke,stageA,ok,cpu,95.90,0.00000000,phase-2 smoke
+G2_headroom_20261219-0454_visionB7_s0_smoke,stageA,ok,cpu,123.10,0.00000000,phase-2 smoke
+G2_headroom_20261219-0525_reviewfix_visionB2_smoke,stageA,ok,cpu,25.50,0.00000000,phase-2 smoke
+G2_headroom_20261219-0525_reviewfix_visionB6_smoke,stageA,ok,cpu,26.90,0.00000000,phase-2 smoke
+G2_headroom_20261219-0526_reviewfix_visionB7_smoke,stageA,ok,cpu,28.10,0.00000000,phase-2 smoke
+G2_headroom_20261219-0526_reviewfix_audioB6_smoke,stageA,ok,cpu,49.00,0.00000000,phase-2 smoke
+G2_headroom_20261219-0527_reviewfix_audioB7_smoke,stageA,ok,cpu,48.00,0.00000000,phase-2 smoke
+G2_headroom_20261219-0528_reviewfix_audioB2_smoke,stageA,ok,cpu,45.70,0.00000000,phase-2 smoke
+G2_headroom_20261219-0531_b7targets_vision,stageA,ok,cuda,42.50,0.01180556,B7 planned-subset target generation measured
+G2_headroom_20261219-0532_b7targets_audio,stageA,ok,cuda,18.00,0.00500000,B7 planned-subset target generation measured
+G2_headroom_20261219-0533_reviewfix_visionB6_fixedF8_smoke,stageA,ok,cpu,26.40,0.00000000,phase-2 smoke
+G2_headroom_20261219-0607_review2_visionB6,stageA,ok,cpu,27.70,0.00000000,phase-2 smoke
+G2_headroom_20261219-0740_review2fix_visionB8_smoke,stageA,ok,cpu,28.30,0.00000000,phase-2 smoke
+G2_headroom_20261219-0740_review2fix_audioB8_smoke,stageA,ok,cpu,42.70,0.00000000,phase-2 smoke
+G2_headroom_20261219-0741_review2fix_visionB2_smoke,stageA,ok,cpu,26.60,0.00000000,phase-2 smoke
+G2_headroom_20261219-0741_review2fix_audioB2_smoke,stageA,ok,cpu,44.90,0.00000000,phase-2 smoke
+G2_headroom_20261219-0741_review2fix_visionB6_smoke,stageA,ok,cpu,29.60,0.00000000,phase-2 smoke
+G2_headroom_20261219-0742_review2fix_visionB7_smoke,stageA,ok,cpu,29.70,0.00000000,phase-2 smoke
+G2_headroom_20261219-0742_review2fix_audioB6_smoke,stageA,ok,cpu,45.30,0.00000000,phase-2 smoke
+G2_headroom_20261219-0743_review2fix_audioB7_smoke,stageA,ok,cpu,46.70,0.00000000,phase-2 smoke
+G2_headroom_20261219-0748_stageB_q1_01_visionB0_s0,stageB,failed,cuda,110.10,0.03058333,failed: RuntimeError: indices should be either on cpu or on the same device as the indexed tensor (cpu)
+G2_headroom_20261219-0752_stageB_q1_01b_visionB0_cpu_s0,stageB,ok,cpu,2067.50,0.00000000,phase-2 run
+G2_headroom_20261219-0748_stageB_q2_01_visionB6_sched_s0,stageB,failed,cuda,2869.80,0.79716667,failed: HistoryMetricsError: RuntimeError: expected scalar type BFloat16 but found Float
+G2_headroom_20261219-0821_stageB_q1_02_visionB1_s0,stageB,ok,cuda,1399.40,0.38872222,phase-2 run
+G2_headroom_20261219-0845_stageB_q1_03_visionB2_s0,stageB,ok,cuda,1588.00,0.44111111,phase-2 run
+G2_headroom_20261219-0839_stageB_q2_01b_visionB6_sched_s0,stageB,ok,cuda,2675.10,0.74308333,phase-2 run
+G2_headroom_20261219-0911_stageB_q1_04_visionB8_s0,stageB,ok,cuda,1463.20,0.40644444,phase-2 run
+G2_headroom_20261219-0936_stageB_q1_05_visionB3_s0,stageB,ok,cuda,2047.60,0.56877778,phase-2 run
+G2_headroom_20261219-1010_stageB_q1_06_audioB0_s0,stageB,failed,cuda,85.20,0.02366667,failed: RuntimeError: indices should be either on cpu or on the same device as the indexed tensor (cpu)
+G2_headroom_20261219-0924_stageB_q2_02_visionB6_fixedF16_s0,stageB,ok,cuda,2920.30,0.81119444,phase-2 run
+G2_headroom_20261219-1031_registry_doc_smoke,stageA,ok,cpu,29.30,0.00000000,phase-2 smoke
+G2_headroom_20261219-1014_stageB_q1_07_audioB1_s0,stageB,ok,cuda,2076.20,0.57672222,phase-2 run
+G2_headroom_20261219-1014_stageB_q2_02b_visionB6_fixedF16_s0,stageB,ok,cuda,2993.70,0.83158333,phase-2 run
+G2_headroom_20261219-1014_stageB_q1_06b_audioB0_cpu_s0,stageB,ok,cpu,3428.70,0.00000000,phase-2 run
+G2_headroom_20261219-1049_stageB_q1_08_audioB2_s0,stageB,ok,cuda,1939.70,0.53880556,phase-2 run
+G2_headroom_20261219-1121_stageB_q1_09_audioB8_s0,stageB,ok,cuda,1218.80,0.33855556,phase-2 run
+G2_headroom_20261219-1104_stageB_q2_03_visionB6_fixedF8_s0,stageB,ok,cuda,2843.00,0.78972222,phase-2 run
+G2_headroom_20261219-1142_stageB_q1_10_audioB3_s0,stageB,ok,cuda,1956.60,0.54350000,phase-2 run
+G2_headroom_20261219-1152_stageB_q2_04_visionB4_fixedF16_s0,stageB,ok,cuda,2638.70,0.73297222,phase-2 run
+G2_headroom_20261219-1255_stageB_r2_g4_01_audioB6_sched_s0,stageB,ok,cuda,2275.20,0.63200000,phase-2 run
+G2_headroom_20261219-1255_stageB_r2_g0_01_visionB7_s0,stageB,ok,cuda,3334.20,0.92616667,phase-2 run
+G2_headroom_20261219-1333_stageB_r2_g4_02_audioB6_fixedF16_s0,stageB,ok,cuda,2231.30,0.61980556,phase-2 run
+G2_headroom_20261219-1404_stageB_r2_g0_02_audioB7_s0,stageB,ok,cuda,2304.20,0.64005556,phase-2 run
+G2_headroom_20261219-1443_stageB_r2_g0_03_audioB4_s0,stageB,ok,cuda,2109.50,0.58597222,phase-2 run

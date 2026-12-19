@@ -1,0 +1,111 @@
+{
+  "bootstrap_method": "S1 multiway/pigeonhole source-level Bayesian bootstrap (cow.stats.iter_pigeonhole_weights, Exp(1) factor weights) with one source per dev image/clip; paired arms share identical weight draws; AP recomputed inside each replicate (2000 replicates, seed 0)",
+  "class_names_source": "experiments/E01_compositions/streams.json (inc1 role)",
+  "dependence_unit": {
+    "audio": "one FSD50K dev clip (filename) per observation; unique IDs",
+    "vision": "one COCO dev image (image_id) per observation; unique IDs"
+  },
+  "excluded_invalid_config_run_id": "G2_headroom_20261219-0924_stageB_q2_02_visionB6_fixedF16_s0",
+  "figures": [
+    {
+      "data_sources": [
+        "experiments/G2_headroom/runs/<run_id>/metrics.json (additional_live_states_per_layer, peak_memory_bytes)",
+        "experiments/G2_headroom/eval_<run_id>.json (realised_fork_count_mean, additional_live_states_per_layer)",
+        "/data/hadar/n9-cow/results/G2/<run_id>_dev_scores.npz (mAP + bootstrap CIs)"
+      ],
+      "file": "figures/fig1_acquisition_vs_realised_additional_states.png",
+      "title": "acquisition vs realised additional states"
+    },
+    {
+      "data_sources": [
+        "experiments/G2_headroom/runs/<run_id>/metrics.json (functional_forward_batch1_p95_ms_arm)",
+        "experiments/G1b_optimization/results/G1b_optimization_20261219-0902_frozengraph_latency.json",
+        "experiments/G1b_optimization/results/G1b_optimization_20261219-0533_bench_g1b_main_latency.json",
+        "/data/hadar/n9-cow/results/G2/<run_id>_dev_scores.npz (new mAP)"
+      ],
+      "file": "figures/fig2_acquisition_vs_functional_p95_latency.png",
+      "title": "acquisition vs measured p95 latency (G2 functional + G1b optimised CoW points separately)"
+    },
+    {
+      "data_sources": [
+        "experiments/G2_headroom/runs/<run_id>/metrics.json (total_deployment_param_bytes_fp32, peak_memory_bytes)",
+        "/data/hadar/n9-cow/results/G2/<run_id>_dev_scores.npz (new mAP)"
+      ],
+      "file": "figures/fig3_acquisition_vs_deployment_memory.png",
+      "title": "acquisition vs deployment parameter bytes and peak memory"
+    },
+    {
+      "data_sources": [
+        "experiments/E02b_packed/results/g1_20261217-1530/bench_g1.json (component_timers_F0)",
+        "experiments/G1b_optimization/results/G1b_optimization_20261219-0509_profile_profile_summary.json"
+      ],
+      "file": "figures/fig4_frozen_vs_packed_latency_decomposition.png",
+      "title": "frozen vs packed latency decomposition (G1 component timers + G1b profile)"
+    },
+    {
+      "data_sources": [
+        "experiments/G2_headroom/eval_<run_id>.json history_metrics (CoW arms, fixed rng(0) 500 subset)",
+        "experiments/G2_headroom/runs/<run_id>/metrics.json hist_* (non-CoW arms, first 500)"
+      ],
+      "file": "figures/fig5_historical_prediction_drift.png",
+      "title": "historical prediction drift across arms"
+    },
+    {
+      "data_sources": [
+        "experiments/G1b_optimization/results/G1b_optimization_20261219-0533_bench_g1b_main_latency.json",
+        "experiments/G1b_optimization/results/G1b_optimization_20261219-0815_p_sweep_latency.json"
+      ],
+      "file": "figures/fig6_incremental_cost_vs_fork_count.png",
+      "title": "incremental cost vs fork count (G1b P/F data)"
+    },
+    {
+      "data_sources": [
+        "experiments/G3_prep/exposure_prefix_vision_f216.json",
+        "experiments/G3_prep/exposure_prefix_vision_f232.json",
+        "experiments/G3_prep/exposure_prefix_audio_f216.json",
+        "experiments/G3_prep/exposure_prefix_audio_f232.json",
+        "/data/hadar/n9-cow/results/G2/<run_id>_dev_scores.npz (G2 gaps with 95% CIs)"
+      ],
+      "file": "figures/fig7_historical_exposure_vs_transfer_headroom.png",
+      "title": "historical exposure (G3_prep) vs potential transfer headroom (G2 acquisition gaps)"
+    }
+  ],
+  "n_boot": 2000,
+  "results_jsonl": "experiments/results.jsonl",
+  "script": "experiments/G2_headroom/analyze.py",
+  "script_commit": "bca1f17446fb76e312ae6ae7d6a2b9edda36e2e2",
+  "script_sha256": "49b4331cd62e5784ed06b4d4e41b32c5bd5e67669ed39a97e3db9cfb148794b6",
+  "seed": 0,
+  "tables": [
+    "per_arm_metrics.csv",
+    "per_class_ap.csv",
+    "paired_comparisons.csv",
+    "compute_ledger.csv",
+    "analysis_results.json"
+  ],
+  "valid_run_ids": {
+    "audio": [
+      "G2_headroom_20261219-1014_stageB_q1_06b_audioB0_cpu_s0",
+      "G2_headroom_20261219-1014_stageB_q1_07_audioB1_s0",
+      "G2_headroom_20261219-1049_stageB_q1_08_audioB2_s0",
+      "G2_headroom_20261219-1142_stageB_q1_10_audioB3_s0",
+      "G2_headroom_20261219-1443_stageB_r2_g0_03_audioB4_s0",
+      "G2_headroom_20261219-1333_stageB_r2_g4_02_audioB6_fixedF16_s0",
+      "G2_headroom_20261219-1255_stageB_r2_g4_01_audioB6_sched_s0",
+      "G2_headroom_20261219-1404_stageB_r2_g0_02_audioB7_s0",
+      "G2_headroom_20261219-1121_stageB_q1_09_audioB8_s0"
+    ],
+    "vision": [
+      "G2_headroom_20261219-0752_stageB_q1_01b_visionB0_cpu_s0",
+      "G2_headroom_20261219-0821_stageB_q1_02_visionB1_s0",
+      "G2_headroom_20261219-0845_stageB_q1_03_visionB2_s0",
+      "G2_headroom_20261219-0936_stageB_q1_05_visionB3_s0",
+      "G2_headroom_20261219-1152_stageB_q2_04_visionB4_fixedF16_s0",
+      "G2_headroom_20261219-1014_stageB_q2_02b_visionB6_fixedF16_s0",
+      "G2_headroom_20261219-1104_stageB_q2_03_visionB6_fixedF8_s0",
+      "G2_headroom_20261219-0839_stageB_q2_01b_visionB6_sched_s0",
+      "G2_headroom_20261219-1255_stageB_r2_g0_01_visionB7_s0",
+      "G2_headroom_20261219-0911_stageB_q1_04_visionB8_s0"
+    ]
+  }
+}
