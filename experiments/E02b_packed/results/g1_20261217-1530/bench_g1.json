@@ -1,0 +1,3768 @@
+{
+  "run_id": "E02b_packed_20261217-1530_bench_g1",
+  "status": "ok",
+  "config": {
+    "run_id": "E02b_packed_20261217-1530_bench_g1",
+    "exp_id": "E02b_packed",
+    "git_commit": "6adbad9",
+    "timestamp": "2026-12-17T15:30:37",
+    "smoke": false,
+    "device": "cuda:0",
+    "device_reason": "requested_cuda_gpu6",
+    "iters": 500,
+    "warmup": 50,
+    "seed": 0,
+    "P": 5,
+    "rank": 16,
+    "num_classes": 4,
+    "short_input": false,
+    "read_rule": "standin",
+    "policy_hidden": 64,
+    "policy_standin": "shared 3-layer small scorer over patch features + candidate metadata (availability, producer age, frozen earlier score, candidate kind), same feature access/capacity/FLOPs as the fixed-latest control; default stand-in picks argmin(base,latest) read, fixed_latest control picks latest; fork geometry top-F from random/clustered keys produced in policy step",
+    "F_grids": {
+      "vision": [
+        0,
+        4,
+        8,
+        16
+      ],
+      "audio": [
+        0,
+        4,
+        8,
+        16,
+        32
+      ]
+    },
+    "timed_path": [
+      "front_end",
+      "policy_step(V,reads)",
+      "packed_forward (routing/gather/layers/heads/registers)"
+    ],
+    "gpu_snapshot_before": {
+      "timestamp": "2026-12-17T15:30:35",
+      "gpus": [
+        {
+          "index": 0,
+          "util_pct": 25.0,
+          "mem_mib": 23619.0
+        },
+        {
+          "index": 1,
+          "util_pct": 17.0,
+          "mem_mib": 36995.0
+        },
+        {
+          "index": 2,
+          "util_pct": 34.0,
+          "mem_mib": 36963.0
+        },
+        {
+          "index": 3,
+          "util_pct": 98.0,
+          "mem_mib": 36913.0
+        },
+        {
+          "index": 4,
+          "util_pct": 17.0,
+          "mem_mib": 23600.0
+        },
+        {
+          "index": 5,
+          "util_pct": 97.0,
+          "mem_mib": 17008.0
+        },
+        {
+          "index": 6,
+          "util_pct": 0.0,
+          "mem_mib": 2.0
+        },
+        {
+          "index": 7,
+          "util_pct": 98.0,
+          "mem_mib": 30789.0
+        }
+      ],
+      "processes": [
+        {
+          "pid": 500156,
+          "mem_mib": 16202.0
+        },
+        {
+          "pid": 513831,
+          "mem_mib": 7305.0
+        },
+        {
+          "pid": 1332140,
+          "mem_mib": 1928.0
+        },
+        {
+          "pid": 1343527,
+          "mem_mib": 25220.0
+        },
+        {
+          "pid": 1377415,
+          "mem_mib": 7749.0
+        },
+        {
+          "pid": 1376256,
+          "mem_mib": 2042.0
+        },
+        {
+          "pid": 3883079,
+          "mem_mib": 1928.0
+        },
+        {
+          "pid": 3890342,
+          "mem_mib": 25220.0
+        },
+        {
+          "pid": 3912613,
+          "mem_mib": 7717.0
+        },
+        {
+          "pid": 3912077,
+          "mem_mib": 2042.0
+        },
+        {
+          "pid": 137648,
+          "mem_mib": 1928.0
+        },
+        {
+          "pid": 147993,
+          "mem_mib": 25220.0
+        },
+        {
+          "pid": 185226,
+          "mem_mib": 7667.0
+        },
+        {
+          "pid": 182508,
+          "mem_mib": 2042.0
+        },
+        {
+          "pid": 1198170,
+          "mem_mib": 16202.0
+        },
+        {
+          "pid": 1208222,
+          "mem_mib": 7348.0
+        },
+        {
+          "pid": 1121900,
+          "mem_mib": 16996.0
+        },
+        {
+          "pid": 1523604,
+          "mem_mib": 15248.0
+        },
+        {
+          "pid": 115438,
+          "mem_mib": 15526.0
+        }
+      ],
+      "other_process_pids": [
+        115438,
+        137648,
+        147993,
+        182508,
+        185226,
+        500156,
+        513831,
+        1121900,
+        1198170,
+        1208222,
+        1332140,
+        1343527,
+        1376256,
+        1377415,
+        1523604,
+        3883079,
+        3890342,
+        3912077,
+        3912613
+      ]
+    }
+  },
+  "summary": {
+    "vision": {
+      "n_tokens": 196,
+      "policy_params": 49601,
+      "policy_params_bytes": 198404,
+      "policy_flops_estimate": 20271104,
+      "blocks": {
+        "0": {
+          "F": 0,
+          "arms": {
+            "frozen": {
+              "p50_s": 0.00770186260342598,
+              "p95_s": 0.009271234273910522,
+              "min_s": 0.006910208612680435,
+              "max_s": 0.012007268145680428,
+              "n_iters": 500,
+              "p95_ratio_vs_frozen_p95": 1.0,
+              "p50_ratio_vs_frozen_p50": 1.0
+            },
+            "packed_F0": {
+              "p50_s": 0.06699967198073864,
+              "p95_s": 0.07491547241806984,
+              "min_s": 0.05920654721558094,
+              "max_s": 0.08094912953674793,
+              "n_iters": 500,
+              "p95_ratio_vs_frozen_p95": 8.080420600403098,
+              "p50_ratio_vs_frozen_p50": 8.699151806594879
+            }
+          },
+          "memory": {
+            "frozen": {
+              "params_bytes": 410383692,
+              "front_end_params_bytes": 2964480,
+              "workspace_bytes": 0,
+              "activations_bytes": 4854528,
+              "peak_memory_bytes": 415238220
+            },
+            "packed": {
+              "merge_mode": "merged",
+              "params_bytes": 1790874012,
+              "backbone_nonproj_bytes": 70313292,
+              "merged_weight_copies_bytes": 1700352000,
+              "projection_numel": 85017600,
+              "front_end_params_bytes": 2964480,
+              "adapters_bytes": 4423680,
+              "registers_bytes": 15360,
+              "heads_bytes": 15769680,
+              "workspace_bytes": 1254793,
+              "metadata_gather_bytes": 44425,
+              "max_gather_bytes": 1210368,
+              "adapter_cache_bytes": 0,
+              "activations_bytes": 8022192,
+              "peak_memory_bytes": 1800150997
+            },
+            "ratios_vs_frozen": {
+              "params_ratio": 4.363901507080355,
+              "activation_ratio": 1.652517402309761,
+              "peak_memory_ratio": 4.3352247223292695
+            }
+          },
+          "N_packed": 201,
+          "contention": {
+            "before": {
+              "timestamp": "2026-12-17T15:30:42",
+              "gpus": [
+                {
+                  "index": 0,
+                  "util_pct": 75.0,
+                  "mem_mib": 23619.0
+                },
+                {
+                  "index": 1,
+                  "util_pct": 96.0,
+                  "mem_mib": 36995.0
+                },
+                {
+                  "index": 2,
+                  "util_pct": 97.0,
+                  "mem_mib": 36963.0
+                },
+                {
+                  "index": 3,
+                  "util_pct": 100.0,
+                  "mem_mib": 36913.0
+                },
+                {
+                  "index": 4,
+                  "util_pct": 50.0,
+                  "mem_mib": 23600.0
+                },
+                {
+                  "index": 5,
+                  "util_pct": 98.0,
+                  "mem_mib": 17008.0
+                },
+                {
+                  "index": 6,
+                  "util_pct": 1.0,
+                  "mem_mib": 2796.0
+                },
+                {
+                  "index": 7,
+                  "util_pct": 100.0,
+                  "mem_mib": 30789.0
+                }
+              ],
+              "processes": [
+                {
+                  "pid": 500156,
+                  "mem_mib": 16202.0
+                },
+                {
+                  "pid": 513831,
+                  "mem_mib": 7305.0
+                },
+                {
+                  "pid": 1332140,
+                  "mem_mib": 1928.0
+                },
+                {
+                  "pid": 1343527,
+                  "mem_mib": 25220.0
+                },
+                {
+                  "pid": 1377415,
+                  "mem_mib": 7749.0
+                },
+                {
+                  "pid": 1376256,
+                  "mem_mib": 2042.0
+                },
+                {
+                  "pid": 3883079,
+                  "mem_mib": 1928.0
+                },
+                {
+                  "pid": 3890342,
+                  "mem_mib": 25220.0
+                },
+                {
+                  "pid": 3912613,
+                  "mem_mib": 7717.0
+                },
+                {
+                  "pid": 3912077,
+                  "mem_mib": 2042.0
+                },
+                {
+                  "pid": 137648,
+                  "mem_mib": 1928.0
+                },
+                {
+                  "pid": 147993,
+                  "mem_mib": 25220.0
+                },
+                {
+                  "pid": 185226,
+                  "mem_mib": 7667.0
+                },
+                {
+                  "pid": 182508,
+                  "mem_mib": 2042.0
+                },
+                {
+                  "pid": 1198170,
+                  "mem_mib": 16202.0
+                },
+                {
+                  "pid": 1208222,
+                  "mem_mib": 7348.0
+                },
+                {
+                  "pid": 1121900,
+                  "mem_mib": 16996.0
+                },
+                {
+                  "pid": 1412787,
+                  "mem_mib": 2786.0
+                },
+                {
+                  "pid": 1523604,
+                  "mem_mib": 15248.0
+                },
+                {
+                  "pid": 115438,
+                  "mem_mib": 15526.0
+                }
+              ],
+              "other_process_pids": [
+                115438,
+                137648,
+                147993,
+                182508,
+                185226,
+                500156,
+                513831,
+                1121900,
+                1198170,
+                1208222,
+                1332140,
+                1343527,
+                1376256,
+                1377415,
+                1523604,
+                3883079,
+                3890342,
+                3912077,
+                3912613
+              ]
+            },
+            "after": {
+              "timestamp": "2026-12-17T15:31:24",
+              "gpus": [
+                {
+                  "index": 0,
+                  "util_pct": 39.0,
+                  "mem_mib": 23619.0
+                },
+                {
+                  "index": 1,
+                  "util_pct": 43.0,
+                  "mem_mib": 36995.0
+                },
+                {
+                  "index": 2,
+                  "util_pct": 100.0,
+                  "mem_mib": 36963.0
+                },
+                {
+                  "index": 3,
+                  "util_pct": 41.0,
+                  "mem_mib": 36913.0
+                },
+                {
+                  "index": 4,
+                  "util_pct": 7.0,
+                  "mem_mib": 23600.0
+                },
+                {
+                  "index": 5,
+                  "util_pct": 95.0,
+                  "mem_mib": 17008.0
+                },
+                {
+                  "index": 6,
+                  "util_pct": 0.0,
+                  "mem_mib": 2806.0
+                },
+                {
+                  "index": 7,
+                  "util_pct": 100.0,
+                  "mem_mib": 30789.0
+                }
+              ],
+              "processes": [
+                {
+                  "pid": 500156,
+                  "mem_mib": 16202.0
+                },
+                {
+                  "pid": 513831,
+                  "mem_mib": 7305.0
+                },
+                {
+                  "pid": 1332140,
+                  "mem_mib": 1928.0
+                },
+                {
+                  "pid": 1343527,
+                  "mem_mib": 25220.0
+                },
+                {
+                  "pid": 1377415,
+                  "mem_mib": 7749.0
+                },
+                {
+                  "pid": 1376256,
+                  "mem_mib": 2042.0
+                },
+                {
+                  "pid": 3883079,
+                  "mem_mib": 1928.0
+                },
+                {
+                  "pid": 3890342,
+                  "mem_mib": 25220.0
+                },
+                {
+                  "pid": 3912613,
+                  "mem_mib": 7717.0
+                },
+                {
+                  "pid": 3912077,
+                  "mem_mib": 2042.0
+                },
+                {
+                  "pid": 137648,
+                  "mem_mib": 1928.0
+                },
+                {
+                  "pid": 147993,
+                  "mem_mib": 25220.0
+                },
+                {
+                  "pid": 185226,
+                  "mem_mib": 7667.0
+                },
+                {
+                  "pid": 182508,
+                  "mem_mib": 2042.0
+                },
+                {
+                  "pid": 1198170,
+                  "mem_mib": 16202.0
+                },
+                {
+                  "pid": 1208222,
+                  "mem_mib": 7348.0
+                },
+                {
+                  "pid": 1121900,
+                  "mem_mib": 16996.0
+                },
+                {
+                  "pid": 1412787,
+                  "mem_mib": 2796.0
+                },
+                {
+                  "pid": 1523604,
+                  "mem_mib": 15248.0
+                },
+                {
+                  "pid": 115438,
+                  "mem_mib": 15526.0
+                }
+              ],
+              "other_process_pids": [
+                115438,
+                137648,
+                147993,
+                182508,
+                185226,
+                500156,
+                513831,
+                1121900,
+                1198170,
+                1208222,
+                1332140,
+                1343527,
+                1376256,
+                1377415,
+                1523604,
+                3883079,
+                3890342,
+                3912077,
+                3912613
+              ]
+            }
+          },
+          "device": "cuda:0"
+        },
+        "4": {
+          "F": 4,
+          "arms": {
+            "frozen": {
+              "p50_s": 0.007618071511387825,
+              "p95_s": 0.009014112874865532,
+              "min_s": 0.006877126172184944,
+              "max_s": 0.01199057511985302,
+              "n_iters": 500,
+              "p95_ratio_vs_frozen_p95": 1.0,
+              "p50_ratio_vs_frozen_p50": 1.0
+            },
+            "packed_F0": {
+              "p50_s": 0.06591412797570229,
+              "p95_s": 0.07253387197852135,
+              "min_s": 0.059496404603123665,
+              "max_s": 0.10776183754205704,
+              "n_iters": 500,
+              "p95_ratio_vs_frozen_p95": 8.046701099203107,
+              "p50_ratio_vs_frozen_p50": 8.65233778354154
+            },
+            "packed_random_F4": {
+              "p50_s": 0.06696217134594917,
+              "p95_s": 0.07463689893484116,
+              "min_s": 0.05983986146748066,
+              "max_s": 0.09594028815627098,
+              "n_iters": 500,
+              "p95_ratio_vs_frozen_p95": 8.280004917949794,
+              "p50_ratio_vs_frozen_p50": 8.789911100972366
+            },
+            "packed_clustered_F4": {
+              "p50_s": 0.06690759211778641,
+              "p95_s": 0.07453734613955021,
+              "min_s": 0.060011062771081924,
+              "max_s": 0.10113944858312607,
+              "n_iters": 500,
+              "p95_ratio_vs_frozen_p95": 8.268960814478609,
+              "p50_ratio_vs_frozen_p50": 8.782746659409803
+            }
+          },
+          "memory": {
+            "frozen": {
+              "params_bytes": 410383692,
+              "front_end_params_bytes": 2964480,
+              "workspace_bytes": 0,
+              "activations_bytes": 4854528,
+              "peak_memory_bytes": 415238220
+            },
+            "packed": {
+              "merge_mode": "merged",
+              "params_bytes": 1790874012,
+              "backbone_nonproj_bytes": 70313292,
+              "merged_weight_copies_bytes": 1700352000,
+              "projection_numel": 85017600,
+              "front_end_params_bytes": 2964480,
+              "adapters_bytes": 4423680,
+              "registers_bytes": 15360,
+              "heads_bytes": 15769680,
+              "workspace_bytes": 1255193,
+              "metadata_gather_bytes": 44825,
+              "max_gather_bytes": 1210368,
+              "adapter_cache_bytes": 0,
+              "activations_bytes": 8464560,
+              "peak_memory_bytes": 1800593765
+            },
+            "ratios_vs_frozen": {
+              "params_ratio": 4.363901507080355,
+              "activation_ratio": 1.743642224331593,
+              "peak_memory_ratio": 4.336291021091459
+            }
+          },
+          "N_packed": 217,
+          "contention": {
+            "before": {
+              "timestamp": "2026-12-17T15:31:24",
+              "gpus": [
+                {
+                  "index": 0,
+                  "util_pct": 24.0,
+                  "mem_mib": 23619.0
+                },
+                {
+                  "index": 1,
+                  "util_pct": 26.0,
+                  "mem_mib": 36995.0
+                },
+                {
+                  "index": 2,
+                  "util_pct": 100.0,
+                  "mem_mib": 36963.0
+                },
+                {
+                  "index": 3,
+                  "util_pct": 18.0,
+                  "mem_mib": 36913.0
+                },
+                {
+                  "index": 4,
+                  "util_pct": 100.0,
+                  "mem_mib": 23600.0
+                },
+                {
+                  "index": 5,
+                  "util_pct": 95.0,
+                  "mem_mib": 17008.0
+                },
+                {
+                  "index": 6,
+                  "util_pct": 0.0,
+                  "mem_mib": 2806.0
+                },
+                {
+                  "index": 7,
+                  "util_pct": 71.0,
+                  "mem_mib": 30789.0
+                }
+              ],
+              "processes": [
+                {
+                  "pid": 500156,
+                  "mem_mib": 16202.0
+                },
+                {
+                  "pid": 513831,
+                  "mem_mib": 7305.0
+                },
+                {
+                  "pid": 1332140,
+                  "mem_mib": 1928.0
+                },
+                {
+                  "pid": 1343527,
+                  "mem_mib": 25220.0
+                },
+                {
+                  "pid": 1377415,
+                  "mem_mib": 7749.0
+                },
+                {
+                  "pid": 1376256,
+                  "mem_mib": 2042.0
+                },
+                {
+                  "pid": 3883079,
+                  "mem_mib": 1928.0
+                },
+                {
+                  "pid": 3890342,
+                  "mem_mib": 25220.0
+                },
+                {
+                  "pid": 3912613,
+                  "mem_mib": 7717.0
+                },
+                {
+                  "pid": 3912077,
+                  "mem_mib": 2042.0
+                },
+                {
+                  "pid": 137648,
+                  "mem_mib": 1928.0
+                },
+                {
+                  "pid": 147993,
+                  "mem_mib": 25220.0
+                },
+                {
+                  "pid": 185226,
+                  "mem_mib": 7667.0
+                },
+                {
+                  "pid": 182508,
+                  "mem_mib": 2042.0
+                },
+                {
+                  "pid": 1198170,
+                  "mem_mib": 16202.0
+                },
+                {
+                  "pid": 1208222,
+                  "mem_mib": 7348.0
+                },
+                {
+                  "pid": 1121900,
+                  "mem_mib": 16996.0
+                },
+                {
+                  "pid": 1412787,
+                  "mem_mib": 2796.0
+                },
+                {
+                  "pid": 1523604,
+                  "mem_mib": 15248.0
+                },
+                {
+                  "pid": 115438,
+                  "mem_mib": 15526.0
+                }
+              ],
+              "other_process_pids": [
+                115438,
+                137648,
+                147993,
+                182508,
+                185226,
+                500156,
+                513831,
+                1121900,
+                1198170,
+                1208222,
+                1332140,
+                1343527,
+                1376256,
+                1377415,
+                1523604,
+                3883079,
+                3890342,
+                3912077,
+                3912613
+              ]
+            },
+            "after": {
+              "timestamp": "2026-12-17T15:33:20",
+              "gpus": [
+                {
+                  "index": 0,
+                  "util_pct": 29.0,
+                  "mem_mib": 23619.0
+                },
+                {
+                  "index": 1,
+                  "util_pct": 100.0,
+                  "mem_mib": 36995.0
+                },
+                {
+                  "index": 2,
+                  "util_pct": 100.0,
+                  "mem_mib": 36963.0
+                },
+                {
+                  "index": 3,
+                  "util_pct": 19.0,
+                  "mem_mib": 36913.0
+                },
+                {
+                  "index": 4,
+                  "util_pct": 37.0,
+                  "mem_mib": 23600.0
+                },
+                {
+                  "index": 5,
+                  "util_pct": 97.0,
+                  "mem_mib": 17008.0
+                },
+                {
+                  "index": 6,
+                  "util_pct": 15.0,
+                  "mem_mib": 2806.0
+                },
+                {
+                  "index": 7,
+                  "util_pct": 98.0,
+                  "mem_mib": 30789.0
+                }
+              ],
+              "processes": [
+                {
+                  "pid": 500156,
+                  "mem_mib": 16202.0
+                },
+                {
+                  "pid": 513831,
+                  "mem_mib": 7305.0
+                },
+                {
+                  "pid": 1332140,
+                  "mem_mib": 1928.0
+                },
+                {
+                  "pid": 1343527,
+                  "mem_mib": 25220.0
+                },
+                {
+                  "pid": 1377415,
+                  "mem_mib": 7749.0
+                },
+                {
+                  "pid": 1376256,
+                  "mem_mib": 2042.0
+                },
+                {
+                  "pid": 3883079,
+                  "mem_mib": 1928.0
+                },
+                {
+                  "pid": 3890342,
+                  "mem_mib": 25220.0
+                },
+                {
+                  "pid": 3912613,
+                  "mem_mib": 7717.0
+                },
+                {
+                  "pid": 3912077,
+                  "mem_mib": 2042.0
+                },
+                {
+                  "pid": 137648,
+                  "mem_mib": 1928.0
+                },
+                {
+                  "pid": 147993,
+                  "mem_mib": 25220.0
+                },
+                {
+                  "pid": 185226,
+                  "mem_mib": 7667.0
+                },
+                {
+                  "pid": 182508,
+                  "mem_mib": 2042.0
+                },
+                {
+                  "pid": 1198170,
+                  "mem_mib": 16202.0
+                },
+                {
+                  "pid": 1208222,
+                  "mem_mib": 7348.0
+                },
+                {
+                  "pid": 1121900,
+                  "mem_mib": 16996.0
+                },
+                {
+                  "pid": 1412787,
+                  "mem_mib": 2796.0
+                },
+                {
+                  "pid": 1523604,
+                  "mem_mib": 15248.0
+                },
+                {
+                  "pid": 115438,
+                  "mem_mib": 15526.0
+                }
+              ],
+              "other_process_pids": [
+                115438,
+                137648,
+                147993,
+                182508,
+                185226,
+                500156,
+                513831,
+                1121900,
+                1198170,
+                1208222,
+                1332140,
+                1343527,
+                1376256,
+                1377415,
+                1523604,
+                3883079,
+                3890342,
+                3912077,
+                3912613
+              ]
+            }
+          },
+          "device": "cuda:0"
+        },
+        "8": {
+          "F": 8,
+          "arms": {
+            "frozen": {
+              "p50_s": 0.007613731548190117,
+              "p95_s": 0.009107140824198723,
+              "min_s": 0.006883623078465462,
+              "max_s": 0.013177134096622467,
+              "n_iters": 500,
+              "p95_ratio_vs_frozen_p95": 1.0,
+              "p50_ratio_vs_frozen_p50": 1.0
+            },
+            "packed_F0": {
+              "p50_s": 0.06515773199498653,
+              "p95_s": 0.07415183447301388,
+              "min_s": 0.05909542553126812,
+              "max_s": 0.08093307912349701,
+              "n_iters": 500,
+              "p95_ratio_vs_frozen_p95": 8.142164034181167,
+              "p50_ratio_vs_frozen_p50": 8.557923481091919
+            },
+            "packed_random_F8": {
+              "p50_s": 0.06708765216171741,
+              "p95_s": 0.07672861590981483,
+              "min_s": 0.06075301207602024,
+              "max_s": 0.08370921947062016,
+              "n_iters": 500,
+              "p95_ratio_vs_frozen_p95": 8.425104804126676,
+              "p50_ratio_vs_frozen_p50": 8.811402363886211
+            },
+            "packed_clustered_F8": {
+              "p50_s": 0.06769488379359245,
+              "p95_s": 0.0764927864074707,
+              "min_s": 0.06027200445532799,
+              "max_s": 0.08727437816560268,
+              "n_iters": 500,
+              "p95_ratio_vs_frozen_p95": 8.399209794167293,
+              "p50_ratio_vs_frozen_p50": 8.891157163228904
+            }
+          },
+          "memory": {
+            "frozen": {
+              "params_bytes": 410383692,
+              "front_end_params_bytes": 2964480,
+              "workspace_bytes": 0,
+              "activations_bytes": 4854528,
+              "peak_memory_bytes": 415238220
+            },
+            "packed": {
+              "merge_mode": "merged",
+              "params_bytes": 1790874012,
+              "backbone_nonproj_bytes": 70313292,
+              "merged_weight_copies_bytes": 1700352000,
+              "projection_numel": 85017600,
+              "front_end_params_bytes": 2964480,
+              "adapters_bytes": 4423680,
+              "registers_bytes": 15360,
+              "heads_bytes": 15769680,
+              "workspace_bytes": 1255593,
+              "metadata_gather_bytes": 45225,
+              "max_gather_bytes": 1210368,
+              "adapter_cache_bytes": 0,
+              "activations_bytes": 8906928,
+              "peak_memory_bytes": 1801036533
+            },
+            "ratios_vs_frozen": {
+              "params_ratio": 4.363901507080355,
+              "activation_ratio": 1.8347670463534251,
+              "peak_memory_ratio": 4.337357319853649
+            }
+          },
+          "N_packed": 233,
+          "contention": {
+            "before": {
+              "timestamp": "2026-12-17T15:33:20",
+              "gpus": [
+                {
+                  "index": 0,
+                  "util_pct": 29.0,
+                  "mem_mib": 23619.0
+                },
+                {
+                  "index": 1,
+                  "util_pct": 100.0,
+                  "mem_mib": 36995.0
+                },
+                {
+                  "index": 2,
+                  "util_pct": 100.0,
+                  "mem_mib": 36963.0
+                },
+                {
+                  "index": 3,
+                  "util_pct": 1.0,
+                  "mem_mib": 36913.0
+                },
+                {
+                  "index": 4,
+                  "util_pct": 37.0,
+                  "mem_mib": 23600.0
+                },
+                {
+                  "index": 5,
+                  "util_pct": 95.0,
+                  "mem_mib": 17008.0
+                },
+                {
+                  "index": 6,
+                  "util_pct": 0.0,
+                  "mem_mib": 2806.0
+                },
+                {
+                  "index": 7,
+                  "util_pct": 100.0,
+                  "mem_mib": 30789.0
+                }
+              ],
+              "processes": [
+                {
+                  "pid": 500156,
+                  "mem_mib": 16202.0
+                },
+                {
+                  "pid": 513831,
+                  "mem_mib": 7305.0
+                },
+                {
+                  "pid": 1332140,
+                  "mem_mib": 1928.0
+                },
+                {
+                  "pid": 1343527,
+                  "mem_mib": 25220.0
+                },
+                {
+                  "pid": 1377415,
+                  "mem_mib": 7749.0
+                },
+                {
+                  "pid": 1376256,
+                  "mem_mib": 2042.0
+                },
+                {
+                  "pid": 3883079,
+                  "mem_mib": 1928.0
+                },
+                {
+                  "pid": 3890342,
+                  "mem_mib": 25220.0
+                },
+                {
+                  "pid": 3912613,
+                  "mem_mib": 7717.0
+                },
+                {
+                  "pid": 3912077,
+                  "mem_mib": 2042.0
+                },
+                {
+                  "pid": 137648,
+                  "mem_mib": 1928.0
+                },
+                {
+                  "pid": 147993,
+                  "mem_mib": 25220.0
+                },
+                {
+                  "pid": 185226,
+                  "mem_mib": 7667.0
+                },
+                {
+                  "pid": 182508,
+                  "mem_mib": 2042.0
+                },
+                {
+                  "pid": 1198170,
+                  "mem_mib": 16202.0
+                },
+                {
+                  "pid": 1208222,
+                  "mem_mib": 7348.0
+                },
+                {
+                  "pid": 1121900,
+                  "mem_mib": 16996.0
+                },
+                {
+                  "pid": 1412787,
+                  "mem_mib": 2796.0
+                },
+                {
+                  "pid": 1523604,
+                  "mem_mib": 15248.0
+                },
+                {
+                  "pid": 115438,
+                  "mem_mib": 15526.0
+                }
+              ],
+              "other_process_pids": [
+                115438,
+                137648,
+                147993,
+                182508,
+                185226,
+                500156,
+                513831,
+                1121900,
+                1198170,
+                1208222,
+                1332140,
+                1343527,
+                1376256,
+                1377415,
+                1523604,
+                3883079,
+                3890342,
+                3912077,
+                3912613
+              ]
+            },
+            "after": {
+              "timestamp": "2026-12-17T15:35:16",
+              "gpus": [
+                {
+                  "index": 0,
+                  "util_pct": 31.0,
+                  "mem_mib": 23619.0
+                },
+                {
+                  "index": 1,
+                  "util_pct": 100.0,
+                  "mem_mib": 36975.0
+                },
+                {
+                  "index": 2,
+                  "util_pct": 100.0,
+                  "mem_mib": 36943.0
+                },
+                {
+                  "index": 3,
+                  "util_pct": 100.0,
+                  "mem_mib": 36893.0
+                },
+                {
+                  "index": 4,
+                  "util_pct": 32.0,
+                  "mem_mib": 23600.0
+                },
+                {
+                  "index": 5,
+                  "util_pct": 98.0,
+                  "mem_mib": 17008.0
+                },
+                {
+                  "index": 6,
+                  "util_pct": 9.0,
+                  "mem_mib": 2806.0
+                },
+                {
+                  "index": 7,
+                  "util_pct": 99.0,
+                  "mem_mib": 30789.0
+                }
+              ],
+              "processes": [
+                {
+                  "pid": 500156,
+                  "mem_mib": 16202.0
+                },
+                {
+                  "pid": 513831,
+                  "mem_mib": 7305.0
+                },
+                {
+                  "pid": 1332140,
+                  "mem_mib": 1928.0
+                },
+                {
+                  "pid": 1343527,
+                  "mem_mib": 25220.0
+                },
+                {
+                  "pid": 1377415,
+                  "mem_mib": 7729.0
+                },
+                {
+                  "pid": 1376256,
+                  "mem_mib": 2042.0
+                },
+                {
+                  "pid": 3883079,
+                  "mem_mib": 1928.0
+                },
+                {
+                  "pid": 3890342,
+                  "mem_mib": 25220.0
+                },
+                {
+                  "pid": 3912613,
+                  "mem_mib": 7697.0
+                },
+                {
+                  "pid": 3912077,
+                  "mem_mib": 2042.0
+                },
+                {
+                  "pid": 137648,
+                  "mem_mib": 1928.0
+                },
+                {
+                  "pid": 147993,
+                  "mem_mib": 25220.0
+                },
+                {
+                  "pid": 185226,
+                  "mem_mib": 7647.0
+                },
+                {
+                  "pid": 182508,
+                  "mem_mib": 2042.0
+                },
+                {
+                  "pid": 1198170,
+                  "mem_mib": 16202.0
+                },
+                {
+                  "pid": 1208222,
+                  "mem_mib": 7348.0
+                },
+                {
+                  "pid": 1121900,
+                  "mem_mib": 16996.0
+                },
+                {
+                  "pid": 1412787,
+                  "mem_mib": 2796.0
+                },
+                {
+                  "pid": 1523604,
+                  "mem_mib": 15248.0
+                },
+                {
+                  "pid": 115438,
+                  "mem_mib": 15526.0
+                }
+              ],
+              "other_process_pids": [
+                115438,
+                137648,
+                147993,
+                182508,
+                185226,
+                500156,
+                513831,
+                1121900,
+                1198170,
+                1208222,
+                1332140,
+                1343527,
+                1376256,
+                1377415,
+                1523604,
+                3883079,
+                3890342,
+                3912077,
+                3912613
+              ]
+            }
+          },
+          "device": "cuda:0"
+        },
+        "16": {
+          "F": 16,
+          "arms": {
+            "frozen": {
+              "p50_s": 0.007500389590859413,
+              "p95_s": 0.008836889639496803,
+              "min_s": 0.006832676008343697,
+              "max_s": 0.013233965262770653,
+              "n_iters": 500,
+              "p95_ratio_vs_frozen_p95": 1.0,
+              "p50_ratio_vs_frozen_p50": 1.0
+            },
+            "packed_F0": {
+              "p50_s": 0.06386006996035576,
+              "p95_s": 0.07243440672755241,
+              "min_s": 0.05842898599803448,
+              "max_s": 0.08420389518141747,
+              "n_iters": 500,
+              "p95_ratio_vs_frozen_p95": 8.196821470283409,
+              "p50_ratio_vs_frozen_p50": 8.514233719029855
+            },
+            "packed_random_F16": {
+              "p50_s": 0.06619766727089882,
+              "p95_s": 0.0746461246162653,
+              "min_s": 0.05990215577185154,
+              "max_s": 0.08204829134047031,
+              "n_iters": 500,
+              "p95_ratio_vs_frozen_p95": 8.447103863629993,
+              "p50_ratio_vs_frozen_p50": 8.825897170937987
+            },
+            "packed_clustered_F16": {
+              "p50_s": 0.06617404706776142,
+              "p95_s": 0.07524496875703335,
+              "min_s": 0.059914108365774155,
+              "max_s": 0.08698277920484543,
+              "n_iters": 500,
+              "p95_ratio_vs_frozen_p95": 8.514870257146043,
+              "p50_ratio_vs_frozen_p50": 8.822747974106107
+            }
+          },
+          "memory": {
+            "frozen": {
+              "params_bytes": 410383692,
+              "front_end_params_bytes": 2964480,
+              "workspace_bytes": 0,
+              "activations_bytes": 4854528,
+              "peak_memory_bytes": 415238220
+            },
+            "packed": {
+              "merge_mode": "merged",
+              "params_bytes": 1790874012,
+              "backbone_nonproj_bytes": 70313292,
+              "merged_weight_copies_bytes": 1700352000,
+              "projection_numel": 85017600,
+              "front_end_params_bytes": 2964480,
+              "adapters_bytes": 4423680,
+              "registers_bytes": 15360,
+              "heads_bytes": 15769680,
+              "workspace_bytes": 1256393,
+              "metadata_gather_bytes": 46025,
+              "max_gather_bytes": 1210368,
+              "adapter_cache_bytes": 0,
+              "activations_bytes": 9791664,
+              "peak_memory_bytes": 1801922069
+            },
+            "ratios_vs_frozen": {
+              "params_ratio": 4.363901507080355,
+              "activation_ratio": 2.017016690397089,
+              "peak_memory_ratio": 4.339489917378029
+            }
+          },
+          "N_packed": 265,
+          "contention": {
+            "before": {
+              "timestamp": "2026-12-17T15:35:16",
+              "gpus": [
+                {
+                  "index": 0,
+                  "util_pct": 5.0,
+                  "mem_mib": 23619.0
+                },
+                {
+                  "index": 1,
+                  "util_pct": 100.0,
+                  "mem_mib": 36975.0
+                },
+                {
+                  "index": 2,
+                  "util_pct": 100.0,
+                  "mem_mib": 36943.0
+                },
+                {
+                  "index": 3,
+                  "util_pct": 87.0,
+                  "mem_mib": 36893.0
+                },
+                {
+                  "index": 4,
+                  "util_pct": 19.0,
+                  "mem_mib": 23600.0
+                },
+                {
+                  "index": 5,
+                  "util_pct": 98.0,
+                  "mem_mib": 17008.0
+                },
+                {
+                  "index": 6,
+                  "util_pct": 0.0,
+                  "mem_mib": 2806.0
+                },
+                {
+                  "index": 7,
+                  "util_pct": 100.0,
+                  "mem_mib": 30789.0
+                }
+              ],
+              "processes": [
+                {
+                  "pid": 500156,
+                  "mem_mib": 16202.0
+                },
+                {
+                  "pid": 513831,
+                  "mem_mib": 7305.0
+                },
+                {
+                  "pid": 1332140,
+                  "mem_mib": 1928.0
+                },
+                {
+                  "pid": 1343527,
+                  "mem_mib": 25220.0
+                },
+                {
+                  "pid": 1377415,
+                  "mem_mib": 7729.0
+                },
+                {
+                  "pid": 1376256,
+                  "mem_mib": 2042.0
+                },
+                {
+                  "pid": 3883079,
+                  "mem_mib": 1928.0
+                },
+                {
+                  "pid": 3890342,
+                  "mem_mib": 25220.0
+                },
+                {
+                  "pid": 3912613,
+                  "mem_mib": 7697.0
+                },
+                {
+                  "pid": 3912077,
+                  "mem_mib": 2042.0
+                },
+                {
+                  "pid": 137648,
+                  "mem_mib": 1928.0
+                },
+                {
+                  "pid": 147993,
+                  "mem_mib": 25220.0
+                },
+                {
+                  "pid": 185226,
+                  "mem_mib": 7647.0
+                },
+                {
+                  "pid": 182508,
+                  "mem_mib": 2042.0
+                },
+                {
+                  "pid": 1198170,
+                  "mem_mib": 16202.0
+                },
+                {
+                  "pid": 1208222,
+                  "mem_mib": 7348.0
+                },
+                {
+                  "pid": 1121900,
+                  "mem_mib": 16996.0
+                },
+                {
+                  "pid": 1412787,
+                  "mem_mib": 2796.0
+                },
+                {
+                  "pid": 1523604,
+                  "mem_mib": 15248.0
+                },
+                {
+                  "pid": 115438,
+                  "mem_mib": 15526.0
+                }
+              ],
+              "other_process_pids": [
+                115438,
+                137648,
+                147993,
+                182508,
+                185226,
+                500156,
+                513831,
+                1121900,
+                1198170,
+                1208222,
+                1332140,
+                1343527,
+                1376256,
+                1377415,
+                1523604,
+                3883079,
+                3890342,
+                3912077,
+                3912613
+              ]
+            },
+            "after": {
+              "timestamp": "2026-12-17T15:37:11",
+              "gpus": [
+                {
+                  "index": 0,
+                  "util_pct": 21.0,
+                  "mem_mib": 23619.0
+                },
+                {
+                  "index": 1,
+                  "util_pct": 19.0,
+                  "mem_mib": 36975.0
+                },
+                {
+                  "index": 2,
+                  "util_pct": 23.0,
+                  "mem_mib": 36943.0
+                },
+                {
+                  "index": 3,
+                  "util_pct": 94.0,
+                  "mem_mib": 36913.0
+                },
+                {
+                  "index": 4,
+                  "util_pct": 81.0,
+                  "mem_mib": 23600.0
+                },
+                {
+                  "index": 5,
+                  "util_pct": 95.0,
+                  "mem_mib": 17008.0
+                },
+                {
+                  "index": 6,
+                  "util_pct": 0.0,
+                  "mem_mib": 2808.0
+                },
+                {
+                  "index": 7,
+                  "util_pct": 100.0,
+                  "mem_mib": 30789.0
+                }
+              ],
+              "processes": [
+                {
+                  "pid": 500156,
+                  "mem_mib": 16202.0
+                },
+                {
+                  "pid": 513831,
+                  "mem_mib": 7305.0
+                },
+                {
+                  "pid": 1332140,
+                  "mem_mib": 1928.0
+                },
+                {
+                  "pid": 1343527,
+                  "mem_mib": 25220.0
+                },
+                {
+                  "pid": 1377415,
+                  "mem_mib": 7729.0
+                },
+                {
+                  "pid": 1376256,
+                  "mem_mib": 2042.0
+                },
+                {
+                  "pid": 3883079,
+                  "mem_mib": 1928.0
+                },
+                {
+                  "pid": 3890342,
+                  "mem_mib": 25220.0
+                },
+                {
+                  "pid": 3912613,
+                  "mem_mib": 7697.0
+                },
+                {
+                  "pid": 3912077,
+                  "mem_mib": 2042.0
+                },
+                {
+                  "pid": 137648,
+                  "mem_mib": 1928.0
+                },
+                {
+                  "pid": 147993,
+                  "mem_mib": 25220.0
+                },
+                {
+                  "pid": 185226,
+                  "mem_mib": 7667.0
+                },
+                {
+                  "pid": 182508,
+                  "mem_mib": 2042.0
+                },
+                {
+                  "pid": 1198170,
+                  "mem_mib": 16202.0
+                },
+                {
+                  "pid": 1208222,
+                  "mem_mib": 7348.0
+                },
+                {
+                  "pid": 1121900,
+                  "mem_mib": 16996.0
+                },
+                {
+                  "pid": 1412787,
+                  "mem_mib": 2798.0
+                },
+                {
+                  "pid": 1523604,
+                  "mem_mib": 15248.0
+                },
+                {
+                  "pid": 115438,
+                  "mem_mib": 15526.0
+                }
+              ],
+              "other_process_pids": [
+                115438,
+                137648,
+                147993,
+                182508,
+                185226,
+                500156,
+                513831,
+                1121900,
+                1198170,
+                1208222,
+                1332140,
+                1343527,
+                1376256,
+                1377415,
+                1523604,
+                3883079,
+                3890342,
+                3912077,
+                3912613
+              ]
+            }
+          },
+          "device": "cuda:0"
+        }
+      },
+      "component_timers_F0": {
+        "reps": 5,
+        "median_s": {
+          "final_norm_s": 4.149042069911957e-05,
+          "front_end_s": 0.00017896294593811035,
+          "heads_s": 0.0015067923814058304,
+          "layers_s": 0.0560323353856802,
+          "pack_meta_s": 0.001782422885298729,
+          "packed_total_s": 0.05973205529153347,
+          "policy_s": 0.0029754936695098877,
+          "state_init_s": 0.0002973433583974838,
+          "total_s": 0.06277414970099926
+        },
+        "runs": [
+          {
+            "front_end_s": 0.0005202349275350571,
+            "policy_s": 0.0040498096495866776,
+            "pack_meta_s": 0.002225315198302269,
+            "state_init_s": 0.0003605131059885025,
+            "layers_s": 0.07308950833976269,
+            "final_norm_s": 5.1330775022506714e-05,
+            "heads_s": 0.0015534516423940659,
+            "packed_total_s": 0.07738856412470341,
+            "total_s": 0.08195860870182514
+          },
+          {
+            "front_end_s": 0.00021882541477680206,
+            "policy_s": 0.0029754936695098877,
+            "pack_meta_s": 0.001762503758072853,
+            "state_init_s": 0.0002973433583974838,
+            "layers_s": 0.052857592701911926,
+            "final_norm_s": 4.1659921407699585e-05,
+            "heads_s": 0.0014957524836063385,
+            "packed_total_s": 0.056536391377449036,
+            "total_s": 0.059730710461735725
+          },
+          {
+            "front_end_s": 0.0001643504947423935,
+            "policy_s": 0.0028777439147233963,
+            "pack_meta_s": 0.001782422885298729,
+            "state_init_s": 0.0002894122153520584,
+            "layers_s": 0.0560323353856802,
+            "final_norm_s": 4.149042069911957e-05,
+            "heads_s": 0.0015067923814058304,
+            "packed_total_s": 0.05973205529153347,
+            "total_s": 0.06277414970099926
+          },
+          {
+            "front_end_s": 0.00017896294593811035,
+            "policy_s": 0.003554588183760643,
+            "pack_meta_s": 0.0018452834337949753,
+            "state_init_s": 0.00032837316393852234,
+            "layers_s": 0.05872702784836292,
+            "final_norm_s": 3.9909034967422485e-05,
+            "heads_s": 0.0014692526310682297,
+            "packed_total_s": 0.062487177550792694,
+            "total_s": 0.06622072868049145
+          },
+          {
+            "front_end_s": 0.00015389174222946167,
+            "policy_s": 0.0028517935425043106,
+            "pack_meta_s": 0.001733493059873581,
+            "state_init_s": 0.0002906620502471924,
+            "layers_s": 0.0524863675236702,
+            "final_norm_s": 4.076026380062103e-05,
+            "heads_s": 0.0015153903514146805,
+            "packed_total_s": 0.05614362843334675,
+            "total_s": 0.05914931371808052
+          }
+        ]
+      }
+    },
+    "audio": {
+      "n_tokens": 496,
+      "policy_params": 49601,
+      "policy_params_bytes": 198404,
+      "policy_flops_estimate": 51298304,
+      "blocks": {
+        "0": {
+          "F": 0,
+          "arms": {
+            "frozen": {
+              "p50_s": 0.022533385083079338,
+              "p95_s": 0.029479900375008583,
+              "min_s": 0.01891350746154785,
+              "max_s": 0.07616349123418331,
+              "n_iters": 500,
+              "p95_ratio_vs_frozen_p95": 1.0,
+              "p50_ratio_vs_frozen_p50": 1.0
+            },
+            "packed_F0": {
+              "p50_s": 0.0993987787514925,
+              "p95_s": 0.11006911471486092,
+              "min_s": 0.09291563928127289,
+              "max_s": 0.13447721488773823,
+              "n_iters": 500,
+              "p95_ratio_vs_frozen_p95": 3.733700362439874,
+              "p50_ratio_vs_frozen_p50": 4.41117827547946
+            }
+          },
+          "memory": {
+            "frozen": {
+              "params_bytes": 361247168,
+              "front_end_params_bytes": 20988416,
+              "workspace_bytes": 0,
+              "activations_bytes": 19427328,
+              "peak_memory_bytes": 380674496
+            },
+            "packed": {
+              "merge_mode": "merged",
+              "params_bytes": 1741737488,
+              "backbone_nonproj_bytes": 21176768,
+              "merged_weight_copies_bytes": 1700352000,
+              "projection_numel": 85017600,
+              "front_end_params_bytes": 20988416,
+              "adapters_bytes": 4423680,
+              "registers_bytes": 15360,
+              "heads_bytes": 15769680,
+              "workspace_bytes": 3165493,
+              "metadata_gather_bytes": 111925,
+              "max_gather_bytes": 3053568,
+              "adapter_cache_bytes": 0,
+              "activations_bytes": 27231792,
+              "peak_memory_bytes": 1772134773
+            },
+            "ratios_vs_frozen": {
+              "params_ratio": 4.821456449452359,
+              "activation_ratio": 1.4017260634092346,
+              "peak_memory_ratio": 4.655249541592616
+            }
+          },
+          "N_packed": 501,
+          "contention": {
+            "before": {
+              "timestamp": "2026-12-17T15:37:14",
+              "gpus": [
+                {
+                  "index": 0,
+                  "util_pct": 54.0,
+                  "mem_mib": 23619.0
+                },
+                {
+                  "index": 1,
+                  "util_pct": 31.0,
+                  "mem_mib": 36975.0
+                },
+                {
+                  "index": 2,
+                  "util_pct": 99.0,
+                  "mem_mib": 36943.0
+                },
+                {
+                  "index": 3,
+                  "util_pct": 100.0,
+                  "mem_mib": 36913.0
+                },
+                {
+                  "index": 4,
+                  "util_pct": 6.0,
+                  "mem_mib": 23600.0
+                },
+                {
+                  "index": 5,
+                  "util_pct": 97.0,
+                  "mem_mib": 17008.0
+                },
+                {
+                  "index": 6,
+                  "util_pct": 2.0,
+                  "mem_mib": 2764.0
+                },
+                {
+                  "index": 7,
+                  "util_pct": 47.0,
+                  "mem_mib": 30789.0
+                }
+              ],
+              "processes": [
+                {
+                  "pid": 500156,
+                  "mem_mib": 16202.0
+                },
+                {
+                  "pid": 513831,
+                  "mem_mib": 7305.0
+                },
+                {
+                  "pid": 1332140,
+                  "mem_mib": 1928.0
+                },
+                {
+                  "pid": 1343527,
+                  "mem_mib": 25220.0
+                },
+                {
+                  "pid": 1377415,
+                  "mem_mib": 7729.0
+                },
+                {
+                  "pid": 1376256,
+                  "mem_mib": 2042.0
+                },
+                {
+                  "pid": 3883079,
+                  "mem_mib": 1928.0
+                },
+                {
+                  "pid": 3890342,
+                  "mem_mib": 25220.0
+                },
+                {
+                  "pid": 3912613,
+                  "mem_mib": 7697.0
+                },
+                {
+                  "pid": 3912077,
+                  "mem_mib": 2042.0
+                },
+                {
+                  "pid": 137648,
+                  "mem_mib": 1928.0
+                },
+                {
+                  "pid": 147993,
+                  "mem_mib": 25220.0
+                },
+                {
+                  "pid": 185226,
+                  "mem_mib": 7667.0
+                },
+                {
+                  "pid": 182508,
+                  "mem_mib": 2042.0
+                },
+                {
+                  "pid": 1198170,
+                  "mem_mib": 16202.0
+                },
+                {
+                  "pid": 1208222,
+                  "mem_mib": 7348.0
+                },
+                {
+                  "pid": 1121900,
+                  "mem_mib": 16996.0
+                },
+                {
+                  "pid": 1412787,
+                  "mem_mib": 2754.0
+                },
+                {
+                  "pid": 1523604,
+                  "mem_mib": 15248.0
+                },
+                {
+                  "pid": 115438,
+                  "mem_mib": 15526.0
+                }
+              ],
+              "other_process_pids": [
+                115438,
+                137648,
+                147993,
+                182508,
+                185226,
+                500156,
+                513831,
+                1121900,
+                1198170,
+                1208222,
+                1332140,
+                1343527,
+                1376256,
+                1377415,
+                1523604,
+                3883079,
+                3890342,
+                3912077,
+                3912613
+              ]
+            },
+            "after": {
+              "timestamp": "2026-12-17T15:38:23",
+              "gpus": [
+                {
+                  "index": 0,
+                  "util_pct": 4.0,
+                  "mem_mib": 23619.0
+                },
+                {
+                  "index": 1,
+                  "util_pct": 43.0,
+                  "mem_mib": 36975.0
+                },
+                {
+                  "index": 2,
+                  "util_pct": 100.0,
+                  "mem_mib": 36943.0
+                },
+                {
+                  "index": 3,
+                  "util_pct": 31.0,
+                  "mem_mib": 36913.0
+                },
+                {
+                  "index": 4,
+                  "util_pct": 30.0,
+                  "mem_mib": 23600.0
+                },
+                {
+                  "index": 5,
+                  "util_pct": 97.0,
+                  "mem_mib": 17008.0
+                },
+                {
+                  "index": 6,
+                  "util_pct": 15.0,
+                  "mem_mib": 2766.0
+                },
+                {
+                  "index": 7,
+                  "util_pct": 96.0,
+                  "mem_mib": 30789.0
+                }
+              ],
+              "processes": [
+                {
+                  "pid": 500156,
+                  "mem_mib": 16202.0
+                },
+                {
+                  "pid": 513831,
+                  "mem_mib": 7305.0
+                },
+                {
+                  "pid": 1332140,
+                  "mem_mib": 1928.0
+                },
+                {
+                  "pid": 1343527,
+                  "mem_mib": 25220.0
+                },
+                {
+                  "pid": 1377415,
+                  "mem_mib": 7729.0
+                },
+                {
+                  "pid": 1376256,
+                  "mem_mib": 2042.0
+                },
+                {
+                  "pid": 3883079,
+                  "mem_mib": 1928.0
+                },
+                {
+                  "pid": 3890342,
+                  "mem_mib": 25220.0
+                },
+                {
+                  "pid": 3912613,
+                  "mem_mib": 7697.0
+                },
+                {
+                  "pid": 3912077,
+                  "mem_mib": 2042.0
+                },
+                {
+                  "pid": 137648,
+                  "mem_mib": 1928.0
+                },
+                {
+                  "pid": 147993,
+                  "mem_mib": 25220.0
+                },
+                {
+                  "pid": 185226,
+                  "mem_mib": 7667.0
+                },
+                {
+                  "pid": 182508,
+                  "mem_mib": 2042.0
+                },
+                {
+                  "pid": 1198170,
+                  "mem_mib": 16202.0
+                },
+                {
+                  "pid": 1208222,
+                  "mem_mib": 7348.0
+                },
+                {
+                  "pid": 1121900,
+                  "mem_mib": 16996.0
+                },
+                {
+                  "pid": 1412787,
+                  "mem_mib": 2756.0
+                },
+                {
+                  "pid": 1523604,
+                  "mem_mib": 15248.0
+                },
+                {
+                  "pid": 115438,
+                  "mem_mib": 15526.0
+                }
+              ],
+              "other_process_pids": [
+                115438,
+                137648,
+                147993,
+                182508,
+                185226,
+                500156,
+                513831,
+                1121900,
+                1198170,
+                1208222,
+                1332140,
+                1343527,
+                1376256,
+                1377415,
+                1523604,
+                3883079,
+                3890342,
+                3912077,
+                3912613
+              ]
+            }
+          },
+          "device": "cuda:0"
+        },
+        "4": {
+          "F": 4,
+          "arms": {
+            "frozen": {
+              "p50_s": 0.022712092846632004,
+              "p95_s": 0.032376328483223915,
+              "min_s": 0.01850629225373268,
+              "max_s": 0.0735608171671629,
+              "n_iters": 500,
+              "p95_ratio_vs_frozen_p95": 1.0,
+              "p50_ratio_vs_frozen_p50": 1.0
+            },
+            "packed_F0": {
+              "p50_s": 0.10064564645290375,
+              "p95_s": 0.11227402091026306,
+              "min_s": 0.09264102764427662,
+              "max_s": 0.13460652716457844,
+              "n_iters": 500,
+              "p95_ratio_vs_frozen_p95": 3.4677811280682693,
+              "p50_ratio_vs_frozen_p50": 4.431368220116649
+            },
+            "packed_random_F4": {
+              "p50_s": 0.10229427739977837,
+              "p95_s": 0.11182466149330139,
+              "min_s": 0.09428070858120918,
+              "max_s": 0.1393774151802063,
+              "n_iters": 500,
+              "p95_ratio_vs_frozen_p95": 3.4539018700420074,
+              "p50_ratio_vs_frozen_p50": 4.503956464538127
+            },
+            "packed_clustered_F4": {
+              "p50_s": 0.10190573893487453,
+              "p95_s": 0.11093439534306526,
+              "min_s": 0.09358823113143444,
+              "max_s": 0.13294629752635956,
+              "n_iters": 500,
+              "p95_ratio_vs_frozen_p95": 3.426404430031247,
+              "p50_ratio_vs_frozen_p50": 4.486849345985578
+            }
+          },
+          "memory": {
+            "frozen": {
+              "params_bytes": 361247168,
+              "front_end_params_bytes": 20988416,
+              "workspace_bytes": 0,
+              "activations_bytes": 19427328,
+              "peak_memory_bytes": 380674496
+            },
+            "packed": {
+              "merge_mode": "merged",
+              "params_bytes": 1741737488,
+              "backbone_nonproj_bytes": 21176768,
+              "merged_weight_copies_bytes": 1700352000,
+              "projection_numel": 85017600,
+              "front_end_params_bytes": 20988416,
+              "adapters_bytes": 4423680,
+              "registers_bytes": 15360,
+              "heads_bytes": 15769680,
+              "workspace_bytes": 3165893,
+              "metadata_gather_bytes": 112325,
+              "max_gather_bytes": 3053568,
+              "adapter_cache_bytes": 0,
+              "activations_bytes": 27674160,
+              "peak_memory_bytes": 1772577541
+            },
+            "ratios_vs_frozen": {
+              "params_ratio": 4.821456449452359,
+              "activation_ratio": 1.4244964618912082,
+              "peak_memory_ratio": 4.656412656024112
+            }
+          },
+          "N_packed": 517,
+          "contention": {
+            "before": {
+              "timestamp": "2026-12-17T15:38:23",
+              "gpus": [
+                {
+                  "index": 0,
+                  "util_pct": 4.0,
+                  "mem_mib": 23619.0
+                },
+                {
+                  "index": 1,
+                  "util_pct": 43.0,
+                  "mem_mib": 36975.0
+                },
+                {
+                  "index": 2,
+                  "util_pct": 100.0,
+                  "mem_mib": 36943.0
+                },
+                {
+                  "index": 3,
+                  "util_pct": 4.0,
+                  "mem_mib": 36913.0
+                },
+                {
+                  "index": 4,
+                  "util_pct": 50.0,
+                  "mem_mib": 23600.0
+                },
+                {
+                  "index": 5,
+                  "util_pct": 96.0,
+                  "mem_mib": 17008.0
+                },
+                {
+                  "index": 6,
+                  "util_pct": 0.0,
+                  "mem_mib": 2766.0
+                },
+                {
+                  "index": 7,
+                  "util_pct": 100.0,
+                  "mem_mib": 30789.0
+                }
+              ],
+              "processes": [
+                {
+                  "pid": 500156,
+                  "mem_mib": 16202.0
+                },
+                {
+                  "pid": 513831,
+                  "mem_mib": 7305.0
+                },
+                {
+                  "pid": 1332140,
+                  "mem_mib": 1928.0
+                },
+                {
+                  "pid": 1343527,
+                  "mem_mib": 25220.0
+                },
+                {
+                  "pid": 1377415,
+                  "mem_mib": 7729.0
+                },
+                {
+                  "pid": 1376256,
+                  "mem_mib": 2042.0
+                },
+                {
+                  "pid": 3883079,
+                  "mem_mib": 1928.0
+                },
+                {
+                  "pid": 3890342,
+                  "mem_mib": 25220.0
+                },
+                {
+                  "pid": 3912613,
+                  "mem_mib": 7697.0
+                },
+                {
+                  "pid": 3912077,
+                  "mem_mib": 2042.0
+                },
+                {
+                  "pid": 137648,
+                  "mem_mib": 1928.0
+                },
+                {
+                  "pid": 147993,
+                  "mem_mib": 25220.0
+                },
+                {
+                  "pid": 185226,
+                  "mem_mib": 7667.0
+                },
+                {
+                  "pid": 182508,
+                  "mem_mib": 2042.0
+                },
+                {
+                  "pid": 1198170,
+                  "mem_mib": 16202.0
+                },
+                {
+                  "pid": 1208222,
+                  "mem_mib": 7348.0
+                },
+                {
+                  "pid": 1121900,
+                  "mem_mib": 16996.0
+                },
+                {
+                  "pid": 1412787,
+                  "mem_mib": 2756.0
+                },
+                {
+                  "pid": 1523604,
+                  "mem_mib": 15248.0
+                },
+                {
+                  "pid": 115438,
+                  "mem_mib": 15526.0
+                }
+              ],
+              "other_process_pids": [
+                115438,
+                137648,
+                147993,
+                182508,
+                185226,
+                500156,
+                513831,
+                1121900,
+                1198170,
+                1208222,
+                1332140,
+                1343527,
+                1376256,
+                1377415,
+                1523604,
+                3883079,
+                3890342,
+                3912077,
+                3912613
+              ]
+            },
+            "after": {
+              "timestamp": "2026-12-17T15:41:25",
+              "gpus": [
+                {
+                  "index": 0,
+                  "util_pct": 38.0,
+                  "mem_mib": 23619.0
+                },
+                {
+                  "index": 1,
+                  "util_pct": 100.0,
+                  "mem_mib": 36975.0
+                },
+                {
+                  "index": 2,
+                  "util_pct": 100.0,
+                  "mem_mib": 36943.0
+                },
+                {
+                  "index": 3,
+                  "util_pct": 5.0,
+                  "mem_mib": 36913.0
+                },
+                {
+                  "index": 4,
+                  "util_pct": 53.0,
+                  "mem_mib": 23600.0
+                },
+                {
+                  "index": 5,
+                  "util_pct": 0.0,
+                  "mem_mib": 4.0
+                },
+                {
+                  "index": 6,
+                  "util_pct": 2.0,
+                  "mem_mib": 2766.0
+                },
+                {
+                  "index": 7,
+                  "util_pct": 67.0,
+                  "mem_mib": 30789.0
+                }
+              ],
+              "processes": [
+                {
+                  "pid": 500156,
+                  "mem_mib": 16202.0
+                },
+                {
+                  "pid": 513831,
+                  "mem_mib": 7305.0
+                },
+                {
+                  "pid": 1332140,
+                  "mem_mib": 1928.0
+                },
+                {
+                  "pid": 1343527,
+                  "mem_mib": 25220.0
+                },
+                {
+                  "pid": 1377415,
+                  "mem_mib": 7729.0
+                },
+                {
+                  "pid": 1376256,
+                  "mem_mib": 2042.0
+                },
+                {
+                  "pid": 3883079,
+                  "mem_mib": 1928.0
+                },
+                {
+                  "pid": 3890342,
+                  "mem_mib": 25220.0
+                },
+                {
+                  "pid": 3912613,
+                  "mem_mib": 7697.0
+                },
+                {
+                  "pid": 3912077,
+                  "mem_mib": 2042.0
+                },
+                {
+                  "pid": 137648,
+                  "mem_mib": 1928.0
+                },
+                {
+                  "pid": 147993,
+                  "mem_mib": 25220.0
+                },
+                {
+                  "pid": 185226,
+                  "mem_mib": 7667.0
+                },
+                {
+                  "pid": 182508,
+                  "mem_mib": 2042.0
+                },
+                {
+                  "pid": 1198170,
+                  "mem_mib": 16202.0
+                },
+                {
+                  "pid": 1208222,
+                  "mem_mib": 7348.0
+                },
+                {
+                  "pid": 1412787,
+                  "mem_mib": 2756.0
+                },
+                {
+                  "pid": 1523604,
+                  "mem_mib": 15248.0
+                },
+                {
+                  "pid": 115438,
+                  "mem_mib": 15526.0
+                }
+              ],
+              "other_process_pids": [
+                115438,
+                137648,
+                147993,
+                182508,
+                185226,
+                500156,
+                513831,
+                1198170,
+                1208222,
+                1332140,
+                1343527,
+                1376256,
+                1377415,
+                1523604,
+                3883079,
+                3890342,
+                3912077,
+                3912613
+              ]
+            }
+          },
+          "device": "cuda:0"
+        },
+        "8": {
+          "F": 8,
+          "arms": {
+            "frozen": {
+              "p50_s": 0.021582376211881638,
+              "p95_s": 0.029285134747624397,
+              "min_s": 0.018511401489377022,
+              "max_s": 0.12471136637032032,
+              "n_iters": 500,
+              "p95_ratio_vs_frozen_p95": 1.0,
+              "p50_ratio_vs_frozen_p50": 1.0
+            },
+            "packed_F0": {
+              "p50_s": 0.09897642768919468,
+              "p95_s": 0.10781111381947994,
+              "min_s": 0.09278074093163013,
+              "max_s": 0.12091288343071938,
+              "n_iters": 500,
+              "p95_ratio_vs_frozen_p95": 3.681427958197309,
+              "p50_ratio_vs_frozen_p50": 4.585983800741351
+            },
+            "packed_random_F8": {
+              "p50_s": 0.10170891880989075,
+              "p95_s": 0.1106606051325798,
+              "min_s": 0.09494263678789139,
+              "max_s": 0.13455389998853207,
+              "n_iters": 500,
+              "p95_ratio_vs_frozen_p95": 3.7787295870836504,
+              "p50_ratio_vs_frozen_p50": 4.712591320407872
+            },
+            "packed_clustered_F8": {
+              "p50_s": 0.10162051767110825,
+              "p95_s": 0.11024356633424759,
+              "min_s": 0.0939590372145176,
+              "max_s": 0.1253023911267519,
+              "n_iters": 500,
+              "p95_ratio_vs_frozen_p95": 3.764488956062957,
+              "p50_ratio_vs_frozen_p50": 4.70849533311182
+            }
+          },
+          "memory": {
+            "frozen": {
+              "params_bytes": 361247168,
+              "front_end_params_bytes": 20988416,
+              "workspace_bytes": 0,
+              "activations_bytes": 19427328,
+              "peak_memory_bytes": 380674496
+            },
+            "packed": {
+              "merge_mode": "merged",
+              "params_bytes": 1741737488,
+              "backbone_nonproj_bytes": 21176768,
+              "merged_weight_copies_bytes": 1700352000,
+              "projection_numel": 85017600,
+              "front_end_params_bytes": 20988416,
+              "adapters_bytes": 4423680,
+              "registers_bytes": 15360,
+              "heads_bytes": 15769680,
+              "workspace_bytes": 3166293,
+              "metadata_gather_bytes": 112725,
+              "max_gather_bytes": 3053568,
+              "adapter_cache_bytes": 0,
+              "activations_bytes": 28116528,
+              "peak_memory_bytes": 1773020309
+            },
+            "ratios_vs_frozen": {
+              "params_ratio": 4.821456449452359,
+              "activation_ratio": 1.4472668603731815,
+              "peak_memory_ratio": 4.657575770455607
+            }
+          },
+          "N_packed": 533,
+          "contention": {
+            "before": {
+              "timestamp": "2026-12-17T15:41:25",
+              "gpus": [
+                {
+                  "index": 0,
+                  "util_pct": 3.0,
+                  "mem_mib": 23619.0
+                },
+                {
+                  "index": 1,
+                  "util_pct": 100.0,
+                  "mem_mib": 36975.0
+                },
+                {
+                  "index": 2,
+                  "util_pct": 100.0,
+                  "mem_mib": 36943.0
+                },
+                {
+                  "index": 3,
+                  "util_pct": 57.0,
+                  "mem_mib": 36913.0
+                },
+                {
+                  "index": 4,
+                  "util_pct": 53.0,
+                  "mem_mib": 23600.0
+                },
+                {
+                  "index": 5,
+                  "util_pct": 0.0,
+                  "mem_mib": 4.0
+                },
+                {
+                  "index": 6,
+                  "util_pct": 0.0,
+                  "mem_mib": 2766.0
+                },
+                {
+                  "index": 7,
+                  "util_pct": 99.0,
+                  "mem_mib": 30789.0
+                }
+              ],
+              "processes": [
+                {
+                  "pid": 500156,
+                  "mem_mib": 16202.0
+                },
+                {
+                  "pid": 513831,
+                  "mem_mib": 7305.0
+                },
+                {
+                  "pid": 1332140,
+                  "mem_mib": 1928.0
+                },
+                {
+                  "pid": 1343527,
+                  "mem_mib": 25220.0
+                },
+                {
+                  "pid": 1377415,
+                  "mem_mib": 7729.0
+                },
+                {
+                  "pid": 1376256,
+                  "mem_mib": 2042.0
+                },
+                {
+                  "pid": 3883079,
+                  "mem_mib": 1928.0
+                },
+                {
+                  "pid": 3890342,
+                  "mem_mib": 25220.0
+                },
+                {
+                  "pid": 3912613,
+                  "mem_mib": 7697.0
+                },
+                {
+                  "pid": 3912077,
+                  "mem_mib": 2042.0
+                },
+                {
+                  "pid": 137648,
+                  "mem_mib": 1928.0
+                },
+                {
+                  "pid": 147993,
+                  "mem_mib": 25220.0
+                },
+                {
+                  "pid": 185226,
+                  "mem_mib": 7667.0
+                },
+                {
+                  "pid": 182508,
+                  "mem_mib": 2042.0
+                },
+                {
+                  "pid": 1198170,
+                  "mem_mib": 16202.0
+                },
+                {
+                  "pid": 1208222,
+                  "mem_mib": 7348.0
+                },
+                {
+                  "pid": 1412787,
+                  "mem_mib": 2756.0
+                },
+                {
+                  "pid": 1523604,
+                  "mem_mib": 15248.0
+                },
+                {
+                  "pid": 115438,
+                  "mem_mib": 15526.0
+                }
+              ],
+              "other_process_pids": [
+                115438,
+                137648,
+                147993,
+                182508,
+                185226,
+                500156,
+                513831,
+                1198170,
+                1208222,
+                1332140,
+                1343527,
+                1376256,
+                1377415,
+                1523604,
+                3883079,
+                3890342,
+                3912077,
+                3912613
+              ]
+            },
+            "after": {
+              "timestamp": "2026-12-17T15:44:26",
+              "gpus": [
+                {
+                  "index": 0,
+                  "util_pct": 70.0,
+                  "mem_mib": 23621.0
+                },
+                {
+                  "index": 1,
+                  "util_pct": 2.0,
+                  "mem_mib": 36975.0
+                },
+                {
+                  "index": 2,
+                  "util_pct": 32.0,
+                  "mem_mib": 36963.0
+                },
+                {
+                  "index": 3,
+                  "util_pct": 15.0,
+                  "mem_mib": 36913.0
+                },
+                {
+                  "index": 4,
+                  "util_pct": 31.0,
+                  "mem_mib": 23600.0
+                },
+                {
+                  "index": 5,
+                  "util_pct": 0.0,
+                  "mem_mib": 4.0
+                },
+                {
+                  "index": 6,
+                  "util_pct": 15.0,
+                  "mem_mib": 2766.0
+                },
+                {
+                  "index": 7,
+                  "util_pct": 100.0,
+                  "mem_mib": 30789.0
+                }
+              ],
+              "processes": [
+                {
+                  "pid": 500156,
+                  "mem_mib": 16202.0
+                },
+                {
+                  "pid": 513831,
+                  "mem_mib": 7307.0
+                },
+                {
+                  "pid": 1332140,
+                  "mem_mib": 1928.0
+                },
+                {
+                  "pid": 1343527,
+                  "mem_mib": 25220.0
+                },
+                {
+                  "pid": 1377415,
+                  "mem_mib": 7729.0
+                },
+                {
+                  "pid": 1376256,
+                  "mem_mib": 2042.0
+                },
+                {
+                  "pid": 3883079,
+                  "mem_mib": 1928.0
+                },
+                {
+                  "pid": 3890342,
+                  "mem_mib": 25220.0
+                },
+                {
+                  "pid": 3912613,
+                  "mem_mib": 7717.0
+                },
+                {
+                  "pid": 3912077,
+                  "mem_mib": 2042.0
+                },
+                {
+                  "pid": 137648,
+                  "mem_mib": 1928.0
+                },
+                {
+                  "pid": 147993,
+                  "mem_mib": 25220.0
+                },
+                {
+                  "pid": 185226,
+                  "mem_mib": 7667.0
+                },
+                {
+                  "pid": 182508,
+                  "mem_mib": 2042.0
+                },
+                {
+                  "pid": 1198170,
+                  "mem_mib": 16202.0
+                },
+                {
+                  "pid": 1208222,
+                  "mem_mib": 7348.0
+                },
+                {
+                  "pid": 1412787,
+                  "mem_mib": 2756.0
+                },
+                {
+                  "pid": 1523604,
+                  "mem_mib": 15248.0
+                },
+                {
+                  "pid": 115438,
+                  "mem_mib": 15526.0
+                }
+              ],
+              "other_process_pids": [
+                115438,
+                137648,
+                147993,
+                182508,
+                185226,
+                500156,
+                513831,
+                1198170,
+                1208222,
+                1332140,
+                1343527,
+                1376256,
+                1377415,
+                1523604,
+                3883079,
+                3890342,
+                3912077,
+                3912613
+              ]
+            }
+          },
+          "device": "cuda:0"
+        },
+        "16": {
+          "F": 16,
+          "arms": {
+            "frozen": {
+              "p50_s": 0.021810226142406464,
+              "p95_s": 0.02879360131919384,
+              "min_s": 0.018475119024515152,
+              "max_s": 0.11975191161036491,
+              "n_iters": 500,
+              "p95_ratio_vs_frozen_p95": 1.0,
+              "p50_ratio_vs_frozen_p50": 1.0
+            },
+            "packed_F0": {
+              "p50_s": 0.09954514913260937,
+              "p95_s": 0.10812335275113583,
+              "min_s": 0.09255754388868809,
+              "max_s": 0.12593931518495083,
+              "n_iters": 500,
+              "p95_ratio_vs_frozen_p95": 3.755117380161151,
+              "p50_ratio_vs_frozen_p50": 4.564150251475838
+            },
+            "packed_random_F16": {
+              "p50_s": 0.101363779976964,
+              "p95_s": 0.10956214368343353,
+              "min_s": 0.0945698693394661,
+              "max_s": 0.1231200285255909,
+              "n_iters": 500,
+              "p95_ratio_vs_frozen_p95": 3.805086500603845,
+              "p50_ratio_vs_frozen_p50": 4.64753457002807
+            },
+            "packed_clustered_F16": {
+              "p50_s": 0.1017027236521244,
+              "p95_s": 0.11098883673548698,
+              "min_s": 0.0944307278841734,
+              "max_s": 0.1267436444759369,
+              "n_iters": 500,
+              "p95_ratio_vs_frozen_p95": 3.8546354624109394,
+              "p50_ratio_vs_frozen_p50": 4.663075155116337
+            }
+          },
+          "memory": {
+            "frozen": {
+              "params_bytes": 361247168,
+              "front_end_params_bytes": 20988416,
+              "workspace_bytes": 0,
+              "activations_bytes": 19427328,
+              "peak_memory_bytes": 380674496
+            },
+            "packed": {
+              "merge_mode": "merged",
+              "params_bytes": 1741737488,
+              "backbone_nonproj_bytes": 21176768,
+              "merged_weight_copies_bytes": 1700352000,
+              "projection_numel": 85017600,
+              "front_end_params_bytes": 20988416,
+              "adapters_bytes": 4423680,
+              "registers_bytes": 15360,
+              "heads_bytes": 15769680,
+              "workspace_bytes": 3167093,
+              "metadata_gather_bytes": 113525,
+              "max_gather_bytes": 3053568,
+              "adapter_cache_bytes": 0,
+              "activations_bytes": 29001264,
+              "peak_memory_bytes": 1773905845
+            },
+            "ratios_vs_frozen": {
+              "params_ratio": 4.821456449452359,
+              "activation_ratio": 1.4928076573371285,
+              "peak_memory_ratio": 4.659901999318599
+            }
+          },
+          "N_packed": 565,
+          "contention": {
+            "before": {
+              "timestamp": "2026-12-17T15:44:26",
+              "gpus": [
+                {
+                  "index": 0,
+                  "util_pct": 15.0,
+                  "mem_mib": 23621.0
+                },
+                {
+                  "index": 1,
+                  "util_pct": 1.0,
+                  "mem_mib": 36975.0
+                },
+                {
+                  "index": 2,
+                  "util_pct": 26.0,
+                  "mem_mib": 36963.0
+                },
+                {
+                  "index": 3,
+                  "util_pct": 52.0,
+                  "mem_mib": 36913.0
+                },
+                {
+                  "index": 4,
+                  "util_pct": 37.0,
+                  "mem_mib": 23600.0
+                },
+                {
+                  "index": 5,
+                  "util_pct": 0.0,
+                  "mem_mib": 4.0
+                },
+                {
+                  "index": 6,
+                  "util_pct": 0.0,
+                  "mem_mib": 2766.0
+                },
+                {
+                  "index": 7,
+                  "util_pct": 97.0,
+                  "mem_mib": 30789.0
+                }
+              ],
+              "processes": [
+                {
+                  "pid": 500156,
+                  "mem_mib": 16202.0
+                },
+                {
+                  "pid": 513831,
+                  "mem_mib": 7307.0
+                },
+                {
+                  "pid": 1332140,
+                  "mem_mib": 1928.0
+                },
+                {
+                  "pid": 1343527,
+                  "mem_mib": 25220.0
+                },
+                {
+                  "pid": 1377415,
+                  "mem_mib": 7729.0
+                },
+                {
+                  "pid": 1376256,
+                  "mem_mib": 2042.0
+                },
+                {
+                  "pid": 3883079,
+                  "mem_mib": 1928.0
+                },
+                {
+                  "pid": 3890342,
+                  "mem_mib": 25220.0
+                },
+                {
+                  "pid": 3912613,
+                  "mem_mib": 7717.0
+                },
+                {
+                  "pid": 3912077,
+                  "mem_mib": 2042.0
+                },
+                {
+                  "pid": 137648,
+                  "mem_mib": 1928.0
+                },
+                {
+                  "pid": 147993,
+                  "mem_mib": 25220.0
+                },
+                {
+                  "pid": 185226,
+                  "mem_mib": 7667.0
+                },
+                {
+                  "pid": 182508,
+                  "mem_mib": 2042.0
+                },
+                {
+                  "pid": 1198170,
+                  "mem_mib": 16202.0
+                },
+                {
+                  "pid": 1208222,
+                  "mem_mib": 7348.0
+                },
+                {
+                  "pid": 1412787,
+                  "mem_mib": 2756.0
+                },
+                {
+                  "pid": 1523604,
+                  "mem_mib": 15248.0
+                },
+                {
+                  "pid": 115438,
+                  "mem_mib": 15526.0
+                }
+              ],
+              "other_process_pids": [
+                115438,
+                137648,
+                147993,
+                182508,
+                185226,
+                500156,
+                513831,
+                1198170,
+                1208222,
+                1332140,
+                1343527,
+                1376256,
+                1377415,
+                1523604,
+                3883079,
+                3890342,
+                3912077,
+                3912613
+              ]
+            },
+            "after": {
+              "timestamp": "2026-12-17T15:47:26",
+              "gpus": [
+                {
+                  "index": 0,
+                  "util_pct": 39.0,
+                  "mem_mib": 23621.0
+                },
+                {
+                  "index": 1,
+                  "util_pct": 19.0,
+                  "mem_mib": 36995.0
+                },
+                {
+                  "index": 2,
+                  "util_pct": 1.0,
+                  "mem_mib": 36963.0
+                },
+                {
+                  "index": 3,
+                  "util_pct": 100.0,
+                  "mem_mib": 36913.0
+                },
+                {
+                  "index": 4,
+                  "util_pct": 54.0,
+                  "mem_mib": 23600.0
+                },
+                {
+                  "index": 5,
+                  "util_pct": 0.0,
+                  "mem_mib": 4.0
+                },
+                {
+                  "index": 6,
+                  "util_pct": 0.0,
+                  "mem_mib": 2766.0
+                },
+                {
+                  "index": 7,
+                  "util_pct": 99.0,
+                  "mem_mib": 30789.0
+                }
+              ],
+              "processes": [
+                {
+                  "pid": 500156,
+                  "mem_mib": 16202.0
+                },
+                {
+                  "pid": 513831,
+                  "mem_mib": 7307.0
+                },
+                {
+                  "pid": 1332140,
+                  "mem_mib": 1928.0
+                },
+                {
+                  "pid": 1343527,
+                  "mem_mib": 25220.0
+                },
+                {
+                  "pid": 1377415,
+                  "mem_mib": 7749.0
+                },
+                {
+                  "pid": 1376256,
+                  "mem_mib": 2042.0
+                },
+                {
+                  "pid": 3883079,
+                  "mem_mib": 1928.0
+                },
+                {
+                  "pid": 3890342,
+                  "mem_mib": 25220.0
+                },
+                {
+                  "pid": 3912613,
+                  "mem_mib": 7717.0
+                },
+                {
+                  "pid": 3912077,
+                  "mem_mib": 2042.0
+                },
+                {
+                  "pid": 137648,
+                  "mem_mib": 1928.0
+                },
+                {
+                  "pid": 147993,
+                  "mem_mib": 25220.0
+                },
+                {
+                  "pid": 185226,
+                  "mem_mib": 7667.0
+                },
+                {
+                  "pid": 182508,
+                  "mem_mib": 2042.0
+                },
+                {
+                  "pid": 1198170,
+                  "mem_mib": 16202.0
+                },
+                {
+                  "pid": 1208222,
+                  "mem_mib": 7348.0
+                },
+                {
+                  "pid": 1412787,
+                  "mem_mib": 2756.0
+                },
+                {
+                  "pid": 1523604,
+                  "mem_mib": 15248.0
+                },
+                {
+                  "pid": 115438,
+                  "mem_mib": 15526.0
+                }
+              ],
+              "other_process_pids": [
+                115438,
+                137648,
+                147993,
+                182508,
+                185226,
+                500156,
+                513831,
+                1198170,
+                1208222,
+                1332140,
+                1343527,
+                1376256,
+                1377415,
+                1523604,
+                3883079,
+                3890342,
+                3912077,
+                3912613
+              ]
+            }
+          },
+          "device": "cuda:0"
+        },
+        "32": {
+          "F": 32,
+          "arms": {
+            "frozen": {
+              "p50_s": 0.02191167138516903,
+              "p95_s": 0.0294417142868042,
+              "min_s": 0.018541818484663963,
+              "max_s": 0.12758119776844978,
+              "n_iters": 500,
+              "p95_ratio_vs_frozen_p95": 1.0,
+              "p50_ratio_vs_frozen_p50": 1.0
+            },
+            "packed_F0": {
+              "p50_s": 0.1001550666987896,
+              "p95_s": 0.11004612222313881,
+              "min_s": 0.09284108318388462,
+              "max_s": 0.13112318888306618,
+              "n_iters": 500,
+              "p95_ratio_vs_frozen_p95": 3.7377620457536187,
+              "p50_ratio_vs_frozen_p50": 4.570854725695631
+            },
+            "packed_random_F32": {
+              "p50_s": 0.10177267901599407,
+              "p95_s": 0.11122291348874569,
+              "min_s": 0.09431762807071209,
+              "max_s": 0.1274952758103609,
+              "n_iters": 500,
+              "p95_ratio_vs_frozen_p95": 3.7777322476971356,
+              "p50_ratio_vs_frozen_p50": 4.644678957940158
+            },
+            "packed_clustered_F32": {
+              "p50_s": 0.10184912011027336,
+              "p95_s": 0.11166772991418839,
+              "min_s": 0.09435427561402321,
+              "max_s": 0.12272494845092297,
+              "n_iters": 500,
+              "p95_ratio_vs_frozen_p95": 3.792840621520397,
+              "p50_ratio_vs_frozen_p50": 4.64816755965089
+            }
+          },
+          "memory": {
+            "frozen": {
+              "params_bytes": 361247168,
+              "front_end_params_bytes": 20988416,
+              "workspace_bytes": 0,
+              "activations_bytes": 19427328,
+              "peak_memory_bytes": 380674496
+            },
+            "packed": {
+              "merge_mode": "merged",
+              "params_bytes": 1741737488,
+              "backbone_nonproj_bytes": 21176768,
+              "merged_weight_copies_bytes": 1700352000,
+              "projection_numel": 85017600,
+              "front_end_params_bytes": 20988416,
+              "adapters_bytes": 4423680,
+              "registers_bytes": 15360,
+              "heads_bytes": 15769680,
+              "workspace_bytes": 3168693,
+              "metadata_gather_bytes": 115125,
+              "max_gather_bytes": 3053568,
+              "adapter_cache_bytes": 0,
+              "activations_bytes": 30770736,
+              "peak_memory_bytes": 1775676917
+            },
+            "ratios_vs_frozen": {
+              "params_ratio": 4.821456449452359,
+              "activation_ratio": 1.5838892512650222,
+              "peak_memory_ratio": 4.6645544570445825
+            }
+          },
+          "N_packed": 629,
+          "contention": {
+            "before": {
+              "timestamp": "2026-12-17T15:47:27",
+              "gpus": [
+                {
+                  "index": 0,
+                  "util_pct": 55.0,
+                  "mem_mib": 23621.0
+                },
+                {
+                  "index": 1,
+                  "util_pct": 15.0,
+                  "mem_mib": 36995.0
+                },
+                {
+                  "index": 2,
+                  "util_pct": 1.0,
+                  "mem_mib": 36963.0
+                },
+                {
+                  "index": 3,
+                  "util_pct": 100.0,
+                  "mem_mib": 36913.0
+                },
+                {
+                  "index": 4,
+                  "util_pct": 45.0,
+                  "mem_mib": 23600.0
+                },
+                {
+                  "index": 5,
+                  "util_pct": 0.0,
+                  "mem_mib": 4.0
+                },
+                {
+                  "index": 6,
+                  "util_pct": 0.0,
+                  "mem_mib": 2766.0
+                },
+                {
+                  "index": 7,
+                  "util_pct": 100.0,
+                  "mem_mib": 30789.0
+                }
+              ],
+              "processes": [
+                {
+                  "pid": 500156,
+                  "mem_mib": 16202.0
+                },
+                {
+                  "pid": 513831,
+                  "mem_mib": 7307.0
+                },
+                {
+                  "pid": 1332140,
+                  "mem_mib": 1928.0
+                },
+                {
+                  "pid": 1343527,
+                  "mem_mib": 25220.0
+                },
+                {
+                  "pid": 1377415,
+                  "mem_mib": 7749.0
+                },
+                {
+                  "pid": 1376256,
+                  "mem_mib": 2042.0
+                },
+                {
+                  "pid": 3883079,
+                  "mem_mib": 1928.0
+                },
+                {
+                  "pid": 3890342,
+                  "mem_mib": 25220.0
+                },
+                {
+                  "pid": 3912613,
+                  "mem_mib": 7717.0
+                },
+                {
+                  "pid": 3912077,
+                  "mem_mib": 2042.0
+                },
+                {
+                  "pid": 137648,
+                  "mem_mib": 1928.0
+                },
+                {
+                  "pid": 147993,
+                  "mem_mib": 25220.0
+                },
+                {
+                  "pid": 185226,
+                  "mem_mib": 7667.0
+                },
+                {
+                  "pid": 182508,
+                  "mem_mib": 2042.0
+                },
+                {
+                  "pid": 1198170,
+                  "mem_mib": 16202.0
+                },
+                {
+                  "pid": 1208222,
+                  "mem_mib": 7348.0
+                },
+                {
+                  "pid": 1412787,
+                  "mem_mib": 2756.0
+                },
+                {
+                  "pid": 1523604,
+                  "mem_mib": 15248.0
+                },
+                {
+                  "pid": 115438,
+                  "mem_mib": 15526.0
+                }
+              ],
+              "other_process_pids": [
+                115438,
+                137648,
+                147993,
+                182508,
+                185226,
+                500156,
+                513831,
+                1198170,
+                1208222,
+                1332140,
+                1343527,
+                1376256,
+                1377415,
+                1523604,
+                3883079,
+                3890342,
+                3912077,
+                3912613
+              ]
+            },
+            "after": {
+              "timestamp": "2026-12-17T15:50:28",
+              "gpus": [
+                {
+                  "index": 0,
+                  "util_pct": 90.0,
+                  "mem_mib": 23621.0
+                },
+                {
+                  "index": 1,
+                  "util_pct": 78.0,
+                  "mem_mib": 36995.0
+                },
+                {
+                  "index": 2,
+                  "util_pct": 25.0,
+                  "mem_mib": 36963.0
+                },
+                {
+                  "index": 3,
+                  "util_pct": 1.0,
+                  "mem_mib": 36893.0
+                },
+                {
+                  "index": 4,
+                  "util_pct": 53.0,
+                  "mem_mib": 23600.0
+                },
+                {
+                  "index": 5,
+                  "util_pct": 0.0,
+                  "mem_mib": 4.0
+                },
+                {
+                  "index": 6,
+                  "util_pct": 0.0,
+                  "mem_mib": 2766.0
+                },
+                {
+                  "index": 7,
+                  "util_pct": 100.0,
+                  "mem_mib": 30789.0
+                }
+              ],
+              "processes": [
+                {
+                  "pid": 500156,
+                  "mem_mib": 16202.0
+                },
+                {
+                  "pid": 513831,
+                  "mem_mib": 7307.0
+                },
+                {
+                  "pid": 1332140,
+                  "mem_mib": 1928.0
+                },
+                {
+                  "pid": 1343527,
+                  "mem_mib": 25220.0
+                },
+                {
+                  "pid": 1377415,
+                  "mem_mib": 7749.0
+                },
+                {
+                  "pid": 1376256,
+                  "mem_mib": 2042.0
+                },
+                {
+                  "pid": 3883079,
+                  "mem_mib": 1928.0
+                },
+                {
+                  "pid": 3890342,
+                  "mem_mib": 25220.0
+                },
+                {
+                  "pid": 3912613,
+                  "mem_mib": 7717.0
+                },
+                {
+                  "pid": 3912077,
+                  "mem_mib": 2042.0
+                },
+                {
+                  "pid": 137648,
+                  "mem_mib": 1928.0
+                },
+                {
+                  "pid": 147993,
+                  "mem_mib": 25220.0
+                },
+                {
+                  "pid": 185226,
+                  "mem_mib": 7647.0
+                },
+                {
+                  "pid": 182508,
+                  "mem_mib": 2042.0
+                },
+                {
+                  "pid": 1198170,
+                  "mem_mib": 16202.0
+                },
+                {
+                  "pid": 1208222,
+                  "mem_mib": 7348.0
+                },
+                {
+                  "pid": 1412787,
+                  "mem_mib": 2756.0
+                },
+                {
+                  "pid": 1523604,
+                  "mem_mib": 15248.0
+                },
+                {
+                  "pid": 115438,
+                  "mem_mib": 15526.0
+                }
+              ],
+              "other_process_pids": [
+                115438,
+                137648,
+                147993,
+                182508,
+                185226,
+                500156,
+                513831,
+                1198170,
+                1208222,
+                1332140,
+                1343527,
+                1376256,
+                1377415,
+                1523604,
+                3883079,
+                3890342,
+                3912077,
+                3912613
+              ]
+            }
+          },
+          "device": "cuda:0"
+        }
+      },
+      "component_timers_F0": {
+        "reps": 5,
+        "median_s": {
+          "final_norm_s": 7.592141628265381e-06,
+          "front_end_s": 0.0026090964674949646,
+          "heads_s": 0.0015087742358446121,
+          "layers_s": 0.08969543315470219,
+          "pack_meta_s": 0.001748276874423027,
+          "packed_total_s": 0.09329262375831604,
+          "policy_s": 0.002887507900595665,
+          "state_init_s": 0.000302659347653389,
+          "total_s": 0.09871165081858635
+        },
+        "runs": [
+          {
+            "front_end_s": 0.0036293398588895798,
+            "policy_s": 0.003952819854021072,
+            "pack_meta_s": 0.0022395551204681396,
+            "state_init_s": 0.00034951232373714447,
+            "layers_s": 0.09342505410313606,
+            "final_norm_s": 1.0950490832328796e-05,
+            "heads_s": 0.0015805531293153763,
+            "packed_total_s": 0.09772111661732197,
+            "total_s": 0.10530327633023262
+          },
+          {
+            "front_end_s": 0.0026090964674949646,
+            "policy_s": 0.002887507900595665,
+            "pack_meta_s": 0.001748276874423027,
+            "state_init_s": 0.00029309093952178955,
+            "layers_s": 0.08837128058075905,
+            "final_norm_s": 7.869675755500793e-06,
+            "heads_s": 0.0015087742358446121,
+            "packed_total_s": 0.09200707077980042,
+            "total_s": 0.09750367514789104
+          },
+          {
+            "front_end_s": 0.0028305985033512115,
+            "policy_s": 0.0029883775860071182,
+            "pack_meta_s": 0.001989174634218216,
+            "state_init_s": 0.0004080533981323242,
+            "layers_s": 0.09031607583165169,
+            "final_norm_s": 7.547438144683838e-06,
+            "heads_s": 0.0014772769063711166,
+            "packed_total_s": 0.09427403472363949,
+            "total_s": 0.10009301081299782
+          },
+          {
+            "front_end_s": 0.002541709691286087,
+            "policy_s": 0.0028773173689842224,
+            "pack_meta_s": 0.0017336662858724594,
+            "state_init_s": 0.000302659347653389,
+            "layers_s": 0.08969543315470219,
+            "final_norm_s": 7.310882210731506e-06,
+            "heads_s": 0.0014772135764360428,
+            "packed_total_s": 0.09329262375831604,
+            "total_s": 0.09871165081858635
+          },
+          {
+            "front_end_s": 0.0025117062032222748,
+            "policy_s": 0.0028798189014196396,
+            "pack_meta_s": 0.001736292615532875,
+            "state_init_s": 0.0002932697534561157,
+            "layers_s": 0.0880893412977457,
+            "final_norm_s": 7.592141628265381e-06,
+            "heads_s": 0.0016501862555742264,
+            "packed_total_s": 0.09185277111828327,
+            "total_s": 0.09724429622292519
+          }
+        ]
+      }
+    }
+  },
+  "gpu_snapshot_after": {
+    "timestamp": "2026-12-17T15:50:29",
+    "gpus": [
+      {
+        "index": 0,
+        "util_pct": 33.0,
+        "mem_mib": 23621.0
+      },
+      {
+        "index": 1,
+        "util_pct": 100.0,
+        "mem_mib": 36995.0
+      },
+      {
+        "index": 2,
+        "util_pct": 31.0,
+        "mem_mib": 36963.0
+      },
+      {
+        "index": 3,
+        "util_pct": 1.0,
+        "mem_mib": 36893.0
+      },
+      {
+        "index": 4,
+        "util_pct": 50.0,
+        "mem_mib": 23600.0
+      },
+      {
+        "index": 5,
+        "util_pct": 0.0,
+        "mem_mib": 4.0
+      },
+      {
+        "index": 6,
+        "util_pct": 31.0,
+        "mem_mib": 502.0
+      },
+      {
+        "index": 7,
+        "util_pct": 77.0,
+        "mem_mib": 30789.0
+      }
+    ],
+    "processes": [
+      {
+        "pid": 500156,
+        "mem_mib": 16202.0
+      },
+      {
+        "pid": 513831,
+        "mem_mib": 7307.0
+      },
+      {
+        "pid": 1332140,
+        "mem_mib": 1928.0
+      },
+      {
+        "pid": 1343527,
+        "mem_mib": 25220.0
+      },
+      {
+        "pid": 1377415,
+        "mem_mib": 7749.0
+      },
+      {
+        "pid": 1376256,
+        "mem_mib": 2042.0
+      },
+      {
+        "pid": 3883079,
+        "mem_mib": 1928.0
+      },
+      {
+        "pid": 3890342,
+        "mem_mib": 25220.0
+      },
+      {
+        "pid": 3912613,
+        "mem_mib": 7717.0
+      },
+      {
+        "pid": 3912077,
+        "mem_mib": 2042.0
+      },
+      {
+        "pid": 137648,
+        "mem_mib": 1928.0
+      },
+      {
+        "pid": 147993,
+        "mem_mib": 25220.0
+      },
+      {
+        "pid": 185226,
+        "mem_mib": 7647.0
+      },
+      {
+        "pid": 182508,
+        "mem_mib": 2042.0
+      },
+      {
+        "pid": 1198170,
+        "mem_mib": 16202.0
+      },
+      {
+        "pid": 1208222,
+        "mem_mib": 7348.0
+      },
+      {
+        "pid": 1412787,
+        "mem_mib": 492.0
+      },
+      {
+        "pid": 1523604,
+        "mem_mib": 15248.0
+      },
+      {
+        "pid": 115438,
+        "mem_mib": 15526.0
+      }
+    ],
+    "other_process_pids": [
+      115438,
+      137648,
+      147993,
+      182508,
+      185226,
+      500156,
+      513831,
+      1198170,
+      1208222,
+      1332140,
+      1343527,
+      1376256,
+      1377415,
+      1523604,
+      3883079,
+      3890342,
+      3912077,
+      3912613
+    ]
+  },
+  "duration_sec": 1191.5
+}

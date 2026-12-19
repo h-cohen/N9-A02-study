@@ -1,0 +1,183 @@
+{
+  "run_id": "E02b_packed_20261217-1530_bench_g1",
+  "exp_id": "E02b_packed",
+  "git_commit": "6adbad9",
+  "timestamp": "2026-12-17T15:30:37",
+  "smoke": false,
+  "device": "cuda:0",
+  "device_reason": "requested_cuda_gpu6",
+  "iters": 500,
+  "warmup": 50,
+  "seed": 0,
+  "P": 5,
+  "rank": 16,
+  "num_classes": 4,
+  "short_input": false,
+  "read_rule": "standin",
+  "policy_hidden": 64,
+  "policy_standin": "shared 3-layer small scorer over patch features + candidate metadata (availability, producer age, frozen earlier score, candidate kind), same feature access/capacity/FLOPs as the fixed-latest control; default stand-in picks argmin(base,latest) read, fixed_latest control picks latest; fork geometry top-F from random/clustered keys produced in policy step",
+  "F_grids": {
+    "vision": [
+      0,
+      4,
+      8,
+      16
+    ],
+    "audio": [
+      0,
+      4,
+      8,
+      16,
+      32
+    ]
+  },
+  "timed_path": [
+    "front_end",
+    "policy_step(V,reads)",
+    "packed_forward (routing/gather/layers/heads/registers)"
+  ],
+  "gpu_snapshot_before": {
+    "timestamp": "2026-12-17T15:30:35",
+    "gpus": [
+      {
+        "index": 0,
+        "util_pct": 25.0,
+        "mem_mib": 23619.0
+      },
+      {
+        "index": 1,
+        "util_pct": 17.0,
+        "mem_mib": 36995.0
+      },
+      {
+        "index": 2,
+        "util_pct": 34.0,
+        "mem_mib": 36963.0
+      },
+      {
+        "index": 3,
+        "util_pct": 98.0,
+        "mem_mib": 36913.0
+      },
+      {
+        "index": 4,
+        "util_pct": 17.0,
+        "mem_mib": 23600.0
+      },
+      {
+        "index": 5,
+        "util_pct": 97.0,
+        "mem_mib": 17008.0
+      },
+      {
+        "index": 6,
+        "util_pct": 0.0,
+        "mem_mib": 2.0
+      },
+      {
+        "index": 7,
+        "util_pct": 98.0,
+        "mem_mib": 30789.0
+      }
+    ],
+    "processes": [
+      {
+        "pid": 500156,
+        "mem_mib": 16202.0
+      },
+      {
+        "pid": 513831,
+        "mem_mib": 7305.0
+      },
+      {
+        "pid": 1332140,
+        "mem_mib": 1928.0
+      },
+      {
+        "pid": 1343527,
+        "mem_mib": 25220.0
+      },
+      {
+        "pid": 1377415,
+        "mem_mib": 7749.0
+      },
+      {
+        "pid": 1376256,
+        "mem_mib": 2042.0
+      },
+      {
+        "pid": 3883079,
+        "mem_mib": 1928.0
+      },
+      {
+        "pid": 3890342,
+        "mem_mib": 25220.0
+      },
+      {
+        "pid": 3912613,
+        "mem_mib": 7717.0
+      },
+      {
+        "pid": 3912077,
+        "mem_mib": 2042.0
+      },
+      {
+        "pid": 137648,
+        "mem_mib": 1928.0
+      },
+      {
+        "pid": 147993,
+        "mem_mib": 25220.0
+      },
+      {
+        "pid": 185226,
+        "mem_mib": 7667.0
+      },
+      {
+        "pid": 182508,
+        "mem_mib": 2042.0
+      },
+      {
+        "pid": 1198170,
+        "mem_mib": 16202.0
+      },
+      {
+        "pid": 1208222,
+        "mem_mib": 7348.0
+      },
+      {
+        "pid": 1121900,
+        "mem_mib": 16996.0
+      },
+      {
+        "pid": 1523604,
+        "mem_mib": 15248.0
+      },
+      {
+        "pid": 115438,
+        "mem_mib": 15526.0
+      }
+    ],
+    "other_process_pids": [
+      115438,
+      137648,
+      147993,
+      182508,
+      185226,
+      500156,
+      513831,
+      1121900,
+      1198170,
+      1208222,
+      1332140,
+      1343527,
+      1376256,
+      1377415,
+      1523604,
+      3883079,
+      3890342,
+      3912077,
+      3912613
+    ]
+  }
+}

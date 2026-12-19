@@ -1,30 +1,23 @@
 # STATE
-<!-- Overwrite, don't append. Keep under 40 lines. A fresh session must be able to resume from this file alone. -->
-Updated: 2026-12-14 18:20 UTC (all jobs STOPPED by the user for a clean handoff)
+Updated: 2026-12-19. Protocol v2.5 (research-lead directive) in force. Spec: docs/SPEC_N9-A02_v2.5.md (on top of v2.4.1; v2.3 frozen for provenance).
 
 ## Phase
-Stage 1 (spec §10.4), finishing E03. Nothing is running: the E03 queue (experiments/E03_phase1_diag/queue_runner.py) was stopped, queue_state.json status=stopped_by_user. After E03 -> report + HARD STOP for the user.
+v2.5 program P0-P8. Done: E03, G0 (row 1), E03b, G1 (correct, latency cap FAILED: vision ~8.1x, audio ~3.7x). Hard stop for the research lead only after STATUS_POST_G2_PUBLICATION_DECISION.md.
 
-## Current question / hypothesis
-Q0: at zero backward drift and a fixed latency budget, does sparse access to historical patch states (CoW-F) buy more new-class accuracy than the strongest exact baseline? Spec: `docs/SPEC_N9-A04.md` v2.3.
+## Current question
+Q0 verbatim (CLAUDE.md) + Q1-Q5 (docs/SPEC_N9-A02_v2.5.md). Primary arm CoW-F fixed-latest; candidate CoW-RS; CoW-FC/O-fit deferred.
+
+## Next actions (priority order)
+P0 archive (this commit, tag pre-v2.5) -> P1 E03c snapshot validation (A vs genuine fork-only D) -> P2 statistical dependence + data-access audit -> P3 G1b (<=5 GPU-h) -> P4/5 G2 vision -> P6 G2 audio -> P7 G3 prep (no training) -> P8 report.
 
 ## Read first
-1. `reports/STATUS_2026-12-14.md`: full status, results, risks, the user's decisions at the stop.
-2. `EXPERIMENTS.md` row E03; `experiments/E03_phase1_diag/spec.md`; `RESEARCH.md` entries from 2026-12-11 on.
+reports/STATUS_2026-12-19.md, docs/SPEC_N9-A02_v2.5.md, docs/PUBLICATION_CLAIMS.md, experiments/E02b_packed/report.md.
 
-## Latest evidence
-- All 12 phase-1 checkpoints are valid. Best dev mAP: vision A 0.795 / B 0.701; audio A 0.524 / B 0.526 (no adaptation gain in audio).
-- D1, 3 seeds (aggregate run E03_phase1_diag_20261214-0923_aggregate_d1): full-attention leak audio 0.68, vision 0.18 mean |Δlogit|; CoW read rule exactly 0.
-- D0 done for seeds 0 and 1 (runs E03_phase1_diag_20261214-1501_d0, -1623_d0). Seed 0: oracle claims recover ~58% (vision) / ~26% (audio) of physical loss; O-fit claims hurt in vision (+0.054), no better than random.
+## Budgets
+G1/G2 guard 40 GPU-h combined (used ~0.4 so far); G1b <=5 GPU-h extra, 48 h engineering. E03 58.9 GPU-h ledger separate; E03b ~7 + 2.27 duplicate.
 
-## Next action
-1. Relaunch the remaining queue jobs: d0:s2, d0B:s0-2, aggregate:d0. Command: `experiments/E03_phase1_diag/run_queue.sh` with `--no-resume` and only those jobs (see queue_runner.py args; the last launch used `--prior-gpu-hours 48.4 --max-gpu-hours 75`; GPU-h used since then: 2.76). Status: `./experiments/E03_phase1_diag/run_queue.sh --status`. Keep the GPU rule (idle only, always leave one idle).
-2. Start a background watcher on queue_state.json (key `queue_status`, plus check that queue_pid is alive) so completion is noticed.
-3. When done: write experiments/E03_phase1_diag/report.md (Q0 first; dev mAPs, D1, D0 for 3 seeds with CIs, O-fit vs oracle vs random, audio strata). Update EXPERIMENTS.md, then HARD STOP for the user (decisions are listed in STATUS_2026-12-14.md §8).
-- Housekeeping: diag.py writes huge per-pair arrays into results.jsonl metrics (~3 MB/line, lines 120-123). Fix the writer to put them in the run dir (keep results.jsonl compact); do not edit old lines.
+## Stop conditions
+Snapshot-retention violation; new train/dev/test contamination; GPU-h guard; a required change invalidating a frozen claim; unfair comparison. NOT: latency still failing, baseline beating CoW, audio flat.
 
-## Blockers / open questions
-- None blocking. Waiting on the user at the E03 stop: audio adaptation probe? O-fit replacement for CoW-FC?
-- E02b packed inference is required before any latency claim (reference pass 36-150x frozen).
-- Workers: implement + ops on opencode-go/deepseek-v4.1-flash, review on opencode-go/minimax-m3.1-flash (the user's choice; monthly quota resets 2026-12-24).
-- Pushed: origin/main = dcc052b (2026-12-14).
+## Blockers
+None. No test split access. No G3 training. No full multi-phase matrix.
