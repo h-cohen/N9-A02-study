@@ -1,6 +1,6 @@
 > **Q0 (verbatim, CLAUDE.md):** at zero backward drift and a fixed latency budget, does giving a later phase access to sparse historical patch states buy more new-class accuracy than the strongest exact baseline?
 # Gate: G1b bounded latency optimisation (v2.5 P3; cap 1.3x unchanged; G1 FAIL preserved)
-**Verdict:** zero-fork overhead is predominantly an implementation problem: the original packed pass is 8.4x vision / 4.9x audio vs frozen p95 at F=0 (G1 FAIL preserved), while the specialised zero-fork path with CUDA-graph replay reaches **1.11x vision / 0.63x audio** at F=0 batch-1 (and the optimised general path 1.15x / 0.60x), **passing the unchanged 1.3x cap at F=0** for both modalities when CUDA graphs are used (eager still 2.9-3.4x vision, 1.4-1.5x audio because of many small-kernel launches and the policy stand-in). At F=16 actual-fork latency: vision opt_packed_graph 1.87x random / 2.31x clustered (**fails 1.3x**; zero-fork register-only graph baseline 0.97x / 1.10x), audio opt_packed_graph 1.07x random / 1.07x clustered (**passes 1.3x**). Remaining nonzero-fork cost is a mix of representation (extra version states / fork attention) and implementation (small per-version low-rank kernels, BEATs relative-bias). Shared dense base + low-rank projections remove the P dense weight copies: deployment weights shrink 1785 MB -> 430 MB vision (1736 -> 381 MB audio) with no accuracy change.
+**Verdict:** zero-fork overhead is predominantly an implementation problem: the original packed pass is 8.4x vision / 4.9x audio vs frozen p95 at F=0 (G1 FAIL preserved), while the specialised zero-fork path with CUDA-graph replay reaches **1.11x vision / 0.63x audio** at F=0 batch-1 (and the optimised general path 1.15x / 0.60x) vs **eager** frozen, **passing the unchanged 1.3x cap at F=0** for both modalities when CUDA graphs are used (eager still 2.9-3.4x vision, 1.4-1.5x audio because of many small-kernel launches and the policy stand-in). At F=16 actual-fork latency: vision opt_packed_graph 1.87x random / 2.31x clustered (**fails 1.3x**; zero-fork register-only graph baseline 0.97x / 1.10x), audio opt_packed_graph 1.07x random / 1.07x clustered (**passes 1.3x**) - all vs eager frozen. **Addendum (fairness, graph-captured frozen reference):** `frozen_graph` matches eager frozen exactly (max abs diff 0.0) and is itself 0.50x vision / 0.46x audio of eager-frozen p95, so strict like-for-like ratios are much larger: at F=0 vision `opt_reg_graph` **2.11x** / `opt_packed_graph` **2.16x** (**fail 1.3x**), audio 1.26x / 1.20x (pass 1.3x); at F=16 vision `opt_packed_graph` **4.49x random / 4.50x clustered** (**fails 1.3x**; zero-fork `opt_reg_graph` 2.13x / 2.15x also fails), audio `opt_packed_graph` **1.88x / 1.88x** (**fails 1.3x**; `opt_reg_graph` 1.31x / 1.32x). Thus the F=0 pass is reference-dependent (it holds against the pre-registered eager-frozen denominator, not against a graph-captured frozen baseline): like-for-like, vision fails 1.3x at F=0 and F=16 and audio passes 1.3x only at F=0. Remaining nonzero-fork cost is a mix of representation (extra version states / fork attention) and implementation (small per-version low-rank kernels, BEATs relative-bias). Shared dense base + low-rank projections remove the P dense weight copies: deployment weights shrink 1785 MB -> 430 MB vision (1736 -> 381 MB audio) with no accuracy change.
 ## 1. What ran
 | run_id | what | status | device | GPU-h / duration |
 |---|---|---|---|---|
@@ -11,6 +11,7 @@
 | `G1b_optimization_20261219-0802_batch32` | batch-32 secondary (frozen + optimised zero-fork eager/graph) | ok | cuda:0 physical GPU 6 | 428.8 s / 0.119 |
 | `G1b_optimization_20261219-0810_compile` | torch.compile evaluation (failed in environment compiler) | ok | cuda:0 physical GPU 6 | 47.4 s / 0.013 |
 | `G1b_optimization_20261219-0815_p_sweep` | P in {1,2,3,5} sweep at F in {0,16}, masks random+clustered, 5 blocks x 100 iters | ok | cuda:0 physical GPU 6 | 1790.6 s / 0.497 |
+| `G1b_optimization_20261219-0902_frozengraph` | addendum fairness run: graph-captured frozen reference + 5 arms, F in {0,16} (random+clustered at 16), both modalities, 5 blocks x 500 iters; frozen_graph max abs diff vs eager = 0.0 | ok | cuda:0 physical GPU 6 | 1306.1 s / 0.363 |
 | `G1b_optimization_20261219-0509_correctness` | pytest tests/test_packed_fast.py + tests/test_packed.py incl. slow (405 tests, 16 parallel CPU chunks) | ok | cpu | 0 s / 0 |
 | `G1b_optimization_20261219-0527_bench_g1b_main` | failed first main attempt: int(meta.reg_idx) host sync inside graph capture; fixed by precomputing reg_idx_list in context | failed | cuda:0 physical GPU 6 | 4.9 s / 0.0014 |
 
@@ -268,8 +269,48 @@ At **zero forks** the G1 overhead (vision ~8x, audio ~3.7-4.9x) is predominantly
 ## 10. Compute & GPU-h
 Ledger-tracked GPU time (all G1b runs, `experiments/results.jsonl`, hardware contains `cuda`): **11343.5 s = 3.151 GPU-h** of the 5 GPU-h budget (profile 0.007, shared 0.200, failed main 0.001, main 2.254, ablation 0.060, batch32 0.119, compile 0.013, P sweep 0.497). Ad-hoc development GPU checks earlier were small (<0.1 GPU-h estimated, not ledgered separately).
 
+Addendum run `G1b_optimization_20261219-0902_frozengraph` adds **1306.1 s = 0.363 GPU-h** (within the addendum <=1 GPU-h budget); cumulative G1b ledger time is 12649.6 s = 3.514 GPU-h of 5. The addendum development capture checks on GPU6 were <0.02 GPU-h and not ledgered separately.
+
 ## 11. Decisions
 - Preserve `src/cow/packed.py` default path and the G1 FAIL; optimised code lives only in new `src/cow/packed_fast.py`.
 - Use the specialised zero-fork fast path as the optimised register-only exact baseline; use the general optimised path with phase-1 merged base + grouped low-rank deltas (`hybrid`) as the optimised packed pass; keep merged/shared/grouped A/B/C available for memory/latency comparison.
 - For deployment latency within 1.3x, CUDA graph replay and static contexts are required; eager fallbacks remain above the cap. For vision F>0 under the current exact per-version representation the cap is not met; report plainly, do not change the threshold.
 - Tracked raw outputs are copied under `experiments/G1b_optimization/results/`.
+
+## 12. G1b addendum: fairness of the latency comparison (graph-captured frozen)
+Protocol: physical GPU 6 only, exclusive (`nvidia-smi --query-compute-apps` clear; 60 before/after snapshots checked, other-process-on-GPU6 events: 0), batch 1, P=5, 5 blocks x 500 iters/cell, interleaved arms, same timing boundaries as the main campaign (eager front end + policy + model forward/heads; the frozen reference has no heads/policy, so `frozen_graph` times the same front end + frozen encoder boundary as `frozen`, with the front end eager as in all graph arms and the encoder graph-captured over static input buffers; BEATs relative-position bias is precomputed eagerly outside capture, matching the layer's `compute_bias`, because audio fbank and BEATs bias construction perform CPU->GPU copies that CUDA capture forbids). Correctness: `frozen_graph` vs eager `frozen` max abs difference is **0.0** for vision and **0.0** for audio. Ratios are per-block p95 relative to the SAME block's reference p95, median +/- block std across 5 blocks. Raw outputs: `results/*_frozengraph_latency*.csv/json`, `*_contention.json`.
+
+| modality | F | mask | arm | p95 ms | vs eager frozen (the pre-registered G1 cap definition) | vs graph-captured frozen (strict like-for-like) |
+|---|---:|---|---|---:|---:|---:|
+| vision | 0 | f0 | frozen | 7.16 | 1.00 +/- 0.00 | 1.98 +/- 0.02 |
+| vision | 0 | f0 | frozen_graph | 3.65 | 0.50 +/- 0.01 | 1.00 +/- 0.00 |
+| vision | 0 | f0 | opt_reg_graph | 7.65 | 1.06 +/- 0.01 | 2.11 +/- 0.02 |
+| vision | 0 | f0 | opt_packed_graph | 7.84 | 1.09 +/- 0.01 | 2.16 +/- 0.03 |
+| vision | 0 | f0 | opt_packed_eager | 23.52 | 3.27 +/- 0.01 | 6.52 +/- 0.07 |
+| vision | 16 | random | frozen | 7.10 | 1.00 +/- 0.00 | 1.95 +/- 0.02 |
+| vision | 16 | random | frozen_graph | 3.64 | 0.51 +/- 0.00 | 1.00 +/- 0.00 |
+| vision | 16 | random | opt_reg_graph | 7.76 | 1.09 +/- 0.01 | 2.13 +/- 0.01 |
+| vision | 16 | random | opt_packed_graph | 16.33 | 2.30 +/- 0.02 | 4.49 +/- 0.02 |
+| vision | 16 | random | opt_packed_eager | 24.23 | 3.41 +/- 0.02 | 6.65 +/- 0.10 |
+| vision | 16 | clustered | frozen | 7.08 | 1.00 +/- 0.00 | 1.96 +/- 0.03 |
+| vision | 16 | clustered | frozen_graph | 3.62 | 0.51 +/- 0.01 | 1.00 +/- 0.00 |
+| vision | 16 | clustered | opt_reg_graph | 7.78 | 1.10 +/- 0.01 | 2.15 +/- 0.02 |
+| vision | 16 | clustered | opt_packed_graph | 16.37 | 2.31 +/- 0.04 | 4.50 +/- 0.05 |
+| vision | 16 | clustered | opt_packed_eager | 24.11 | 3.43 +/- 0.03 | 6.73 +/- 0.13 |
+| audio | 0 | f0 | frozen | 29.72 | 1.00 +/- 0.00 | 2.17 +/- 0.13 |
+| audio | 0 | f0 | frozen_graph | 13.68 | 0.46 +/- 0.03 | 1.00 +/- 0.00 |
+| audio | 0 | f0 | opt_reg_graph | 17.26 | 0.59 +/- 0.04 | 1.26 +/- 0.01 |
+| audio | 0 | f0 | opt_packed_graph | 16.29 | 0.56 +/- 0.04 | 1.20 +/- 0.02 |
+| audio | 0 | f0 | opt_packed_eager | 30.51 | 1.04 +/- 0.07 | 2.23 +/- 0.07 |
+| audio | 16 | random | frozen | 28.84 | 1.00 +/- 0.00 | 2.11 +/- 0.28 |
+| audio | 16 | random | frozen_graph | 13.56 | 0.47 +/- 0.06 | 1.00 +/- 0.00 |
+| audio | 16 | random | opt_reg_graph | 17.81 | 0.61 +/- 0.08 | 1.31 +/- 0.01 |
+| audio | 16 | random | opt_packed_graph | 25.45 | 0.89 +/- 0.11 | 1.88 +/- 0.01 |
+| audio | 16 | random | opt_packed_eager | 35.42 | 1.22 +/- 0.16 | 2.61 +/- 0.05 |
+| audio | 16 | clustered | frozen | 34.06 | 1.00 +/- 0.00 | 2.52 +/- 0.35 |
+| audio | 16 | clustered | frozen_graph | 13.53 | 0.40 +/- 0.05 | 1.00 +/- 0.00 |
+| audio | 16 | clustered | opt_reg_graph | 17.91 | 0.53 +/- 0.06 | 1.32 +/- 0.01 |
+| audio | 16 | clustered | opt_packed_graph | 25.46 | 0.75 +/- 0.09 | 1.88 +/- 0.01 |
+| audio | 16 | clustered | opt_packed_eager | 36.17 | 1.07 +/- 0.12 | 2.67 +/- 0.08 |
+
+Addendum findings: (1) `frozen_graph` matches eager frozen numerically (max abs diff 0.0) and cuts frozen p95 to 3.65 ms vision / 13.68 ms audio at F=0 (0.50x / 0.46x of eager frozen), showing nearly half the apparent zero-fork speedup was eager frozen launch overhead; (2) vs the pre-registered eager-frozen cap definition this run gives at F=0: vision opt_reg_graph 1.06x, opt_packed_graph 1.09x, opt_packed_eager 3.27x; audio 0.59x / 0.56x / 1.04x (audio eager is lower than the main campaign's 1.52x; prior numbers unchanged); (3) vs the graph-captured frozen reference (strict like-for-like) the picture reverses: vision **fails 1.3x at every cell** (F=0 opt_reg_graph 2.11x, opt_packed_graph 2.16x; F=16 opt_packed_graph 4.49x random / 4.50x clustered; zero-fork opt_reg_graph 2.13x / 2.15x); audio **passes 1.3x at F=0 only** (opt_packed_graph 1.20x, opt_reg_graph 1.26x) and **fails at F=16** (`opt_packed_graph` 1.88x random / 1.88x clustered; `opt_reg_graph` 1.31x / 1.32x). The 1.3x cap and all prior numbers are unchanged; this addendum adds the like-for-like comparison and shows that, against a graph-captured frozen backbone, vision does not meet the cap at F=0 either, and audio meets it only at zero forks.

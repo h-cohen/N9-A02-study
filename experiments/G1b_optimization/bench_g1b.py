@@ -6,7 +6,10 @@ arms within a block; physical GPU 6 exclusive; contention + device identity
 logged before/after every block).
 
 Arms:
-  frozen              frozen W0 backbone (front end + encoder)
+  frozen              frozen W0 backbone (front end + encoder, eager)
+  frozen_graph        same frozen W0 backbone forward with CUDA-graph replay
+                      over static input buffers (front end eager, same timing
+                      boundaries; like-for-like graph reference)
   opt_reg_eager       specialised zero-fork register-only baseline (eager)
   opt_reg_graph       same with CUDA graph replay (static zero-fork shape)
   packed_original     src/cow/packed.py, merged per-version weights
@@ -115,7 +118,7 @@ def main():
     warmup = args.warmup if args.warmup is not None else (0 if args.smoke else 20)
     P_list = [int(x) for x in args.P_list.split(",")]
     masks = [m.strip() for m in args.masks.split(",") if m.strip()]
-    all_arms = ["frozen", "opt_reg_eager", "opt_reg_graph",
+    all_arms = ["frozen", "frozen_graph", "opt_reg_eager", "opt_reg_graph",
                 "packed_original", "opt_packed_eager", "opt_packed_graph"]
     if args.arms == "all":
         arms_req = list(all_arms)
@@ -139,6 +142,7 @@ def main():
     summary_rows = []
     block_rows = []
     contention_rows = []
+    frozen_graph_correctness = []
     summary = {}
     status = "ok"
 
@@ -185,6 +189,50 @@ def main():
                         lambda: packed_fast_forward_ctx(
                             bb, params, ctx_fast, h0_buf_fast))
 
+                def frozen_eager_fn():
+                    h0, _, _ = bb.front_end(raw)
+                    return fixtures._frozen_encoder(bb, h0)
+
+                h0_buf_frozen = h0_init.clone()
+                g_frozen = z_frozen = None
+                if "frozen_graph" in arms_req:
+                    # Front end stays eager on the same timing boundary (as
+                    # in the optimised graph arms; audio fbank is not
+                    # CUDA-graph-capturable); the frozen encoder runs as a
+                    # CUDA graph over static input buffers.  BEATs relative
+                    # position bias is precomputed eagerly (the layer's
+                    # compute_bias otherwise does a CPU->GPU copy per call).
+                    if kind == "beats":
+                        l0 = bb.model.encoder.layers[0]
+                        n_tok = h0_init.shape[1]
+                        bsz = h0_init.shape[0]
+                        with torch.no_grad():
+                            pb0 = l0.self_attn.compute_bias(n_tok, n_tok)
+                        pb0 = pb0.unsqueeze(0).repeat(bsz, 1, 1, 1).view(
+                            bsz * l0.self_attn.num_heads, n_tok, n_tok)
+
+                        def frozen_capture_fn():
+                            x = h0_buf_frozen.transpose(0, 1)
+                            pos_bias = pb0
+                            for layer in bb.model.encoder.layers:
+                                x, _, pos_bias = layer(
+                                    x, need_weights=False, pos_bias=pos_bias)
+                            return x.transpose(0, 1)
+                    else:
+                        def frozen_capture_fn():
+                            return fixtures._frozen_encoder(bb, h0_buf_frozen)
+                    g_frozen, z_frozen = capture_graph(frozen_capture_fn)
+                    with torch.no_grad():
+                        z_eager = frozen_eager_fn()
+                        h0_buf_frozen.copy_(h0_init)
+                        g_frozen.replay()
+                        torch.cuda.synchronize()
+                        max_diff = (z_frozen - z_eager).abs().max().item()
+                    print(f"[{mod}] frozen_graph max_abs_diff vs eager frozen"
+                          f" = {max_diff:.3e}")
+                    frozen_graph_correctness.append(
+                        {"modality": mod, "max_abs_diff": max_diff})
+
                 cells = []
                 for F in F_grid:
                     if F == 0:
@@ -215,9 +263,11 @@ def main():
                             lambda: packed_opt_forward_ctx(
                                 bb, params, ctx_opt, h0_buf_opt))
 
-                    def frozen_fn():
+                    def frozen_graph_fn():
                         h0, _, _ = bb.front_end(raw)
-                        return fixtures._frozen_encoder(bb, h0)
+                        h0_buf_frozen.copy_(h0)
+                        g_frozen.replay()
+                        return z_frozen
 
                     def original_fn():
                         h0, pad, _ = bb.front_end(raw)
@@ -255,7 +305,8 @@ def main():
                         return z_opt
 
                     fns = {
-                        "frozen": frozen_fn,
+                        "frozen": frozen_eager_fn,
+                        "frozen_graph": frozen_graph_fn,
                         "opt_reg_eager": opt_reg_eager_fn,
                         "opt_reg_graph": opt_reg_graph_fn,
                         "packed_original": original_fn,
@@ -270,21 +321,35 @@ def main():
                         arms, device, warmup, iters, blocks,
                         log_fn=print,
                         log_prefix=f"[{mod} P={P} F={F} {mask}] ")
-                    # per-block ratio vs same block's frozen p95
-                    froz = t_summary.get("frozen")
+                    # per-block ratios vs same block's eager frozen and
+                    # graph-captured frozen p95
+                    def _block_ratios(ref_name):
+                        out_ratios = {}
+                        for name, _ in arms:
+                            ratios = []
+                            for b in blks:
+                                rv = b["samples_s"].get(ref_name)
+                                if rv is not None:
+                                    rp95 = p95(rv)
+                                    if rp95 > 0:
+                                        ratios.append(
+                                            p95(b["samples_s"][name]) / rp95)
+                            out_ratios[name] = ratios
+                        return out_ratios
+
+                    ratios_frozen = _block_ratios("frozen")
+                    ratios_frozen_graph = _block_ratios("frozen_graph")
                     for name, s in t_summary.items():
-                        ratios = []
-                        for b in blks:
-                            fv = b["samples_s"].get("frozen")
-                            if fv is not None:
-                                fp95 = p95(fv)
-                                if fp95 > 0:
-                                    ratios.append(
-                                        p95(b["samples_s"][name]) / fp95)
+                        ratios = ratios_frozen.get(name, [])
                         s["p95_ratio_vs_frozen_median"] = (
                             p50(ratios) if ratios else None)
                         s["p95_ratio_vs_frozen_std"] = (
                             std(ratios) if ratios else None)
+                        fg_ratios = ratios_frozen_graph.get(name, [])
+                        s["p95_ratio_vs_frozen_graph_median"] = (
+                            p50(fg_ratios) if fg_ratios else None)
+                        s["p95_ratio_vs_frozen_graph_std"] = (
+                            std(fg_ratios) if fg_ratios else None)
                         row = {
                             "run_id": run_id, "modality": mod,
                             "backbone": kind, "P": P, "F": F,
@@ -300,6 +365,10 @@ def main():
                                 s["p95_ratio_vs_frozen_median"],
                             "p95_ratio_std":
                                 s["p95_ratio_vs_frozen_std"],
+                            "p95_ratio_vs_frozen_graph":
+                                s["p95_ratio_vs_frozen_graph_median"],
+                            "p95_ratio_vs_frozen_graph_std":
+                                s["p95_ratio_vs_frozen_graph_std"],
                             "n_blocks": s["n_blocks"],
                             "n_iters_per_block": s["n_iters_per_block"],
                         }
@@ -315,6 +384,8 @@ def main():
                         })
                         fv = b["samples_s"].get("frozen")
                         fp95 = p95(fv) if fv is not None else None
+                        fgv = b["samples_s"].get("frozen_graph")
+                        fgp95 = p95(fgv) if fgv is not None else None
                         for name, vals in b["samples_s"].items():
                             block_rows.append({
                                 "run_id": run_id, "modality": mod, "P": P,
@@ -326,6 +397,8 @@ def main():
                                 "max_ms": max(vals) * 1e3,
                                 "p95_ratio_vs_frozen": (
                                     p95(vals) / fp95 if fp95 else None),
+                                "p95_ratio_vs_frozen_graph": (
+                                    p95(vals) / fgp95 if fgp95 else None),
                                 "n_iters": len(vals),
                             })
                     # save block snapshots summary in summary json later
@@ -334,7 +407,7 @@ def main():
                     if device.type == "cuda":
                         torch.cuda.empty_cache()
                 del g_fast, ctx_fast, h0_buf_fast, weights_merged, weights_hybrid
-                del params, policy, bb, model
+                del g_frozen, h0_buf_frozen, params, policy, bb, model
                 gc.collect()
                 if device.type == "cuda":
                     torch.cuda.empty_cache()
@@ -344,7 +417,9 @@ def main():
         fields = ["run_id", "modality", "backbone", "P", "F", "mask", "arm",
                   "device", "p50_ms", "p50_ms_std", "p95_ms", "p95_ms_std",
                   "pooled_p50_ms", "pooled_p95_ms", "p95_ratio_vs_frozen",
-                  "p95_ratio_std", "n_blocks", "n_iters_per_block"]
+                  "p95_ratio_std", "p95_ratio_vs_frozen_graph",
+                  "p95_ratio_vs_frozen_graph_std", "n_blocks",
+                  "n_iters_per_block"]
         with open(lat_path, "w", newline="") as fh:
             w = csv.DictWriter(fh, fieldnames=fields)
             w.writeheader()
@@ -353,7 +428,8 @@ def main():
         blocks_path = os.path.join(out_dir, "latency_blocks.csv")
         bfields = ["run_id", "modality", "P", "F", "mask", "arm", "block",
                    "p50_ms", "p95_ms", "min_ms", "max_ms",
-                   "p95_ratio_vs_frozen", "n_iters"]
+                   "p95_ratio_vs_frozen", "p95_ratio_vs_frozen_graph",
+                   "n_iters"]
         with open(blocks_path, "w", newline="") as fh:
             w = csv.DictWriter(fh, fieldnames=bfields)
             w.writeheader()
@@ -361,6 +437,7 @@ def main():
                 w.writerow({k: r.get(k) for k in bfields})
         with open(os.path.join(out_dir, "latency.json"), "w") as fh:
             json.dump({"run_id": run_id, "config": cfg, "status": status,
+                       "frozen_graph_correctness": frozen_graph_correctness,
                        "summary": summary, "blocks": block_rows},
                       fh, indent=2)
         with open(os.path.join(out_dir, "contention.json"), "w") as fh:
@@ -369,10 +446,16 @@ def main():
         duration = time.time() - t_start
         metrics = {k: {"p50_ms": v["p50_ms"], "p95_ms": v["p95_ms"],
                        "p95_ratio_vs_frozen": v["p95_ratio_vs_frozen"],
-                       "p95_ratio_std": v["p95_ratio_std"]}
+                       "p95_ratio_std": v["p95_ratio_std"],
+                       "p95_ratio_vs_frozen_graph":
+                           v["p95_ratio_vs_frozen_graph"],
+                       "p95_ratio_vs_frozen_graph_std":
+                           v["p95_ratio_vs_frozen_graph_std"]}
                    for k, v in summary.items()}
         append_results(run_id, status, cfg,
                        {"n_cells": len(summary),
+                        "frozen_graph_correctness":
+                            frozen_graph_correctness,
                         "key_cells": {k: metrics[k] for k in list(metrics)[:40]}},
                        [args.seed], device_name, duration,
                        f"G1b latency campaign ({tag}); interleaved blocks; "

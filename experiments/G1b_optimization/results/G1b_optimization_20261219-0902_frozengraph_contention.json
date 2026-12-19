@@ -1,0 +1,6260 @@
+{
+  "run_id": "G1b_optimization_20261219-0902_frozengraph",
+  "contention": [
+    {
+      "run_id": "G1b_optimization_20261219-0902_frozengraph",
+      "modality": "vision",
+      "P": 5,
+      "F": 0,
+      "mask": "f0",
+      "block": 1,
+      "device": "cuda:0 (NVIDIA RTX A6000, physical GPU 6)",
+      "snapshot_before": {
+        "timestamp": "2026-12-19T09:02:35",
+        "gpus": [
+          {
+            "index": 0,
+            "util_pct": 87.0,
+            "mem_mib": 4348.0,
+            "uuid": "GPU-efe94a21-d21d-70df-bb0b-69caf5f3a159"
+          },
+          {
+            "index": 1,
+            "util_pct": 100.0,
+            "mem_mib": 31323.0,
+            "uuid": "GPU-72eb2c6a-2d17-0906-1847-6c84f75b591e"
+          },
+          {
+            "index": 2,
+            "util_pct": 0.0,
+            "mem_mib": 9988.0,
+            "uuid": "GPU-598b1f5f-63ac-ddd4-fefb-da5feb190dfb"
+          },
+          {
+            "index": 3,
+            "util_pct": 0.0,
+            "mem_mib": 1.0,
+            "uuid": "GPU-84eb7223-0d96-a1d8-d515-1c2b3f72e582"
+          },
+          {
+            "index": 4,
+            "util_pct": 67.0,
+            "mem_mib": 4776.0,
+            "uuid": "GPU-fb86e773-a903-bbad-e729-6c56d4d5b9d5"
+          },
+          {
+            "index": 5,
+            "util_pct": 100.0,
+            "mem_mib": 38885.0,
+            "uuid": "GPU-faca3a51-64af-3e99-84aa-fd4becdac372"
+          },
+          {
+            "index": 6,
+            "util_pct": 0.0,
+            "mem_mib": 3596.0,
+            "uuid": "GPU-a78e4560-7557-16bc-018c-c174435a9bd9"
+          },
+          {
+            "index": 7,
+            "util_pct": 0.0,
+            "mem_mib": 15258.0,
+            "uuid": "GPU-ee8f1cde-e8ea-3eeb-28cc-1b6e2accdaa7"
+          }
+        ],
+        "apps": [
+          {
+            "pid": 1470823,
+            "gpu_uuid": "GPU-efe94a21-d21d-70df-bb0b-69caf5f3a159",
+            "used_mib": 4336.0
+          },
+          {
+            "pid": 1400989,
+            "gpu_uuid": "GPU-72eb2c6a-2d17-0906-1847-6c84f75b591e",
+            "used_mib": 22462.0
+          },
+          {
+            "pid": 1401693,
+            "gpu_uuid": "GPU-72eb2c6a-2d17-0906-1847-6c84f75b591e",
+            "used_mib": 8834.0
+          },
+          {
+            "pid": 1401729,
+            "gpu_uuid": "GPU-598b1f5f-63ac-ddd4-fefb-da5feb190dfb",
+            "used_mib": 9978.0
+          },
+          {
+            "pid": 1466478,
+            "gpu_uuid": "GPU-fb86e773-a903-bbad-e729-6c56d4d5b9d5",
+            "used_mib": 4764.0
+          },
+          {
+            "pid": 1446363,
+            "gpu_uuid": "GPU-faca3a51-64af-3e99-84aa-fd4becdac372",
+            "used_mib": 24902.0
+          },
+          {
+            "pid": 1449979,
+            "gpu_uuid": "GPU-faca3a51-64af-3e99-84aa-fd4becdac372",
+            "used_mib": 13968.0
+          },
+          {
+            "pid": 1481784,
+            "gpu_uuid": "GPU-a78e4560-7557-16bc-018c-c174435a9bd9",
+            "used_mib": 3586.0
+          },
+          {
+            "pid": 1523604,
+            "gpu_uuid": "GPU-ee8f1cde-e8ea-3eeb-28cc-1b6e2accdaa7",
+            "used_mib": 15248.0
+          }
+        ]
+      },
+      "snapshot_after": {
+        "timestamp": "2026-12-19T09:03:00",
+        "gpus": [
+          {
+            "index": 0,
+            "util_pct": 95.0,
+            "mem_mib": 4348.0,
+            "uuid": "GPU-efe94a21-d21d-70df-bb0b-69caf5f3a159"
+          },
+          {
+            "index": 1,
+            "util_pct": 0.0,
+            "mem_mib": 31323.0,
+            "uuid": "GPU-72eb2c6a-2d17-0906-1847-6c84f75b591e"
+          },
+          {
+            "index": 2,
+            "util_pct": 0.0,
+            "mem_mib": 9988.0,
+            "uuid": "GPU-598b1f5f-63ac-ddd4-fefb-da5feb190dfb"
+          },
+          {
+            "index": 3,
+            "util_pct": 0.0,
+            "mem_mib": 1.0,
+            "uuid": "GPU-84eb7223-0d96-a1d8-d515-1c2b3f72e582"
+          },
+          {
+            "index": 4,
+            "util_pct": 63.0,
+            "mem_mib": 4776.0,
+            "uuid": "GPU-fb86e773-a903-bbad-e729-6c56d4d5b9d5"
+          },
+          {
+            "index": 5,
+            "util_pct": 100.0,
+            "mem_mib": 38885.0,
+            "uuid": "GPU-faca3a51-64af-3e99-84aa-fd4becdac372"
+          },
+          {
+            "index": 6,
+            "util_pct": 41.0,
+            "mem_mib": 3604.0,
+            "uuid": "GPU-a78e4560-7557-16bc-018c-c174435a9bd9"
+          },
+          {
+            "index": 7,
+            "util_pct": 0.0,
+            "mem_mib": 15258.0,
+            "uuid": "GPU-ee8f1cde-e8ea-3eeb-28cc-1b6e2accdaa7"
+          }
+        ],
+        "apps": [
+          {
+            "pid": 1470823,
+            "gpu_uuid": "GPU-efe94a21-d21d-70df-bb0b-69caf5f3a159",
+            "used_mib": 4336.0
+          },
+          {
+            "pid": 1400989,
+            "gpu_uuid": "GPU-72eb2c6a-2d17-0906-1847-6c84f75b591e",
+            "used_mib": 22462.0
+          },
+          {
+            "pid": 1401693,
+            "gpu_uuid": "GPU-72eb2c6a-2d17-0906-1847-6c84f75b591e",
+            "used_mib": 8834.0
+          },
+          {
+            "pid": 1401729,
+            "gpu_uuid": "GPU-598b1f5f-63ac-ddd4-fefb-da5feb190dfb",
+            "used_mib": 9978.0
+          },
+          {
+            "pid": 1466478,
+            "gpu_uuid": "GPU-fb86e773-a903-bbad-e729-6c56d4d5b9d5",
+            "used_mib": 4764.0
+          },
+          {
+            "pid": 1446363,
+            "gpu_uuid": "GPU-faca3a51-64af-3e99-84aa-fd4becdac372",
+            "used_mib": 24902.0
+          },
+          {
+            "pid": 1449979,
+            "gpu_uuid": "GPU-faca3a51-64af-3e99-84aa-fd4becdac372",
+            "used_mib": 13968.0
+          },
+          {
+            "pid": 1481784,
+            "gpu_uuid": "GPU-a78e4560-7557-16bc-018c-c174435a9bd9",
+            "used_mib": 3594.0
+          },
+          {
+            "pid": 1523604,
+            "gpu_uuid": "GPU-ee8f1cde-e8ea-3eeb-28cc-1b6e2accdaa7",
+            "used_mib": 15248.0
+          }
+        ]
+      }
+    },
+    {
+      "run_id": "G1b_optimization_20261219-0902_frozengraph",
+      "modality": "vision",
+      "P": 5,
+      "F": 0,
+      "mask": "f0",
+      "block": 2,
+      "device": "cuda:0 (NVIDIA RTX A6000, physical GPU 6)",
+      "snapshot_before": {
+        "timestamp": "2026-12-19T09:03:01",
+        "gpus": [
+          {
+            "index": 0,
+            "util_pct": 85.0,
+            "mem_mib": 4348.0,
+            "uuid": "GPU-efe94a21-d21d-70df-bb0b-69caf5f3a159"
+          },
+          {
+            "index": 1,
+            "util_pct": 90.0,
+            "mem_mib": 31323.0,
+            "uuid": "GPU-72eb2c6a-2d17-0906-1847-6c84f75b591e"
+          },
+          {
+            "index": 2,
+            "util_pct": 0.0,
+            "mem_mib": 9988.0,
+            "uuid": "GPU-598b1f5f-63ac-ddd4-fefb-da5feb190dfb"
+          },
+          {
+            "index": 3,
+            "util_pct": 0.0,
+            "mem_mib": 1.0,
+            "uuid": "GPU-84eb7223-0d96-a1d8-d515-1c2b3f72e582"
+          },
+          {
+            "index": 4,
+            "util_pct": 67.0,
+            "mem_mib": 4776.0,
+            "uuid": "GPU-fb86e773-a903-bbad-e729-6c56d4d5b9d5"
+          },
+          {
+            "index": 5,
+            "util_pct": 100.0,
+            "mem_mib": 38885.0,
+            "uuid": "GPU-faca3a51-64af-3e99-84aa-fd4becdac372"
+          },
+          {
+            "index": 6,
+            "util_pct": 0.0,
+            "mem_mib": 3604.0,
+            "uuid": "GPU-a78e4560-7557-16bc-018c-c174435a9bd9"
+          },
+          {
+            "index": 7,
+            "util_pct": 0.0,
+            "mem_mib": 15258.0,
+            "uuid": "GPU-ee8f1cde-e8ea-3eeb-28cc-1b6e2accdaa7"
+          }
+        ],
+        "apps": [
+          {
+            "pid": 1470823,
+            "gpu_uuid": "GPU-efe94a21-d21d-70df-bb0b-69caf5f3a159",
+            "used_mib": 4336.0
+          },
+          {
+            "pid": 1400989,
+            "gpu_uuid": "GPU-72eb2c6a-2d17-0906-1847-6c84f75b591e",
+            "used_mib": 22462.0
+          },
+          {
+            "pid": 1401693,
+            "gpu_uuid": "GPU-72eb2c6a-2d17-0906-1847-6c84f75b591e",
+            "used_mib": 8834.0
+          },
+          {
+            "pid": 1401729,
+            "gpu_uuid": "GPU-598b1f5f-63ac-ddd4-fefb-da5feb190dfb",
+            "used_mib": 9978.0
+          },
+          {
+            "pid": 1466478,
+            "gpu_uuid": "GPU-fb86e773-a903-bbad-e729-6c56d4d5b9d5",
+            "used_mib": 4764.0
+          },
+          {
+            "pid": 1446363,
+            "gpu_uuid": "GPU-faca3a51-64af-3e99-84aa-fd4becdac372",
+            "used_mib": 24902.0
+          },
+          {
+            "pid": 1449979,
+            "gpu_uuid": "GPU-faca3a51-64af-3e99-84aa-fd4becdac372",
+            "used_mib": 13968.0
+          },
+          {
+            "pid": 1481784,
+            "gpu_uuid": "GPU-a78e4560-7557-16bc-018c-c174435a9bd9",
+            "used_mib": 3594.0
+          },
+          {
+            "pid": 1523604,
+            "gpu_uuid": "GPU-ee8f1cde-e8ea-3eeb-28cc-1b6e2accdaa7",
+            "used_mib": 15248.0
+          }
+        ]
+      },
+      "snapshot_after": {
+        "timestamp": "2026-12-19T09:03:27",
+        "gpus": [
+          {
+            "index": 0,
+            "util_pct": 87.0,
+            "mem_mib": 4348.0,
+            "uuid": "GPU-efe94a21-d21d-70df-bb0b-69caf5f3a159"
+          },
+          {
+            "index": 1,
+            "util_pct": 100.0,
+            "mem_mib": 31323.0,
+            "uuid": "GPU-72eb2c6a-2d17-0906-1847-6c84f75b591e"
+          },
+          {
+            "index": 2,
+            "util_pct": 0.0,
+            "mem_mib": 9988.0,
+            "uuid": "GPU-598b1f5f-63ac-ddd4-fefb-da5feb190dfb"
+          },
+          {
+            "index": 3,
+            "util_pct": 0.0,
+            "mem_mib": 1.0,
+            "uuid": "GPU-84eb7223-0d96-a1d8-d515-1c2b3f72e582"
+          },
+          {
+            "index": 4,
+            "util_pct": 62.0,
+            "mem_mib": 4776.0,
+            "uuid": "GPU-fb86e773-a903-bbad-e729-6c56d4d5b9d5"
+          },
+          {
+            "index": 5,
+            "util_pct": 100.0,
+            "mem_mib": 38885.0,
+            "uuid": "GPU-faca3a51-64af-3e99-84aa-fd4becdac372"
+          },
+          {
+            "index": 6,
+            "util_pct": 0.0,
+            "mem_mib": 3604.0,
+            "uuid": "GPU-a78e4560-7557-16bc-018c-c174435a9bd9"
+          },
+          {
+            "index": 7,
+            "util_pct": 0.0,
+            "mem_mib": 15258.0,
+            "uuid": "GPU-ee8f1cde-e8ea-3eeb-28cc-1b6e2accdaa7"
+          }
+        ],
+        "apps": [
+          {
+            "pid": 1470823,
+            "gpu_uuid": "GPU-efe94a21-d21d-70df-bb0b-69caf5f3a159",
+            "used_mib": 4336.0
+          },
+          {
+            "pid": 1400989,
+            "gpu_uuid": "GPU-72eb2c6a-2d17-0906-1847-6c84f75b591e",
+            "used_mib": 22462.0
+          },
+          {
+            "pid": 1401693,
+            "gpu_uuid": "GPU-72eb2c6a-2d17-0906-1847-6c84f75b591e",
+            "used_mib": 8834.0
+          },
+          {
+            "pid": 1401729,
+            "gpu_uuid": "GPU-598b1f5f-63ac-ddd4-fefb-da5feb190dfb",
+            "used_mib": 9978.0
+          },
+          {
+            "pid": 1466478,
+            "gpu_uuid": "GPU-fb86e773-a903-bbad-e729-6c56d4d5b9d5",
+            "used_mib": 4764.0
+          },
+          {
+            "pid": 1446363,
+            "gpu_uuid": "GPU-faca3a51-64af-3e99-84aa-fd4becdac372",
+            "used_mib": 24902.0
+          },
+          {
+            "pid": 1449979,
+            "gpu_uuid": "GPU-faca3a51-64af-3e99-84aa-fd4becdac372",
+            "used_mib": 13968.0
+          },
+          {
+            "pid": 1481784,
+            "gpu_uuid": "GPU-a78e4560-7557-16bc-018c-c174435a9bd9",
+            "used_mib": 3594.0
+          },
+          {
+            "pid": 1523604,
+            "gpu_uuid": "GPU-ee8f1cde-e8ea-3eeb-28cc-1b6e2accdaa7",
+            "used_mib": 15248.0
+          }
+        ]
+      }
+    },
+    {
+      "run_id": "G1b_optimization_20261219-0902_frozengraph",
+      "modality": "vision",
+      "P": 5,
+      "F": 0,
+      "mask": "f0",
+      "block": 3,
+      "device": "cuda:0 (NVIDIA RTX A6000, physical GPU 6)",
+      "snapshot_before": {
+        "timestamp": "2026-12-19T09:03:28",
+        "gpus": [
+          {
+            "index": 0,
+            "util_pct": 86.0,
+            "mem_mib": 4348.0,
+            "uuid": "GPU-efe94a21-d21d-70df-bb0b-69caf5f3a159"
+          },
+          {
+            "index": 1,
+            "util_pct": 100.0,
+            "mem_mib": 31323.0,
+            "uuid": "GPU-72eb2c6a-2d17-0906-1847-6c84f75b591e"
+          },
+          {
+            "index": 2,
+            "util_pct": 0.0,
+            "mem_mib": 9988.0,
+            "uuid": "GPU-598b1f5f-63ac-ddd4-fefb-da5feb190dfb"
+          },
+          {
+            "index": 3,
+            "util_pct": 0.0,
+            "mem_mib": 1.0,
+            "uuid": "GPU-84eb7223-0d96-a1d8-d515-1c2b3f72e582"
+          },
+          {
+            "index": 4,
+            "util_pct": 66.0,
+            "mem_mib": 4776.0,
+            "uuid": "GPU-fb86e773-a903-bbad-e729-6c56d4d5b9d5"
+          },
+          {
+            "index": 5,
+            "util_pct": 100.0,
+            "mem_mib": 38885.0,
+            "uuid": "GPU-faca3a51-64af-3e99-84aa-fd4becdac372"
+          },
+          {
+            "index": 6,
+            "util_pct": 0.0,
+            "mem_mib": 3604.0,
+            "uuid": "GPU-a78e4560-7557-16bc-018c-c174435a9bd9"
+          },
+          {
+            "index": 7,
+            "util_pct": 0.0,
+            "mem_mib": 15258.0,
+            "uuid": "GPU-ee8f1cde-e8ea-3eeb-28cc-1b6e2accdaa7"
+          }
+        ],
+        "apps": [
+          {
+            "pid": 1470823,
+            "gpu_uuid": "GPU-efe94a21-d21d-70df-bb0b-69caf5f3a159",
+            "used_mib": 4336.0
+          },
+          {
+            "pid": 1400989,
+            "gpu_uuid": "GPU-72eb2c6a-2d17-0906-1847-6c84f75b591e",
+            "used_mib": 22462.0
+          },
+          {
+            "pid": 1401693,
+            "gpu_uuid": "GPU-72eb2c6a-2d17-0906-1847-6c84f75b591e",
+            "used_mib": 8834.0
+          },
+          {
+            "pid": 1401729,
+            "gpu_uuid": "GPU-598b1f5f-63ac-ddd4-fefb-da5feb190dfb",
+            "used_mib": 9978.0
+          },
+          {
+            "pid": 1466478,
+            "gpu_uuid": "GPU-fb86e773-a903-bbad-e729-6c56d4d5b9d5",
+            "used_mib": 4764.0
+          },
+          {
+            "pid": 1446363,
+            "gpu_uuid": "GPU-faca3a51-64af-3e99-84aa-fd4becdac372",
+            "used_mib": 24902.0
+          },
+          {
+            "pid": 1449979,
+            "gpu_uuid": "GPU-faca3a51-64af-3e99-84aa-fd4becdac372",
+            "used_mib": 13968.0
+          },
+          {
+            "pid": 1481784,
+            "gpu_uuid": "GPU-a78e4560-7557-16bc-018c-c174435a9bd9",
+            "used_mib": 3594.0
+          },
+          {
+            "pid": 1523604,
+            "gpu_uuid": "GPU-ee8f1cde-e8ea-3eeb-28cc-1b6e2accdaa7",
+            "used_mib": 15248.0
+          }
+        ]
+      },
+      "snapshot_after": {
+        "timestamp": "2026-12-19T09:03:53",
+        "gpus": [
+          {
+            "index": 0,
+            "util_pct": 92.0,
+            "mem_mib": 4348.0,
+            "uuid": "GPU-efe94a21-d21d-70df-bb0b-69caf5f3a159"
+          },
+          {
+            "index": 1,
+            "util_pct": 100.0,
+            "mem_mib": 31323.0,
+            "uuid": "GPU-72eb2c6a-2d17-0906-1847-6c84f75b591e"
+          },
+          {
+            "index": 2,
+            "util_pct": 0.0,
+            "mem_mib": 9988.0,
+            "uuid": "GPU-598b1f5f-63ac-ddd4-fefb-da5feb190dfb"
+          },
+          {
+            "index": 3,
+            "util_pct": 0.0,
+            "mem_mib": 1.0,
+            "uuid": "GPU-84eb7223-0d96-a1d8-d515-1c2b3f72e582"
+          },
+          {
+            "index": 4,
+            "util_pct": 59.0,
+            "mem_mib": 4776.0,
+            "uuid": "GPU-fb86e773-a903-bbad-e729-6c56d4d5b9d5"
+          },
+          {
+            "index": 5,
+            "util_pct": 100.0,
+            "mem_mib": 38885.0,
+            "uuid": "GPU-faca3a51-64af-3e99-84aa-fd4becdac372"
+          },
+          {
+            "index": 6,
+            "util_pct": 22.0,
+            "mem_mib": 3604.0,
+            "uuid": "GPU-a78e4560-7557-16bc-018c-c174435a9bd9"
+          },
+          {
+            "index": 7,
+            "util_pct": 0.0,
+            "mem_mib": 15258.0,
+            "uuid": "GPU-ee8f1cde-e8ea-3eeb-28cc-1b6e2accdaa7"
+          }
+        ],
+        "apps": [
+          {
+            "pid": 1470823,
+            "gpu_uuid": "GPU-efe94a21-d21d-70df-bb0b-69caf5f3a159",
+            "used_mib": 4336.0
+          },
+          {
+            "pid": 1400989,
+            "gpu_uuid": "GPU-72eb2c6a-2d17-0906-1847-6c84f75b591e",
+            "used_mib": 22462.0
+          },
+          {
+            "pid": 1401693,
+            "gpu_uuid": "GPU-72eb2c6a-2d17-0906-1847-6c84f75b591e",
+            "used_mib": 8834.0
+          },
+          {
+            "pid": 1401729,
+            "gpu_uuid": "GPU-598b1f5f-63ac-ddd4-fefb-da5feb190dfb",
+            "used_mib": 9978.0
+          },
+          {
+            "pid": 1466478,
+            "gpu_uuid": "GPU-fb86e773-a903-bbad-e729-6c56d4d5b9d5",
+            "used_mib": 4764.0
+          },
+          {
+            "pid": 1446363,
+            "gpu_uuid": "GPU-faca3a51-64af-3e99-84aa-fd4becdac372",
+            "used_mib": 24902.0
+          },
+          {
+            "pid": 1449979,
+            "gpu_uuid": "GPU-faca3a51-64af-3e99-84aa-fd4becdac372",
+            "used_mib": 13968.0
+          },
+          {
+            "pid": 1481784,
+            "gpu_uuid": "GPU-a78e4560-7557-16bc-018c-c174435a9bd9",
+            "used_mib": 3594.0
+          },
+          {
+            "pid": 1523604,
+            "gpu_uuid": "GPU-ee8f1cde-e8ea-3eeb-28cc-1b6e2accdaa7",
+            "used_mib": 15248.0
+          }
+        ]
+      }
+    },
+    {
+      "run_id": "G1b_optimization_20261219-0902_frozengraph",
+      "modality": "vision",
+      "P": 5,
+      "F": 0,
+      "mask": "f0",
+      "block": 4,
+      "device": "cuda:0 (NVIDIA RTX A6000, physical GPU 6)",
+      "snapshot_before": {
+        "timestamp": "2026-12-19T09:03:54",
+        "gpus": [
+          {
+            "index": 0,
+            "util_pct": 92.0,
+            "mem_mib": 4348.0,
+            "uuid": "GPU-efe94a21-d21d-70df-bb0b-69caf5f3a159"
+          },
+          {
+            "index": 1,
+            "util_pct": 100.0,
+            "mem_mib": 31323.0,
+            "uuid": "GPU-72eb2c6a-2d17-0906-1847-6c84f75b591e"
+          },
+          {
+            "index": 2,
+            "util_pct": 0.0,
+            "mem_mib": 9988.0,
+            "uuid": "GPU-598b1f5f-63ac-ddd4-fefb-da5feb190dfb"
+          },
+          {
+            "index": 3,
+            "util_pct": 0.0,
+            "mem_mib": 1.0,
+            "uuid": "GPU-84eb7223-0d96-a1d8-d515-1c2b3f72e582"
+          },
+          {
+            "index": 4,
+            "util_pct": 63.0,
+            "mem_mib": 4776.0,
+            "uuid": "GPU-fb86e773-a903-bbad-e729-6c56d4d5b9d5"
+          },
+          {
+            "index": 5,
+            "util_pct": 100.0,
+            "mem_mib": 38885.0,
+            "uuid": "GPU-faca3a51-64af-3e99-84aa-fd4becdac372"
+          },
+          {
+            "index": 6,
+            "util_pct": 0.0,
+            "mem_mib": 3604.0,
+            "uuid": "GPU-a78e4560-7557-16bc-018c-c174435a9bd9"
+          },
+          {
+            "index": 7,
+            "util_pct": 0.0,
+            "mem_mib": 15258.0,
+            "uuid": "GPU-ee8f1cde-e8ea-3eeb-28cc-1b6e2accdaa7"
+          }
+        ],
+        "apps": [
+          {
+            "pid": 1470823,
+            "gpu_uuid": "GPU-efe94a21-d21d-70df-bb0b-69caf5f3a159",
+            "used_mib": 4336.0
+          },
+          {
+            "pid": 1400989,
+            "gpu_uuid": "GPU-72eb2c6a-2d17-0906-1847-6c84f75b591e",
+            "used_mib": 22462.0
+          },
+          {
+            "pid": 1401693,
+            "gpu_uuid": "GPU-72eb2c6a-2d17-0906-1847-6c84f75b591e",
+            "used_mib": 8834.0
+          },
+          {
+            "pid": 1401729,
+            "gpu_uuid": "GPU-598b1f5f-63ac-ddd4-fefb-da5feb190dfb",
+            "used_mib": 9978.0
+          },
+          {
+            "pid": 1466478,
+            "gpu_uuid": "GPU-fb86e773-a903-bbad-e729-6c56d4d5b9d5",
+            "used_mib": 4764.0
+          },
+          {
+            "pid": 1446363,
+            "gpu_uuid": "GPU-faca3a51-64af-3e99-84aa-fd4becdac372",
+            "used_mib": 24902.0
+          },
+          {
+            "pid": 1449979,
+            "gpu_uuid": "GPU-faca3a51-64af-3e99-84aa-fd4becdac372",
+            "used_mib": 13968.0
+          },
+          {
+            "pid": 1481784,
+            "gpu_uuid": "GPU-a78e4560-7557-16bc-018c-c174435a9bd9",
+            "used_mib": 3594.0
+          },
+          {
+            "pid": 1523604,
+            "gpu_uuid": "GPU-ee8f1cde-e8ea-3eeb-28cc-1b6e2accdaa7",
+            "used_mib": 15248.0
+          }
+        ]
+      },
+      "snapshot_after": {
+        "timestamp": "2026-12-19T09:04:19",
+        "gpus": [
+          {
+            "index": 0,
+            "util_pct": 91.0,
+            "mem_mib": 4348.0,
+            "uuid": "GPU-efe94a21-d21d-70df-bb0b-69caf5f3a159"
+          },
+          {
+            "index": 1,
+            "util_pct": 100.0,
+            "mem_mib": 31323.0,
+            "uuid": "GPU-72eb2c6a-2d17-0906-1847-6c84f75b591e"
+          },
+          {
+            "index": 2,
+            "util_pct": 0.0,
+            "mem_mib": 9988.0,
+            "uuid": "GPU-598b1f5f-63ac-ddd4-fefb-da5feb190dfb"
+          },
+          {
+            "index": 3,
+            "util_pct": 0.0,
+            "mem_mib": 1.0,
+            "uuid": "GPU-84eb7223-0d96-a1d8-d515-1c2b3f72e582"
+          },
+          {
+            "index": 4,
+            "util_pct": 59.0,
+            "mem_mib": 4776.0,
+            "uuid": "GPU-fb86e773-a903-bbad-e729-6c56d4d5b9d5"
+          },
+          {
+            "index": 5,
+            "util_pct": 100.0,
+            "mem_mib": 38885.0,
+            "uuid": "GPU-faca3a51-64af-3e99-84aa-fd4becdac372"
+          },
+          {
+            "index": 6,
+            "util_pct": 10.0,
+            "mem_mib": 3604.0,
+            "uuid": "GPU-a78e4560-7557-16bc-018c-c174435a9bd9"
+          },
+          {
+            "index": 7,
+            "util_pct": 0.0,
+            "mem_mib": 15258.0,
+            "uuid": "GPU-ee8f1cde-e8ea-3eeb-28cc-1b6e2accdaa7"
+          }
+        ],
+        "apps": [
+          {
+            "pid": 1470823,
+            "gpu_uuid": "GPU-efe94a21-d21d-70df-bb0b-69caf5f3a159",
+            "used_mib": 4336.0
+          },
+          {
+            "pid": 1400989,
+            "gpu_uuid": "GPU-72eb2c6a-2d17-0906-1847-6c84f75b591e",
+            "used_mib": 22462.0
+          },
+          {
+            "pid": 1401693,
+            "gpu_uuid": "GPU-72eb2c6a-2d17-0906-1847-6c84f75b591e",
+            "used_mib": 8834.0
+          },
+          {
+            "pid": 1401729,
+            "gpu_uuid": "GPU-598b1f5f-63ac-ddd4-fefb-da5feb190dfb",
+            "used_mib": 9978.0
+          },
+          {
+            "pid": 1466478,
+            "gpu_uuid": "GPU-fb86e773-a903-bbad-e729-6c56d4d5b9d5",
+            "used_mib": 4764.0
+          },
+          {
+            "pid": 1446363,
+            "gpu_uuid": "GPU-faca3a51-64af-3e99-84aa-fd4becdac372",
+            "used_mib": 24902.0
+          },
+          {
+            "pid": 1449979,
+            "gpu_uuid": "GPU-faca3a51-64af-3e99-84aa-fd4becdac372",
+            "used_mib": 13968.0
+          },
+          {
+            "pid": 1481784,
+            "gpu_uuid": "GPU-a78e4560-7557-16bc-018c-c174435a9bd9",
+            "used_mib": 3594.0
+          },
+          {
+            "pid": 1523604,
+            "gpu_uuid": "GPU-ee8f1cde-e8ea-3eeb-28cc-1b6e2accdaa7",
+            "used_mib": 15248.0
+          }
+        ]
+      }
+    },
+    {
+      "run_id": "G1b_optimization_20261219-0902_frozengraph",
+      "modality": "vision",
+      "P": 5,
+      "F": 0,
+      "mask": "f0",
+      "block": 5,
+      "device": "cuda:0 (NVIDIA RTX A6000, physical GPU 6)",
+      "snapshot_before": {
+        "timestamp": "2026-12-19T09:04:20",
+        "gpus": [
+          {
+            "index": 0,
+            "util_pct": 90.0,
+            "mem_mib": 4348.0,
+            "uuid": "GPU-efe94a21-d21d-70df-bb0b-69caf5f3a159"
+          },
+          {
+            "index": 1,
+            "util_pct": 100.0,
+            "mem_mib": 31323.0,
+            "uuid": "GPU-72eb2c6a-2d17-0906-1847-6c84f75b591e"
+          },
+          {
+            "index": 2,
+            "util_pct": 0.0,
+            "mem_mib": 9988.0,
+            "uuid": "GPU-598b1f5f-63ac-ddd4-fefb-da5feb190dfb"
+          },
+          {
+            "index": 3,
+            "util_pct": 0.0,
+            "mem_mib": 1.0,
+            "uuid": "GPU-84eb7223-0d96-a1d8-d515-1c2b3f72e582"
+          },
+          {
+            "index": 4,
+            "util_pct": 68.0,
+            "mem_mib": 4776.0,
+            "uuid": "GPU-fb86e773-a903-bbad-e729-6c56d4d5b9d5"
+          },
+          {
+            "index": 5,
+            "util_pct": 100.0,
+            "mem_mib": 38885.0,
+            "uuid": "GPU-faca3a51-64af-3e99-84aa-fd4becdac372"
+          },
+          {
+            "index": 6,
+            "util_pct": 0.0,
+            "mem_mib": 3604.0,
+            "uuid": "GPU-a78e4560-7557-16bc-018c-c174435a9bd9"
+          },
+          {
+            "index": 7,
+            "util_pct": 0.0,
+            "mem_mib": 15258.0,
+            "uuid": "GPU-ee8f1cde-e8ea-3eeb-28cc-1b6e2accdaa7"
+          }
+        ],
+        "apps": [
+          {
+            "pid": 1470823,
+            "gpu_uuid": "GPU-efe94a21-d21d-70df-bb0b-69caf5f3a159",
+            "used_mib": 4336.0
+          },
+          {
+            "pid": 1400989,
+            "gpu_uuid": "GPU-72eb2c6a-2d17-0906-1847-6c84f75b591e",
+            "used_mib": 22462.0
+          },
+          {
+            "pid": 1401693,
+            "gpu_uuid": "GPU-72eb2c6a-2d17-0906-1847-6c84f75b591e",
+            "used_mib": 8834.0
+          },
+          {
+            "pid": 1401729,
+            "gpu_uuid": "GPU-598b1f5f-63ac-ddd4-fefb-da5feb190dfb",
+            "used_mib": 9978.0
+          },
+          {
+            "pid": 1466478,
+            "gpu_uuid": "GPU-fb86e773-a903-bbad-e729-6c56d4d5b9d5",
+            "used_mib": 4764.0
+          },
+          {
+            "pid": 1446363,
+            "gpu_uuid": "GPU-faca3a51-64af-3e99-84aa-fd4becdac372",
+            "used_mib": 24902.0
+          },
+          {
+            "pid": 1449979,
+            "gpu_uuid": "GPU-faca3a51-64af-3e99-84aa-fd4becdac372",
+            "used_mib": 13968.0
+          },
+          {
+            "pid": 1481784,
+            "gpu_uuid": "GPU-a78e4560-7557-16bc-018c-c174435a9bd9",
+            "used_mib": 3594.0
+          },
+          {
+            "pid": 1523604,
+            "gpu_uuid": "GPU-ee8f1cde-e8ea-3eeb-28cc-1b6e2accdaa7",
+            "used_mib": 15248.0
+          }
+        ]
+      },
+      "snapshot_after": {
+        "timestamp": "2026-12-19T09:04:46",
+        "gpus": [
+          {
+            "index": 0,
+            "util_pct": 85.0,
+            "mem_mib": 4348.0,
+            "uuid": "GPU-efe94a21-d21d-70df-bb0b-69caf5f3a159"
+          },
+          {
+            "index": 1,
+            "util_pct": 100.0,
+            "mem_mib": 31323.0,
+            "uuid": "GPU-72eb2c6a-2d17-0906-1847-6c84f75b591e"
+          },
+          {
+            "index": 2,
+            "util_pct": 0.0,
+            "mem_mib": 9988.0,
+            "uuid": "GPU-598b1f5f-63ac-ddd4-fefb-da5feb190dfb"
+          },
+          {
+            "index": 3,
+            "util_pct": 0.0,
+            "mem_mib": 1.0,
+            "uuid": "GPU-84eb7223-0d96-a1d8-d515-1c2b3f72e582"
+          },
+          {
+            "index": 4,
+            "util_pct": 63.0,
+            "mem_mib": 4776.0,
+            "uuid": "GPU-fb86e773-a903-bbad-e729-6c56d4d5b9d5"
+          },
+          {
+            "index": 5,
+            "util_pct": 100.0,
+            "mem_mib": 38885.0,
+            "uuid": "GPU-faca3a51-64af-3e99-84aa-fd4becdac372"
+          },
+          {
+            "index": 6,
+            "util_pct": 21.0,
+            "mem_mib": 3604.0,
+            "uuid": "GPU-a78e4560-7557-16bc-018c-c174435a9bd9"
+          },
+          {
+            "index": 7,
+            "util_pct": 0.0,
+            "mem_mib": 15258.0,
+            "uuid": "GPU-ee8f1cde-e8ea-3eeb-28cc-1b6e2accdaa7"
+          }
+        ],
+        "apps": [
+          {
+            "pid": 1470823,
+            "gpu_uuid": "GPU-efe94a21-d21d-70df-bb0b-69caf5f3a159",
+            "used_mib": 4336.0
+          },
+          {
+            "pid": 1400989,
+            "gpu_uuid": "GPU-72eb2c6a-2d17-0906-1847-6c84f75b591e",
+            "used_mib": 22462.0
+          },
+          {
+            "pid": 1401693,
+            "gpu_uuid": "GPU-72eb2c6a-2d17-0906-1847-6c84f75b591e",
+            "used_mib": 8834.0
+          },
+          {
+            "pid": 1401729,
+            "gpu_uuid": "GPU-598b1f5f-63ac-ddd4-fefb-da5feb190dfb",
+            "used_mib": 9978.0
+          },
+          {
+            "pid": 1466478,
+            "gpu_uuid": "GPU-fb86e773-a903-bbad-e729-6c56d4d5b9d5",
+            "used_mib": 4764.0
+          },
+          {
+            "pid": 1446363,
+            "gpu_uuid": "GPU-faca3a51-64af-3e99-84aa-fd4becdac372",
+            "used_mib": 24902.0
+          },
+          {
+            "pid": 1449979,
+            "gpu_uuid": "GPU-faca3a51-64af-3e99-84aa-fd4becdac372",
+            "used_mib": 13968.0
+          },
+          {
+            "pid": 1481784,
+            "gpu_uuid": "GPU-a78e4560-7557-16bc-018c-c174435a9bd9",
+            "used_mib": 3594.0
+          },
+          {
+            "pid": 1523604,
+            "gpu_uuid": "GPU-ee8f1cde-e8ea-3eeb-28cc-1b6e2accdaa7",
+            "used_mib": 15248.0
+          }
+        ]
+      }
+    },
+    {
+      "run_id": "G1b_optimization_20261219-0902_frozengraph",
+      "modality": "vision",
+      "P": 5,
+      "F": 16,
+      "mask": "random",
+      "block": 1,
+      "device": "cuda:0 (NVIDIA RTX A6000, physical GPU 6)",
+      "snapshot_before": {
+        "timestamp": "2026-12-19T09:04:47",
+        "gpus": [
+          {
+            "index": 0,
+            "util_pct": 86.0,
+            "mem_mib": 4348.0,
+            "uuid": "GPU-efe94a21-d21d-70df-bb0b-69caf5f3a159"
+          },
+          {
+            "index": 1,
+            "util_pct": 100.0,
+            "mem_mib": 31323.0,
+            "uuid": "GPU-72eb2c6a-2d17-0906-1847-6c84f75b591e"
+          },
+          {
+            "index": 2,
+            "util_pct": 0.0,
+            "mem_mib": 9988.0,
+            "uuid": "GPU-598b1f5f-63ac-ddd4-fefb-da5feb190dfb"
+          },
+          {
+            "index": 3,
+            "util_pct": 0.0,
+            "mem_mib": 1.0,
+            "uuid": "GPU-84eb7223-0d96-a1d8-d515-1c2b3f72e582"
+          },
+          {
+            "index": 4,
+            "util_pct": 0.0,
+            "mem_mib": 4776.0,
+            "uuid": "GPU-fb86e773-a903-bbad-e729-6c56d4d5b9d5"
+          },
+          {
+            "index": 5,
+            "util_pct": 100.0,
+            "mem_mib": 38885.0,
+            "uuid": "GPU-faca3a51-64af-3e99-84aa-fd4becdac372"
+          },
+          {
+            "index": 6,
+            "util_pct": 0.0,
+            "mem_mib": 3630.0,
+            "uuid": "GPU-a78e4560-7557-16bc-018c-c174435a9bd9"
+          },
+          {
+            "index": 7,
+            "util_pct": 0.0,
+            "mem_mib": 15258.0,
+            "uuid": "GPU-ee8f1cde-e8ea-3eeb-28cc-1b6e2accdaa7"
+          }
+        ],
+        "apps": [
+          {
+            "pid": 1470823,
+            "gpu_uuid": "GPU-efe94a21-d21d-70df-bb0b-69caf5f3a159",
+            "used_mib": 4336.0
+          },
+          {
+            "pid": 1400989,
+            "gpu_uuid": "GPU-72eb2c6a-2d17-0906-1847-6c84f75b591e",
+            "used_mib": 22462.0
+          },
+          {
+            "pid": 1401693,
+            "gpu_uuid": "GPU-72eb2c6a-2d17-0906-1847-6c84f75b591e",
+            "used_mib": 8834.0
+          },
+          {
+            "pid": 1401729,
+            "gpu_uuid": "GPU-598b1f5f-63ac-ddd4-fefb-da5feb190dfb",
+            "used_mib": 9978.0
+          },
+          {
+            "pid": 1466478,
+            "gpu_uuid": "GPU-fb86e773-a903-bbad-e729-6c56d4d5b9d5",
+            "used_mib": 4764.0
+          },
+          {
+            "pid": 1446363,
+            "gpu_uuid": "GPU-faca3a51-64af-3e99-84aa-fd4becdac372",
+            "used_mib": 24902.0
+          },
+          {
+            "pid": 1449979,
+            "gpu_uuid": "GPU-faca3a51-64af-3e99-84aa-fd4becdac372",
+            "used_mib": 13968.0
+          },
+          {
+            "pid": 1481784,
+            "gpu_uuid": "GPU-a78e4560-7557-16bc-018c-c174435a9bd9",
+            "used_mib": 3620.0
+          },
+          {
+            "pid": 1523604,
+            "gpu_uuid": "GPU-ee8f1cde-e8ea-3eeb-28cc-1b6e2accdaa7",
+            "used_mib": 15248.0
+          }
+        ]
+      },
+      "snapshot_after": {
+        "timestamp": "2026-12-19T09:05:17",
+        "gpus": [
+          {
+            "index": 0,
+            "util_pct": 71.0,
+            "mem_mib": 4348.0,
+            "uuid": "GPU-efe94a21-d21d-70df-bb0b-69caf5f3a159"
+          },
+          {
+            "index": 1,
+            "util_pct": 100.0,
+            "mem_mib": 31323.0,
+            "uuid": "GPU-72eb2c6a-2d17-0906-1847-6c84f75b591e"
+          },
+          {
+            "index": 2,
+            "util_pct": 0.0,
+            "mem_mib": 9988.0,
+            "uuid": "GPU-598b1f5f-63ac-ddd4-fefb-da5feb190dfb"
+          },
+          {
+            "index": 3,
+            "util_pct": 0.0,
+            "mem_mib": 1.0,
+            "uuid": "GPU-84eb7223-0d96-a1d8-d515-1c2b3f72e582"
+          },
+          {
+            "index": 4,
+            "util_pct": 69.0,
+            "mem_mib": 4776.0,
+            "uuid": "GPU-fb86e773-a903-bbad-e729-6c56d4d5b9d5"
+          },
+          {
+            "index": 5,
+            "util_pct": 100.0,
+            "mem_mib": 38885.0,
+            "uuid": "GPU-faca3a51-64af-3e99-84aa-fd4becdac372"
+          },
+          {
+            "index": 6,
+            "util_pct": 36.0,
+            "mem_mib": 3640.0,
+            "uuid": "GPU-a78e4560-7557-16bc-018c-c174435a9bd9"
+          },
+          {
+            "index": 7,
+            "util_pct": 0.0,
+            "mem_mib": 15258.0,
+            "uuid": "GPU-ee8f1cde-e8ea-3eeb-28cc-1b6e2accdaa7"
+          }
+        ],
+        "apps": [
+          {
+            "pid": 1470823,
+            "gpu_uuid": "GPU-efe94a21-d21d-70df-bb0b-69caf5f3a159",
+            "used_mib": 4336.0
+          },
+          {
+            "pid": 1400989,
+            "gpu_uuid": "GPU-72eb2c6a-2d17-0906-1847-6c84f75b591e",
+            "used_mib": 22462.0
+          },
+          {
+            "pid": 1401693,
+            "gpu_uuid": "GPU-72eb2c6a-2d17-0906-1847-6c84f75b591e",
+            "used_mib": 8834.0
+          },
+          {
+            "pid": 1401729,
+            "gpu_uuid": "GPU-598b1f5f-63ac-ddd4-fefb-da5feb190dfb",
+            "used_mib": 9978.0
+          },
+          {
+            "pid": 1466478,
+            "gpu_uuid": "GPU-fb86e773-a903-bbad-e729-6c56d4d5b9d5",
+            "used_mib": 4764.0
+          },
+          {
+            "pid": 1446363,
+            "gpu_uuid": "GPU-faca3a51-64af-3e99-84aa-fd4becdac372",
+            "used_mib": 24902.0
+          },
+          {
+            "pid": 1449979,
+            "gpu_uuid": "GPU-faca3a51-64af-3e99-84aa-fd4becdac372",
+            "used_mib": 13968.0
+          },
+          {
+            "pid": 1481784,
+            "gpu_uuid": "GPU-a78e4560-7557-16bc-018c-c174435a9bd9",
+            "used_mib": 3630.0
+          },
+          {
+            "pid": 1523604,
+            "gpu_uuid": "GPU-ee8f1cde-e8ea-3eeb-28cc-1b6e2accdaa7",
+            "used_mib": 15248.0
+          }
+        ]
+      }
+    },
+    {
+      "run_id": "G1b_optimization_20261219-0902_frozengraph",
+      "modality": "vision",
+      "P": 5,
+      "F": 16,
+      "mask": "random",
+      "block": 2,
+      "device": "cuda:0 (NVIDIA RTX A6000, physical GPU 6)",
+      "snapshot_before": {
+        "timestamp": "2026-12-19T09:05:18",
+        "gpus": [
+          {
+            "index": 0,
+            "util_pct": 62.0,
+            "mem_mib": 4348.0,
+            "uuid": "GPU-efe94a21-d21d-70df-bb0b-69caf5f3a159"
+          },
+          {
+            "index": 1,
+            "util_pct": 100.0,
+            "mem_mib": 31323.0,
+            "uuid": "GPU-72eb2c6a-2d17-0906-1847-6c84f75b591e"
+          },
+          {
+            "index": 2,
+            "util_pct": 0.0,
+            "mem_mib": 9988.0,
+            "uuid": "GPU-598b1f5f-63ac-ddd4-fefb-da5feb190dfb"
+          },
+          {
+            "index": 3,
+            "util_pct": 0.0,
+            "mem_mib": 1.0,
+            "uuid": "GPU-84eb7223-0d96-a1d8-d515-1c2b3f72e582"
+          },
+          {
+            "index": 4,
+            "util_pct": 0.0,
+            "mem_mib": 4776.0,
+            "uuid": "GPU-fb86e773-a903-bbad-e729-6c56d4d5b9d5"
+          },
+          {
+            "index": 5,
+            "util_pct": 100.0,
+            "mem_mib": 38885.0,
+            "uuid": "GPU-faca3a51-64af-3e99-84aa-fd4becdac372"
+          },
+          {
+            "index": 6,
+            "util_pct": 0.0,
+            "mem_mib": 3640.0,
+            "uuid": "GPU-a78e4560-7557-16bc-018c-c174435a9bd9"
+          },
+          {
+            "index": 7,
+            "util_pct": 0.0,
+            "mem_mib": 15258.0,
+            "uuid": "GPU-ee8f1cde-e8ea-3eeb-28cc-1b6e2accdaa7"
+          }
+        ],
+        "apps": [
+          {
+            "pid": 1470823,
+            "gpu_uuid": "GPU-efe94a21-d21d-70df-bb0b-69caf5f3a159",
+            "used_mib": 4336.0
+          },
+          {
+            "pid": 1400989,
+            "gpu_uuid": "GPU-72eb2c6a-2d17-0906-1847-6c84f75b591e",
+            "used_mib": 22462.0
+          },
+          {
+            "pid": 1401693,
+            "gpu_uuid": "GPU-72eb2c6a-2d17-0906-1847-6c84f75b591e",
+            "used_mib": 8834.0
+          },
+          {
+            "pid": 1401729,
+            "gpu_uuid": "GPU-598b1f5f-63ac-ddd4-fefb-da5feb190dfb",
+            "used_mib": 9978.0
+          },
+          {
+            "pid": 1466478,
+            "gpu_uuid": "GPU-fb86e773-a903-bbad-e729-6c56d4d5b9d5",
+            "used_mib": 4764.0
+          },
+          {
+            "pid": 1446363,
+            "gpu_uuid": "GPU-faca3a51-64af-3e99-84aa-fd4becdac372",
+            "used_mib": 24902.0
+          },
+          {
+            "pid": 1449979,
+            "gpu_uuid": "GPU-faca3a51-64af-3e99-84aa-fd4becdac372",
+            "used_mib": 13968.0
+          },
+          {
+            "pid": 1481784,
+            "gpu_uuid": "GPU-a78e4560-7557-16bc-018c-c174435a9bd9",
+            "used_mib": 3630.0
+          },
+          {
+            "pid": 1523604,
+            "gpu_uuid": "GPU-ee8f1cde-e8ea-3eeb-28cc-1b6e2accdaa7",
+            "used_mib": 15248.0
+          }
+        ]
+      },
+      "snapshot_after": {
+        "timestamp": "2026-12-19T09:05:48",
+        "gpus": [
+          {
+            "index": 0,
+            "util_pct": 99.0,
+            "mem_mib": 4348.0,
+            "uuid": "GPU-efe94a21-d21d-70df-bb0b-69caf5f3a159"
+          },
+          {
+            "index": 1,
+            "util_pct": 100.0,
+            "mem_mib": 31323.0,
+            "uuid": "GPU-72eb2c6a-2d17-0906-1847-6c84f75b591e"
+          },
+          {
+            "index": 2,
+            "util_pct": 0.0,
+            "mem_mib": 9988.0,
+            "uuid": "GPU-598b1f5f-63ac-ddd4-fefb-da5feb190dfb"
+          },
+          {
+            "index": 3,
+            "util_pct": 0.0,
+            "mem_mib": 1.0,
+            "uuid": "GPU-84eb7223-0d96-a1d8-d515-1c2b3f72e582"
+          },
+          {
+            "index": 4,
+            "util_pct": 67.0,
+            "mem_mib": 4776.0,
+            "uuid": "GPU-fb86e773-a903-bbad-e729-6c56d4d5b9d5"
+          },
+          {
+            "index": 5,
+            "util_pct": 100.0,
+            "mem_mib": 38885.0,
+            "uuid": "GPU-faca3a51-64af-3e99-84aa-fd4becdac372"
+          },
+          {
+            "index": 6,
+            "util_pct": 22.0,
+            "mem_mib": 3640.0,
+            "uuid": "GPU-a78e4560-7557-16bc-018c-c174435a9bd9"
+          },
+          {
+            "index": 7,
+            "util_pct": 0.0,
+            "mem_mib": 15258.0,
+            "uuid": "GPU-ee8f1cde-e8ea-3eeb-28cc-1b6e2accdaa7"
+          }
+        ],
+        "apps": [
+          {
+            "pid": 1470823,
+            "gpu_uuid": "GPU-efe94a21-d21d-70df-bb0b-69caf5f3a159",
+            "used_mib": 4336.0
+          },
+          {
+            "pid": 1400989,
+            "gpu_uuid": "GPU-72eb2c6a-2d17-0906-1847-6c84f75b591e",
+            "used_mib": 22462.0
+          },
+          {
+            "pid": 1401693,
+            "gpu_uuid": "GPU-72eb2c6a-2d17-0906-1847-6c84f75b591e",
+            "used_mib": 8834.0
+          },
+          {
+            "pid": 1401729,
+            "gpu_uuid": "GPU-598b1f5f-63ac-ddd4-fefb-da5feb190dfb",
+            "used_mib": 9978.0
+          },
+          {
+            "pid": 1466478,
+            "gpu_uuid": "GPU-fb86e773-a903-bbad-e729-6c56d4d5b9d5",
+            "used_mib": 4764.0
+          },
+          {
+            "pid": 1446363,
+            "gpu_uuid": "GPU-faca3a51-64af-3e99-84aa-fd4becdac372",
+            "used_mib": 24902.0
+          },
+          {
+            "pid": 1449979,
+            "gpu_uuid": "GPU-faca3a51-64af-3e99-84aa-fd4becdac372",
+            "used_mib": 13968.0
+          },
+          {
+            "pid": 1481784,
+            "gpu_uuid": "GPU-a78e4560-7557-16bc-018c-c174435a9bd9",
+            "used_mib": 3630.0
+          },
+          {
+            "pid": 1523604,
+            "gpu_uuid": "GPU-ee8f1cde-e8ea-3eeb-28cc-1b6e2accdaa7",
+            "used_mib": 15248.0
+          }
+        ]
+      }
+    },
+    {
+      "run_id": "G1b_optimization_20261219-0902_frozengraph",
+      "modality": "vision",
+      "P": 5,
+      "F": 16,
+      "mask": "random",
+      "block": 3,
+      "device": "cuda:0 (NVIDIA RTX A6000, physical GPU 6)",
+      "snapshot_before": {
+        "timestamp": "2026-12-19T09:05:49",
+        "gpus": [
+          {
+            "index": 0,
+            "util_pct": 99.0,
+            "mem_mib": 4348.0,
+            "uuid": "GPU-efe94a21-d21d-70df-bb0b-69caf5f3a159"
+          },
+          {
+            "index": 1,
+            "util_pct": 100.0,
+            "mem_mib": 31323.0,
+            "uuid": "GPU-72eb2c6a-2d17-0906-1847-6c84f75b591e"
+          },
+          {
+            "index": 2,
+            "util_pct": 0.0,
+            "mem_mib": 9988.0,
+            "uuid": "GPU-598b1f5f-63ac-ddd4-fefb-da5feb190dfb"
+          },
+          {
+            "index": 3,
+            "util_pct": 0.0,
+            "mem_mib": 1.0,
+            "uuid": "GPU-84eb7223-0d96-a1d8-d515-1c2b3f72e582"
+          },
+          {
+            "index": 4,
+            "util_pct": 58.0,
+            "mem_mib": 4776.0,
+            "uuid": "GPU-fb86e773-a903-bbad-e729-6c56d4d5b9d5"
+          },
+          {
+            "index": 5,
+            "util_pct": 100.0,
+            "mem_mib": 38885.0,
+            "uuid": "GPU-faca3a51-64af-3e99-84aa-fd4becdac372"
+          },
+          {
+            "index": 6,
+            "util_pct": 0.0,
+            "mem_mib": 3640.0,
+            "uuid": "GPU-a78e4560-7557-16bc-018c-c174435a9bd9"
+          },
+          {
+            "index": 7,
+            "util_pct": 0.0,
+            "mem_mib": 15258.0,
+            "uuid": "GPU-ee8f1cde-e8ea-3eeb-28cc-1b6e2accdaa7"
+          }
+        ],
+        "apps": [
+          {
+            "pid": 1470823,
+            "gpu_uuid": "GPU-efe94a21-d21d-70df-bb0b-69caf5f3a159",
+            "used_mib": 4336.0
+          },
+          {
+            "pid": 1400989,
+            "gpu_uuid": "GPU-72eb2c6a-2d17-0906-1847-6c84f75b591e",
+            "used_mib": 22462.0
+          },
+          {
+            "pid": 1401693,
+            "gpu_uuid": "GPU-72eb2c6a-2d17-0906-1847-6c84f75b591e",
+            "used_mib": 8834.0
+          },
+          {
+            "pid": 1401729,
+            "gpu_uuid": "GPU-598b1f5f-63ac-ddd4-fefb-da5feb190dfb",
+            "used_mib": 9978.0
+          },
+          {
+            "pid": 1466478,
+            "gpu_uuid": "GPU-fb86e773-a903-bbad-e729-6c56d4d5b9d5",
+            "used_mib": 4764.0
+          },
+          {
+            "pid": 1446363,
+            "gpu_uuid": "GPU-faca3a51-64af-3e99-84aa-fd4becdac372",
+            "used_mib": 24902.0
+          },
+          {
+            "pid": 1449979,
+            "gpu_uuid": "GPU-faca3a51-64af-3e99-84aa-fd4becdac372",
+            "used_mib": 13968.0
+          },
+          {
+            "pid": 1481784,
+            "gpu_uuid": "GPU-a78e4560-7557-16bc-018c-c174435a9bd9",
+            "used_mib": 3630.0
+          },
+          {
+            "pid": 1523604,
+            "gpu_uuid": "GPU-ee8f1cde-e8ea-3eeb-28cc-1b6e2accdaa7",
+            "used_mib": 15248.0
+          }
+        ]
+      },
+      "snapshot_after": {
+        "timestamp": "2026-12-19T09:06:20",
+        "gpus": [
+          {
+            "index": 0,
+            "util_pct": 87.0,
+            "mem_mib": 4348.0,
+            "uuid": "GPU-efe94a21-d21d-70df-bb0b-69caf5f3a159"
+          },
+          {
+            "index": 1,
+            "util_pct": 100.0,
+            "mem_mib": 31323.0,
+            "uuid": "GPU-72eb2c6a-2d17-0906-1847-6c84f75b591e"
+          },
+          {
+            "index": 2,
+            "util_pct": 0.0,
+            "mem_mib": 9988.0,
+            "uuid": "GPU-598b1f5f-63ac-ddd4-fefb-da5feb190dfb"
+          },
+          {
+            "index": 3,
+            "util_pct": 0.0,
+            "mem_mib": 1.0,
+            "uuid": "GPU-84eb7223-0d96-a1d8-d515-1c2b3f72e582"
+          },
+          {
+            "index": 4,
+            "util_pct": 61.0,
+            "mem_mib": 4776.0,
+            "uuid": "GPU-fb86e773-a903-bbad-e729-6c56d4d5b9d5"
+          },
+          {
+            "index": 5,
+            "util_pct": 100.0,
+            "mem_mib": 38885.0,
+            "uuid": "GPU-faca3a51-64af-3e99-84aa-fd4becdac372"
+          },
+          {
+            "index": 6,
+            "util_pct": 51.0,
+            "mem_mib": 3640.0,
+            "uuid": "GPU-a78e4560-7557-16bc-018c-c174435a9bd9"
+          },
+          {
+            "index": 7,
+            "util_pct": 0.0,
+            "mem_mib": 15258.0,
+            "uuid": "GPU-ee8f1cde-e8ea-3eeb-28cc-1b6e2accdaa7"
+          }
+        ],
+        "apps": [
+          {
+            "pid": 1470823,
+            "gpu_uuid": "GPU-efe94a21-d21d-70df-bb0b-69caf5f3a159",
+            "used_mib": 4336.0
+          },
+          {
+            "pid": 1400989,
+            "gpu_uuid": "GPU-72eb2c6a-2d17-0906-1847-6c84f75b591e",
+            "used_mib": 22462.0
+          },
+          {
+            "pid": 1401693,
+            "gpu_uuid": "GPU-72eb2c6a-2d17-0906-1847-6c84f75b591e",
+            "used_mib": 8834.0
+          },
+          {
+            "pid": 1401729,
+            "gpu_uuid": "GPU-598b1f5f-63ac-ddd4-fefb-da5feb190dfb",
+            "used_mib": 9978.0
+          },
+          {
+            "pid": 1466478,
+            "gpu_uuid": "GPU-fb86e773-a903-bbad-e729-6c56d4d5b9d5",
+            "used_mib": 4764.0
+          },
+          {
+            "pid": 1446363,
+            "gpu_uuid": "GPU-faca3a51-64af-3e99-84aa-fd4becdac372",
+            "used_mib": 24902.0
+          },
+          {
+            "pid": 1449979,
+            "gpu_uuid": "GPU-faca3a51-64af-3e99-84aa-fd4becdac372",
+            "used_mib": 13968.0
+          },
+          {
+            "pid": 1481784,
+            "gpu_uuid": "GPU-a78e4560-7557-16bc-018c-c174435a9bd9",
+            "used_mib": 3630.0
+          },
+          {
+            "pid": 1523604,
+            "gpu_uuid": "GPU-ee8f1cde-e8ea-3eeb-28cc-1b6e2accdaa7",
+            "used_mib": 15248.0
+          }
+        ]
+      }
+    },
+    {
+      "run_id": "G1b_optimization_20261219-0902_frozengraph",
+      "modality": "vision",
+      "P": 5,
+      "F": 16,
+      "mask": "random",
+      "block": 4,
+      "device": "cuda:0 (NVIDIA RTX A6000, physical GPU 6)",
+      "snapshot_before": {
+        "timestamp": "2026-12-19T09:06:21",
+        "gpus": [
+          {
+            "index": 0,
+            "util_pct": 83.0,
+            "mem_mib": 4348.0,
+            "uuid": "GPU-efe94a21-d21d-70df-bb0b-69caf5f3a159"
+          },
+          {
+            "index": 1,
+            "util_pct": 100.0,
+            "mem_mib": 31323.0,
+            "uuid": "GPU-72eb2c6a-2d17-0906-1847-6c84f75b591e"
+          },
+          {
+            "index": 2,
+            "util_pct": 0.0,
+            "mem_mib": 9988.0,
+            "uuid": "GPU-598b1f5f-63ac-ddd4-fefb-da5feb190dfb"
+          },
+          {
+            "index": 3,
+            "util_pct": 0.0,
+            "mem_mib": 1.0,
+            "uuid": "GPU-84eb7223-0d96-a1d8-d515-1c2b3f72e582"
+          },
+          {
+            "index": 4,
+            "util_pct": 64.0,
+            "mem_mib": 4776.0,
+            "uuid": "GPU-fb86e773-a903-bbad-e729-6c56d4d5b9d5"
+          },
+          {
+            "index": 5,
+            "util_pct": 100.0,
+            "mem_mib": 38885.0,
+            "uuid": "GPU-faca3a51-64af-3e99-84aa-fd4becdac372"
+          },
+          {
+            "index": 6,
+            "util_pct": 0.0,
+            "mem_mib": 3640.0,
+            "uuid": "GPU-a78e4560-7557-16bc-018c-c174435a9bd9"
+          },
+          {
+            "index": 7,
+            "util_pct": 0.0,
+            "mem_mib": 15258.0,
+            "uuid": "GPU-ee8f1cde-e8ea-3eeb-28cc-1b6e2accdaa7"
+          }
+        ],
+        "apps": [
+          {
+            "pid": 1470823,
+            "gpu_uuid": "GPU-efe94a21-d21d-70df-bb0b-69caf5f3a159",
+            "used_mib": 4336.0
+          },
+          {
+            "pid": 1400989,
+            "gpu_uuid": "GPU-72eb2c6a-2d17-0906-1847-6c84f75b591e",
+            "used_mib": 22462.0
+          },
+          {
+            "pid": 1401693,
+            "gpu_uuid": "GPU-72eb2c6a-2d17-0906-1847-6c84f75b591e",
+            "used_mib": 8834.0
+          },
+          {
+            "pid": 1401729,
+            "gpu_uuid": "GPU-598b1f5f-63ac-ddd4-fefb-da5feb190dfb",
+            "used_mib": 9978.0
+          },
+          {
+            "pid": 1466478,
+            "gpu_uuid": "GPU-fb86e773-a903-bbad-e729-6c56d4d5b9d5",
+            "used_mib": 4764.0
+          },
+          {
+            "pid": 1446363,
+            "gpu_uuid": "GPU-faca3a51-64af-3e99-84aa-fd4becdac372",
+            "used_mib": 24902.0
+          },
+          {
+            "pid": 1449979,
+            "gpu_uuid": "GPU-faca3a51-64af-3e99-84aa-fd4becdac372",
+            "used_mib": 13968.0
+          },
+          {
+            "pid": 1481784,
+            "gpu_uuid": "GPU-a78e4560-7557-16bc-018c-c174435a9bd9",
+            "used_mib": 3630.0
+          },
+          {
+            "pid": 1523604,
+            "gpu_uuid": "GPU-ee8f1cde-e8ea-3eeb-28cc-1b6e2accdaa7",
+            "used_mib": 15248.0
+          }
+        ]
+      },
+      "snapshot_after": {
+        "timestamp": "2026-12-19T09:06:51",
+        "gpus": [
+          {
+            "index": 0,
+            "util_pct": 86.0,
+            "mem_mib": 4348.0,
+            "uuid": "GPU-efe94a21-d21d-70df-bb0b-69caf5f3a159"
+          },
+          {
+            "index": 1,
+            "util_pct": 63.0,
+            "mem_mib": 31323.0,
+            "uuid": "GPU-72eb2c6a-2d17-0906-1847-6c84f75b591e"
+          },
+          {
+            "index": 2,
+            "util_pct": 0.0,
+            "mem_mib": 9988.0,
+            "uuid": "GPU-598b1f5f-63ac-ddd4-fefb-da5feb190dfb"
+          },
+          {
+            "index": 3,
+            "util_pct": 0.0,
+            "mem_mib": 1.0,
+            "uuid": "GPU-84eb7223-0d96-a1d8-d515-1c2b3f72e582"
+          },
+          {
+            "index": 4,
+            "util_pct": 65.0,
+            "mem_mib": 4776.0,
+            "uuid": "GPU-fb86e773-a903-bbad-e729-6c56d4d5b9d5"
+          },
+          {
+            "index": 5,
+            "util_pct": 100.0,
+            "mem_mib": 38885.0,
+            "uuid": "GPU-faca3a51-64af-3e99-84aa-fd4becdac372"
+          },
+          {
+            "index": 6,
+            "util_pct": 62.0,
+            "mem_mib": 3640.0,
+            "uuid": "GPU-a78e4560-7557-16bc-018c-c174435a9bd9"
+          },
+          {
+            "index": 7,
+            "util_pct": 0.0,
+            "mem_mib": 15258.0,
+            "uuid": "GPU-ee8f1cde-e8ea-3eeb-28cc-1b6e2accdaa7"
+          }
+        ],
+        "apps": [
+          {
+            "pid": 1470823,
+            "gpu_uuid": "GPU-efe94a21-d21d-70df-bb0b-69caf5f3a159",
+            "used_mib": 4336.0
+          },
+          {
+            "pid": 1400989,
+            "gpu_uuid": "GPU-72eb2c6a-2d17-0906-1847-6c84f75b591e",
+            "used_mib": 22462.0
+          },
+          {
+            "pid": 1401693,
+            "gpu_uuid": "GPU-72eb2c6a-2d17-0906-1847-6c84f75b591e",
+            "used_mib": 8834.0
+          },
+          {
+            "pid": 1401729,
+            "gpu_uuid": "GPU-598b1f5f-63ac-ddd4-fefb-da5feb190dfb",
+            "used_mib": 9978.0
+          },
+          {
+            "pid": 1466478,
+            "gpu_uuid": "GPU-fb86e773-a903-bbad-e729-6c56d4d5b9d5",
+            "used_mib": 4764.0
+          },
+          {
+            "pid": 1446363,
+            "gpu_uuid": "GPU-faca3a51-64af-3e99-84aa-fd4becdac372",
+            "used_mib": 24902.0
+          },
+          {
+            "pid": 1449979,
+            "gpu_uuid": "GPU-faca3a51-64af-3e99-84aa-fd4becdac372",
+            "used_mib": 13968.0
+          },
+          {
+            "pid": 1481784,
+            "gpu_uuid": "GPU-a78e4560-7557-16bc-018c-c174435a9bd9",
+            "used_mib": 3630.0
+          },
+          {
+            "pid": 1523604,
+            "gpu_uuid": "GPU-ee8f1cde-e8ea-3eeb-28cc-1b6e2accdaa7",
+            "used_mib": 15248.0
+          }
+        ]
+      }
+    },
+    {
+      "run_id": "G1b_optimization_20261219-0902_frozengraph",
+      "modality": "vision",
+      "P": 5,
+      "F": 16,
+      "mask": "random",
+      "block": 5,
+      "device": "cuda:0 (NVIDIA RTX A6000, physical GPU 6)",
+      "snapshot_before": {
+        "timestamp": "2026-12-19T09:06:52",
+        "gpus": [
+          {
+            "index": 0,
+            "util_pct": 87.0,
+            "mem_mib": 4348.0,
+            "uuid": "GPU-efe94a21-d21d-70df-bb0b-69caf5f3a159"
+          },
+          {
+            "index": 1,
+            "util_pct": 100.0,
+            "mem_mib": 31323.0,
+            "uuid": "GPU-72eb2c6a-2d17-0906-1847-6c84f75b591e"
+          },
+          {
+            "index": 2,
+            "util_pct": 0.0,
+            "mem_mib": 9988.0,
+            "uuid": "GPU-598b1f5f-63ac-ddd4-fefb-da5feb190dfb"
+          },
+          {
+            "index": 3,
+            "util_pct": 0.0,
+            "mem_mib": 1.0,
+            "uuid": "GPU-84eb7223-0d96-a1d8-d515-1c2b3f72e582"
+          },
+          {
+            "index": 4,
+            "util_pct": 68.0,
+            "mem_mib": 4776.0,
+            "uuid": "GPU-fb86e773-a903-bbad-e729-6c56d4d5b9d5"
+          },
+          {
+            "index": 5,
+            "util_pct": 99.0,
+            "mem_mib": 38885.0,
+            "uuid": "GPU-faca3a51-64af-3e99-84aa-fd4becdac372"
+          },
+          {
+            "index": 6,
+            "util_pct": 0.0,
+            "mem_mib": 3640.0,
+            "uuid": "GPU-a78e4560-7557-16bc-018c-c174435a9bd9"
+          },
+          {
+            "index": 7,
+            "util_pct": 0.0,
+            "mem_mib": 15258.0,
+            "uuid": "GPU-ee8f1cde-e8ea-3eeb-28cc-1b6e2accdaa7"
+          }
+        ],
+        "apps": [
+          {
+            "pid": 1470823,
+            "gpu_uuid": "GPU-efe94a21-d21d-70df-bb0b-69caf5f3a159",
+            "used_mib": 4336.0
+          },
+          {
+            "pid": 1400989,
+            "gpu_uuid": "GPU-72eb2c6a-2d17-0906-1847-6c84f75b591e",
+            "used_mib": 22462.0
+          },
+          {
+            "pid": 1401693,
+            "gpu_uuid": "GPU-72eb2c6a-2d17-0906-1847-6c84f75b591e",
+            "used_mib": 8834.0
+          },
+          {
+            "pid": 1401729,
+            "gpu_uuid": "GPU-598b1f5f-63ac-ddd4-fefb-da5feb190dfb",
+            "used_mib": 9978.0
+          },
+          {
+            "pid": 1466478,
+            "gpu_uuid": "GPU-fb86e773-a903-bbad-e729-6c56d4d5b9d5",
+            "used_mib": 4764.0
+          },
+          {
+            "pid": 1446363,
+            "gpu_uuid": "GPU-faca3a51-64af-3e99-84aa-fd4becdac372",
+            "used_mib": 24902.0
+          },
+          {
+            "pid": 1449979,
+            "gpu_uuid": "GPU-faca3a51-64af-3e99-84aa-fd4becdac372",
+            "used_mib": 13968.0
+          },
+          {
+            "pid": 1481784,
+            "gpu_uuid": "GPU-a78e4560-7557-16bc-018c-c174435a9bd9",
+            "used_mib": 3630.0
+          },
+          {
+            "pid": 1523604,
+            "gpu_uuid": "GPU-ee8f1cde-e8ea-3eeb-28cc-1b6e2accdaa7",
+            "used_mib": 15248.0
+          }
+        ]
+      },
+      "snapshot_after": {
+        "timestamp": "2026-12-19T09:07:22",
+        "gpus": [
+          {
+            "index": 0,
+            "util_pct": 99.0,
+            "mem_mib": 4348.0,
+            "uuid": "GPU-efe94a21-d21d-70df-bb0b-69caf5f3a159"
+          },
+          {
+            "index": 1,
+            "util_pct": 100.0,
+            "mem_mib": 31323.0,
+            "uuid": "GPU-72eb2c6a-2d17-0906-1847-6c84f75b591e"
+          },
+          {
+            "index": 2,
+            "util_pct": 0.0,
+            "mem_mib": 9988.0,
+            "uuid": "GPU-598b1f5f-63ac-ddd4-fefb-da5feb190dfb"
+          },
+          {
+            "index": 3,
+            "util_pct": 0.0,
+            "mem_mib": 1.0,
+            "uuid": "GPU-84eb7223-0d96-a1d8-d515-1c2b3f72e582"
+          },
+          {
+            "index": 4,
+            "util_pct": 62.0,
+            "mem_mib": 4776.0,
+            "uuid": "GPU-fb86e773-a903-bbad-e729-6c56d4d5b9d5"
+          },
+          {
+            "index": 5,
+            "util_pct": 100.0,
+            "mem_mib": 38885.0,
+            "uuid": "GPU-faca3a51-64af-3e99-84aa-fd4becdac372"
+          },
+          {
+            "index": 6,
+            "util_pct": 58.0,
+            "mem_mib": 3640.0,
+            "uuid": "GPU-a78e4560-7557-16bc-018c-c174435a9bd9"
+          },
+          {
+            "index": 7,
+            "util_pct": 0.0,
+            "mem_mib": 15258.0,
+            "uuid": "GPU-ee8f1cde-e8ea-3eeb-28cc-1b6e2accdaa7"
+          }
+        ],
+        "apps": [
+          {
+            "pid": 1470823,
+            "gpu_uuid": "GPU-efe94a21-d21d-70df-bb0b-69caf5f3a159",
+            "used_mib": 4336.0
+          },
+          {
+            "pid": 1400989,
+            "gpu_uuid": "GPU-72eb2c6a-2d17-0906-1847-6c84f75b591e",
+            "used_mib": 22462.0
+          },
+          {
+            "pid": 1401693,
+            "gpu_uuid": "GPU-72eb2c6a-2d17-0906-1847-6c84f75b591e",
+            "used_mib": 8834.0
+          },
+          {
+            "pid": 1401729,
+            "gpu_uuid": "GPU-598b1f5f-63ac-ddd4-fefb-da5feb190dfb",
+            "used_mib": 9978.0
+          },
+          {
+            "pid": 1466478,
+            "gpu_uuid": "GPU-fb86e773-a903-bbad-e729-6c56d4d5b9d5",
+            "used_mib": 4764.0
+          },
+          {
+            "pid": 1446363,
+            "gpu_uuid": "GPU-faca3a51-64af-3e99-84aa-fd4becdac372",
+            "used_mib": 24902.0
+          },
+          {
+            "pid": 1449979,
+            "gpu_uuid": "GPU-faca3a51-64af-3e99-84aa-fd4becdac372",
+            "used_mib": 13968.0
+          },
+          {
+            "pid": 1481784,
+            "gpu_uuid": "GPU-a78e4560-7557-16bc-018c-c174435a9bd9",
+            "used_mib": 3630.0
+          },
+          {
+            "pid": 1523604,
+            "gpu_uuid": "GPU-ee8f1cde-e8ea-3eeb-28cc-1b6e2accdaa7",
+            "used_mib": 15248.0
+          }
+        ]
+      }
+    },
+    {
+      "run_id": "G1b_optimization_20261219-0902_frozengraph",
+      "modality": "vision",
+      "P": 5,
+      "F": 16,
+      "mask": "clustered",
+      "block": 1,
+      "device": "cuda:0 (NVIDIA RTX A6000, physical GPU 6)",
+      "snapshot_before": {
+        "timestamp": "2026-12-19T09:07:23",
+        "gpus": [
+          {
+            "index": 0,
+            "util_pct": 99.0,
+            "mem_mib": 4348.0,
+            "uuid": "GPU-efe94a21-d21d-70df-bb0b-69caf5f3a159"
+          },
+          {
+            "index": 1,
+            "util_pct": 32.0,
+            "mem_mib": 31323.0,
+            "uuid": "GPU-72eb2c6a-2d17-0906-1847-6c84f75b591e"
+          },
+          {
+            "index": 2,
+            "util_pct": 0.0,
+            "mem_mib": 9988.0,
+            "uuid": "GPU-598b1f5f-63ac-ddd4-fefb-da5feb190dfb"
+          },
+          {
+            "index": 3,
+            "util_pct": 0.0,
+            "mem_mib": 1.0,
+            "uuid": "GPU-84eb7223-0d96-a1d8-d515-1c2b3f72e582"
+          },
+          {
+            "index": 4,
+            "util_pct": 63.0,
+            "mem_mib": 4776.0,
+            "uuid": "GPU-fb86e773-a903-bbad-e729-6c56d4d5b9d5"
+          },
+          {
+            "index": 5,
+            "util_pct": 100.0,
+            "mem_mib": 38885.0,
+            "uuid": "GPU-faca3a51-64af-3e99-84aa-fd4becdac372"
+          },
+          {
+            "index": 6,
+            "util_pct": 0.0,
+            "mem_mib": 3662.0,
+            "uuid": "GPU-a78e4560-7557-16bc-018c-c174435a9bd9"
+          },
+          {
+            "index": 7,
+            "util_pct": 0.0,
+            "mem_mib": 15258.0,
+            "uuid": "GPU-ee8f1cde-e8ea-3eeb-28cc-1b6e2accdaa7"
+          }
+        ],
+        "apps": [
+          {
+            "pid": 1470823,
+            "gpu_uuid": "GPU-efe94a21-d21d-70df-bb0b-69caf5f3a159",
+            "used_mib": 4336.0
+          },
+          {
+            "pid": 1400989,
+            "gpu_uuid": "GPU-72eb2c6a-2d17-0906-1847-6c84f75b591e",
+            "used_mib": 22462.0
+          },
+          {
+            "pid": 1401693,
+            "gpu_uuid": "GPU-72eb2c6a-2d17-0906-1847-6c84f75b591e",
+            "used_mib": 8834.0
+          },
+          {
+            "pid": 1401729,
+            "gpu_uuid": "GPU-598b1f5f-63ac-ddd4-fefb-da5feb190dfb",
+            "used_mib": 9978.0
+          },
+          {
+            "pid": 1466478,
+            "gpu_uuid": "GPU-fb86e773-a903-bbad-e729-6c56d4d5b9d5",
+            "used_mib": 4764.0
+          },
+          {
+            "pid": 1446363,
+            "gpu_uuid": "GPU-faca3a51-64af-3e99-84aa-fd4becdac372",
+            "used_mib": 24902.0
+          },
+          {
+            "pid": 1449979,
+            "gpu_uuid": "GPU-faca3a51-64af-3e99-84aa-fd4becdac372",
+            "used_mib": 13968.0
+          },
+          {
+            "pid": 1481784,
+            "gpu_uuid": "GPU-a78e4560-7557-16bc-018c-c174435a9bd9",
+            "used_mib": 3652.0
+          },
+          {
+            "pid": 1523604,
+            "gpu_uuid": "GPU-ee8f1cde-e8ea-3eeb-28cc-1b6e2accdaa7",
+            "used_mib": 15248.0
+          }
+        ]
+      },
+      "snapshot_after": {
+        "timestamp": "2026-12-19T09:07:54",
+        "gpus": [
+          {
+            "index": 0,
+            "util_pct": 88.0,
+            "mem_mib": 4348.0,
+            "uuid": "GPU-efe94a21-d21d-70df-bb0b-69caf5f3a159"
+          },
+          {
+            "index": 1,
+            "util_pct": 100.0,
+            "mem_mib": 31323.0,
+            "uuid": "GPU-72eb2c6a-2d17-0906-1847-6c84f75b591e"
+          },
+          {
+            "index": 2,
+            "util_pct": 0.0,
+            "mem_mib": 9988.0,
+            "uuid": "GPU-598b1f5f-63ac-ddd4-fefb-da5feb190dfb"
+          },
+          {
+            "index": 3,
+            "util_pct": 0.0,
+            "mem_mib": 1.0,
+            "uuid": "GPU-84eb7223-0d96-a1d8-d515-1c2b3f72e582"
+          },
+          {
+            "index": 4,
+            "util_pct": 69.0,
+            "mem_mib": 4776.0,
+            "uuid": "GPU-fb86e773-a903-bbad-e729-6c56d4d5b9d5"
+          },
+          {
+            "index": 5,
+            "util_pct": 100.0,
+            "mem_mib": 38885.0,
+            "uuid": "GPU-faca3a51-64af-3e99-84aa-fd4becdac372"
+          },
+          {
+            "index": 6,
+            "util_pct": 39.0,
+            "mem_mib": 3672.0,
+            "uuid": "GPU-a78e4560-7557-16bc-018c-c174435a9bd9"
+          },
+          {
+            "index": 7,
+            "util_pct": 0.0,
+            "mem_mib": 15258.0,
+            "uuid": "GPU-ee8f1cde-e8ea-3eeb-28cc-1b6e2accdaa7"
+          }
+        ],
+        "apps": [
+          {
+            "pid": 1470823,
+            "gpu_uuid": "GPU-efe94a21-d21d-70df-bb0b-69caf5f3a159",
+            "used_mib": 4336.0
+          },
+          {
+            "pid": 1400989,
+            "gpu_uuid": "GPU-72eb2c6a-2d17-0906-1847-6c84f75b591e",
+            "used_mib": 22462.0
+          },
+          {
+            "pid": 1401693,
+            "gpu_uuid": "GPU-72eb2c6a-2d17-0906-1847-6c84f75b591e",
+            "used_mib": 8834.0
+          },
+          {
+            "pid": 1401729,
+            "gpu_uuid": "GPU-598b1f5f-63ac-ddd4-fefb-da5feb190dfb",
+            "used_mib": 9978.0
+          },
+          {
+            "pid": 1466478,
+            "gpu_uuid": "GPU-fb86e773-a903-bbad-e729-6c56d4d5b9d5",
+            "used_mib": 4764.0
+          },
+          {
+            "pid": 1446363,
+            "gpu_uuid": "GPU-faca3a51-64af-3e99-84aa-fd4becdac372",
+            "used_mib": 24902.0
+          },
+          {
+            "pid": 1449979,
+            "gpu_uuid": "GPU-faca3a51-64af-3e99-84aa-fd4becdac372",
+            "used_mib": 13968.0
+          },
+          {
+            "pid": 1481784,
+            "gpu_uuid": "GPU-a78e4560-7557-16bc-018c-c174435a9bd9",
+            "used_mib": 3662.0
+          },
+          {
+            "pid": 1523604,
+            "gpu_uuid": "GPU-ee8f1cde-e8ea-3eeb-28cc-1b6e2accdaa7",
+            "used_mib": 15248.0
+          }
+        ]
+      }
+    },
+    {
+      "run_id": "G1b_optimization_20261219-0902_frozengraph",
+      "modality": "vision",
+      "P": 5,
+      "F": 16,
+      "mask": "clustered",
+      "block": 2,
+      "device": "cuda:0 (NVIDIA RTX A6000, physical GPU 6)",
+      "snapshot_before": {
+        "timestamp": "2026-12-19T09:07:55",
+        "gpus": [
+          {
+            "index": 0,
+            "util_pct": 86.0,
+            "mem_mib": 4348.0,
+            "uuid": "GPU-efe94a21-d21d-70df-bb0b-69caf5f3a159"
+          },
+          {
+            "index": 1,
+            "util_pct": 100.0,
+            "mem_mib": 31323.0,
+            "uuid": "GPU-72eb2c6a-2d17-0906-1847-6c84f75b591e"
+          },
+          {
+            "index": 2,
+            "util_pct": 0.0,
+            "mem_mib": 9988.0,
+            "uuid": "GPU-598b1f5f-63ac-ddd4-fefb-da5feb190dfb"
+          },
+          {
+            "index": 3,
+            "util_pct": 0.0,
+            "mem_mib": 1.0,
+            "uuid": "GPU-84eb7223-0d96-a1d8-d515-1c2b3f72e582"
+          },
+          {
+            "index": 4,
+            "util_pct": 71.0,
+            "mem_mib": 4776.0,
+            "uuid": "GPU-fb86e773-a903-bbad-e729-6c56d4d5b9d5"
+          },
+          {
+            "index": 5,
+            "util_pct": 100.0,
+            "mem_mib": 38885.0,
+            "uuid": "GPU-faca3a51-64af-3e99-84aa-fd4becdac372"
+          },
+          {
+            "index": 6,
+            "util_pct": 0.0,
+            "mem_mib": 3672.0,
+            "uuid": "GPU-a78e4560-7557-16bc-018c-c174435a9bd9"
+          },
+          {
+            "index": 7,
+            "util_pct": 0.0,
+            "mem_mib": 15258.0,
+            "uuid": "GPU-ee8f1cde-e8ea-3eeb-28cc-1b6e2accdaa7"
+          }
+        ],
+        "apps": [
+          {
+            "pid": 1470823,
+            "gpu_uuid": "GPU-efe94a21-d21d-70df-bb0b-69caf5f3a159",
+            "used_mib": 4336.0
+          },
+          {
+            "pid": 1400989,
+            "gpu_uuid": "GPU-72eb2c6a-2d17-0906-1847-6c84f75b591e",
+            "used_mib": 22462.0
+          },
+          {
+            "pid": 1401693,
+            "gpu_uuid": "GPU-72eb2c6a-2d17-0906-1847-6c84f75b591e",
+            "used_mib": 8834.0
+          },
+          {
+            "pid": 1401729,
+            "gpu_uuid": "GPU-598b1f5f-63ac-ddd4-fefb-da5feb190dfb",
+            "used_mib": 9978.0
+          },
+          {
+            "pid": 1466478,
+            "gpu_uuid": "GPU-fb86e773-a903-bbad-e729-6c56d4d5b9d5",
+            "used_mib": 4764.0
+          },
+          {
+            "pid": 1446363,
+            "gpu_uuid": "GPU-faca3a51-64af-3e99-84aa-fd4becdac372",
+            "used_mib": 24902.0
+          },
+          {
+            "pid": 1449979,
+            "gpu_uuid": "GPU-faca3a51-64af-3e99-84aa-fd4becdac372",
+            "used_mib": 13968.0
+          },
+          {
+            "pid": 1481784,
+            "gpu_uuid": "GPU-a78e4560-7557-16bc-018c-c174435a9bd9",
+            "used_mib": 3662.0
+          },
+          {
+            "pid": 1523604,
+            "gpu_uuid": "GPU-ee8f1cde-e8ea-3eeb-28cc-1b6e2accdaa7",
+            "used_mib": 15248.0
+          }
+        ]
+      },
+      "snapshot_after": {
+        "timestamp": "2026-12-19T09:08:25",
+        "gpus": [
+          {
+            "index": 0,
+            "util_pct": 93.0,
+            "mem_mib": 4348.0,
+            "uuid": "GPU-efe94a21-d21d-70df-bb0b-69caf5f3a159"
+          },
+          {
+            "index": 1,
+            "util_pct": 100.0,
+            "mem_mib": 31323.0,
+            "uuid": "GPU-72eb2c6a-2d17-0906-1847-6c84f75b591e"
+          },
+          {
+            "index": 2,
+            "util_pct": 100.0,
+            "mem_mib": 9988.0,
+            "uuid": "GPU-598b1f5f-63ac-ddd4-fefb-da5feb190dfb"
+          },
+          {
+            "index": 3,
+            "util_pct": 0.0,
+            "mem_mib": 1.0,
+            "uuid": "GPU-84eb7223-0d96-a1d8-d515-1c2b3f72e582"
+          },
+          {
+            "index": 4,
+            "util_pct": 60.0,
+            "mem_mib": 4776.0,
+            "uuid": "GPU-fb86e773-a903-bbad-e729-6c56d4d5b9d5"
+          },
+          {
+            "index": 5,
+            "util_pct": 100.0,
+            "mem_mib": 38885.0,
+            "uuid": "GPU-faca3a51-64af-3e99-84aa-fd4becdac372"
+          },
+          {
+            "index": 6,
+            "util_pct": 0.0,
+            "mem_mib": 3672.0,
+            "uuid": "GPU-a78e4560-7557-16bc-018c-c174435a9bd9"
+          },
+          {
+            "index": 7,
+            "util_pct": 0.0,
+            "mem_mib": 15258.0,
+            "uuid": "GPU-ee8f1cde-e8ea-3eeb-28cc-1b6e2accdaa7"
+          }
+        ],
+        "apps": [
+          {
+            "pid": 1470823,
+            "gpu_uuid": "GPU-efe94a21-d21d-70df-bb0b-69caf5f3a159",
+            "used_mib": 4336.0
+          },
+          {
+            "pid": 1400989,
+            "gpu_uuid": "GPU-72eb2c6a-2d17-0906-1847-6c84f75b591e",
+            "used_mib": 22462.0
+          },
+          {
+            "pid": 1401693,
+            "gpu_uuid": "GPU-72eb2c6a-2d17-0906-1847-6c84f75b591e",
+            "used_mib": 8834.0
+          },
+          {
+            "pid": 1401729,
+            "gpu_uuid": "GPU-598b1f5f-63ac-ddd4-fefb-da5feb190dfb",
+            "used_mib": 9978.0
+          },
+          {
+            "pid": 1466478,
+            "gpu_uuid": "GPU-fb86e773-a903-bbad-e729-6c56d4d5b9d5",
+            "used_mib": 4764.0
+          },
+          {
+            "pid": 1446363,
+            "gpu_uuid": "GPU-faca3a51-64af-3e99-84aa-fd4becdac372",
+            "used_mib": 24902.0
+          },
+          {
+            "pid": 1449979,
+            "gpu_uuid": "GPU-faca3a51-64af-3e99-84aa-fd4becdac372",
+            "used_mib": 13968.0
+          },
+          {
+            "pid": 1481784,
+            "gpu_uuid": "GPU-a78e4560-7557-16bc-018c-c174435a9bd9",
+            "used_mib": 3662.0
+          },
+          {
+            "pid": 1523604,
+            "gpu_uuid": "GPU-ee8f1cde-e8ea-3eeb-28cc-1b6e2accdaa7",
+            "used_mib": 15248.0
+          }
+        ]
+      }
+    },
+    {
+      "run_id": "G1b_optimization_20261219-0902_frozengraph",
+      "modality": "vision",
+      "P": 5,
+      "F": 16,
+      "mask": "clustered",
+      "block": 3,
+      "device": "cuda:0 (NVIDIA RTX A6000, physical GPU 6)",
+      "snapshot_before": {
+        "timestamp": "2026-12-19T09:08:26",
+        "gpus": [
+          {
+            "index": 0,
+            "util_pct": 85.0,
+            "mem_mib": 4348.0,
+            "uuid": "GPU-efe94a21-d21d-70df-bb0b-69caf5f3a159"
+          },
+          {
+            "index": 1,
+            "util_pct": 100.0,
+            "mem_mib": 31323.0,
+            "uuid": "GPU-72eb2c6a-2d17-0906-1847-6c84f75b591e"
+          },
+          {
+            "index": 2,
+            "util_pct": 86.0,
+            "mem_mib": 9988.0,
+            "uuid": "GPU-598b1f5f-63ac-ddd4-fefb-da5feb190dfb"
+          },
+          {
+            "index": 3,
+            "util_pct": 0.0,
+            "mem_mib": 1.0,
+            "uuid": "GPU-84eb7223-0d96-a1d8-d515-1c2b3f72e582"
+          },
+          {
+            "index": 4,
+            "util_pct": 67.0,
+            "mem_mib": 4776.0,
+            "uuid": "GPU-fb86e773-a903-bbad-e729-6c56d4d5b9d5"
+          },
+          {
+            "index": 5,
+            "util_pct": 100.0,
+            "mem_mib": 38885.0,
+            "uuid": "GPU-faca3a51-64af-3e99-84aa-fd4becdac372"
+          },
+          {
+            "index": 6,
+            "util_pct": 0.0,
+            "mem_mib": 3672.0,
+            "uuid": "GPU-a78e4560-7557-16bc-018c-c174435a9bd9"
+          },
+          {
+            "index": 7,
+            "util_pct": 0.0,
+            "mem_mib": 15258.0,
+            "uuid": "GPU-ee8f1cde-e8ea-3eeb-28cc-1b6e2accdaa7"
+          }
+        ],
+        "apps": [
+          {
+            "pid": 1470823,
+            "gpu_uuid": "GPU-efe94a21-d21d-70df-bb0b-69caf5f3a159",
+            "used_mib": 4336.0
+          },
+          {
+            "pid": 1400989,
+            "gpu_uuid": "GPU-72eb2c6a-2d17-0906-1847-6c84f75b591e",
+            "used_mib": 22462.0
+          },
+          {
+            "pid": 1401693,
+            "gpu_uuid": "GPU-72eb2c6a-2d17-0906-1847-6c84f75b591e",
+            "used_mib": 8834.0
+          },
+          {
+            "pid": 1401729,
+            "gpu_uuid": "GPU-598b1f5f-63ac-ddd4-fefb-da5feb190dfb",
+            "used_mib": 9978.0
+          },
+          {
+            "pid": 1466478,
+            "gpu_uuid": "GPU-fb86e773-a903-bbad-e729-6c56d4d5b9d5",
+            "used_mib": 4764.0
+          },
+          {
+            "pid": 1446363,
+            "gpu_uuid": "GPU-faca3a51-64af-3e99-84aa-fd4becdac372",
+            "used_mib": 24902.0
+          },
+          {
+            "pid": 1449979,
+            "gpu_uuid": "GPU-faca3a51-64af-3e99-84aa-fd4becdac372",
+            "used_mib": 13968.0
+          },
+          {
+            "pid": 1481784,
+            "gpu_uuid": "GPU-a78e4560-7557-16bc-018c-c174435a9bd9",
+            "used_mib": 3662.0
+          },
+          {
+            "pid": 1523604,
+            "gpu_uuid": "GPU-ee8f1cde-e8ea-3eeb-28cc-1b6e2accdaa7",
+            "used_mib": 15248.0
+          }
+        ]
+      },
+      "snapshot_after": {
+        "timestamp": "2026-12-19T09:08:56",
+        "gpus": [
+          {
+            "index": 0,
+            "util_pct": 90.0,
+            "mem_mib": 4348.0,
+            "uuid": "GPU-efe94a21-d21d-70df-bb0b-69caf5f3a159"
+          },
+          {
+            "index": 1,
+            "util_pct": 100.0,
+            "mem_mib": 31323.0,
+            "uuid": "GPU-72eb2c6a-2d17-0906-1847-6c84f75b591e"
+          },
+          {
+            "index": 2,
+            "util_pct": 0.0,
+            "mem_mib": 9988.0,
+            "uuid": "GPU-598b1f5f-63ac-ddd4-fefb-da5feb190dfb"
+          },
+          {
+            "index": 3,
+            "util_pct": 0.0,
+            "mem_mib": 1.0,
+            "uuid": "GPU-84eb7223-0d96-a1d8-d515-1c2b3f72e582"
+          },
+          {
+            "index": 4,
+            "util_pct": 60.0,
+            "mem_mib": 4776.0,
+            "uuid": "GPU-fb86e773-a903-bbad-e729-6c56d4d5b9d5"
+          },
+          {
+            "index": 5,
+            "util_pct": 100.0,
+            "mem_mib": 38885.0,
+            "uuid": "GPU-faca3a51-64af-3e99-84aa-fd4becdac372"
+          },
+          {
+            "index": 6,
+            "util_pct": 39.0,
+            "mem_mib": 3672.0,
+            "uuid": "GPU-a78e4560-7557-16bc-018c-c174435a9bd9"
+          },
+          {
+            "index": 7,
+            "util_pct": 0.0,
+            "mem_mib": 15258.0,
+            "uuid": "GPU-ee8f1cde-e8ea-3eeb-28cc-1b6e2accdaa7"
+          }
+        ],
+        "apps": [
+          {
+            "pid": 1470823,
+            "gpu_uuid": "GPU-efe94a21-d21d-70df-bb0b-69caf5f3a159",
+            "used_mib": 4336.0
+          },
+          {
+            "pid": 1400989,
+            "gpu_uuid": "GPU-72eb2c6a-2d17-0906-1847-6c84f75b591e",
+            "used_mib": 22462.0
+          },
+          {
+            "pid": 1401693,
+            "gpu_uuid": "GPU-72eb2c6a-2d17-0906-1847-6c84f75b591e",
+            "used_mib": 8834.0
+          },
+          {
+            "pid": 1401729,
+            "gpu_uuid": "GPU-598b1f5f-63ac-ddd4-fefb-da5feb190dfb",
+            "used_mib": 9978.0
+          },
+          {
+            "pid": 1466478,
+            "gpu_uuid": "GPU-fb86e773-a903-bbad-e729-6c56d4d5b9d5",
+            "used_mib": 4764.0
+          },
+          {
+            "pid": 1446363,
+            "gpu_uuid": "GPU-faca3a51-64af-3e99-84aa-fd4becdac372",
+            "used_mib": 24902.0
+          },
+          {
+            "pid": 1449979,
+            "gpu_uuid": "GPU-faca3a51-64af-3e99-84aa-fd4becdac372",
+            "used_mib": 13968.0
+          },
+          {
+            "pid": 1481784,
+            "gpu_uuid": "GPU-a78e4560-7557-16bc-018c-c174435a9bd9",
+            "used_mib": 3662.0
+          },
+          {
+            "pid": 1523604,
+            "gpu_uuid": "GPU-ee8f1cde-e8ea-3eeb-28cc-1b6e2accdaa7",
+            "used_mib": 15248.0
+          }
+        ]
+      }
+    },
+    {
+      "run_id": "G1b_optimization_20261219-0902_frozengraph",
+      "modality": "vision",
+      "P": 5,
+      "F": 16,
+      "mask": "clustered",
+      "block": 4,
+      "device": "cuda:0 (NVIDIA RTX A6000, physical GPU 6)",
+      "snapshot_before": {
+        "timestamp": "2026-12-19T09:08:57",
+        "gpus": [
+          {
+            "index": 0,
+            "util_pct": 87.0,
+            "mem_mib": 4348.0,
+            "uuid": "GPU-efe94a21-d21d-70df-bb0b-69caf5f3a159"
+          },
+          {
+            "index": 1,
+            "util_pct": 100.0,
+            "mem_mib": 31323.0,
+            "uuid": "GPU-72eb2c6a-2d17-0906-1847-6c84f75b591e"
+          },
+          {
+            "index": 2,
+            "util_pct": 0.0,
+            "mem_mib": 9988.0,
+            "uuid": "GPU-598b1f5f-63ac-ddd4-fefb-da5feb190dfb"
+          },
+          {
+            "index": 3,
+            "util_pct": 0.0,
+            "mem_mib": 1.0,
+            "uuid": "GPU-84eb7223-0d96-a1d8-d515-1c2b3f72e582"
+          },
+          {
+            "index": 4,
+            "util_pct": 62.0,
+            "mem_mib": 4776.0,
+            "uuid": "GPU-fb86e773-a903-bbad-e729-6c56d4d5b9d5"
+          },
+          {
+            "index": 5,
+            "util_pct": 100.0,
+            "mem_mib": 38885.0,
+            "uuid": "GPU-faca3a51-64af-3e99-84aa-fd4becdac372"
+          },
+          {
+            "index": 6,
+            "util_pct": 0.0,
+            "mem_mib": 3672.0,
+            "uuid": "GPU-a78e4560-7557-16bc-018c-c174435a9bd9"
+          },
+          {
+            "index": 7,
+            "util_pct": 0.0,
+            "mem_mib": 15258.0,
+            "uuid": "GPU-ee8f1cde-e8ea-3eeb-28cc-1b6e2accdaa7"
+          }
+        ],
+        "apps": [
+          {
+            "pid": 1470823,
+            "gpu_uuid": "GPU-efe94a21-d21d-70df-bb0b-69caf5f3a159",
+            "used_mib": 4336.0
+          },
+          {
+            "pid": 1400989,
+            "gpu_uuid": "GPU-72eb2c6a-2d17-0906-1847-6c84f75b591e",
+            "used_mib": 22462.0
+          },
+          {
+            "pid": 1401693,
+            "gpu_uuid": "GPU-72eb2c6a-2d17-0906-1847-6c84f75b591e",
+            "used_mib": 8834.0
+          },
+          {
+            "pid": 1401729,
+            "gpu_uuid": "GPU-598b1f5f-63ac-ddd4-fefb-da5feb190dfb",
+            "used_mib": 9978.0
+          },
+          {
+            "pid": 1466478,
+            "gpu_uuid": "GPU-fb86e773-a903-bbad-e729-6c56d4d5b9d5",
+            "used_mib": 4764.0
+          },
+          {
+            "pid": 1446363,
+            "gpu_uuid": "GPU-faca3a51-64af-3e99-84aa-fd4becdac372",
+            "used_mib": 24902.0
+          },
+          {
+            "pid": 1449979,
+            "gpu_uuid": "GPU-faca3a51-64af-3e99-84aa-fd4becdac372",
+            "used_mib": 13968.0
+          },
+          {
+            "pid": 1481784,
+            "gpu_uuid": "GPU-a78e4560-7557-16bc-018c-c174435a9bd9",
+            "used_mib": 3662.0
+          },
+          {
+            "pid": 1523604,
+            "gpu_uuid": "GPU-ee8f1cde-e8ea-3eeb-28cc-1b6e2accdaa7",
+            "used_mib": 15248.0
+          }
+        ]
+      },
+      "snapshot_after": {
+        "timestamp": "2026-12-19T09:09:27",
+        "gpus": [
+          {
+            "index": 0,
+            "util_pct": 89.0,
+            "mem_mib": 4348.0,
+            "uuid": "GPU-efe94a21-d21d-70df-bb0b-69caf5f3a159"
+          },
+          {
+            "index": 1,
+            "util_pct": 100.0,
+            "mem_mib": 31323.0,
+            "uuid": "GPU-72eb2c6a-2d17-0906-1847-6c84f75b591e"
+          },
+          {
+            "index": 2,
+            "util_pct": 0.0,
+            "mem_mib": 9988.0,
+            "uuid": "GPU-598b1f5f-63ac-ddd4-fefb-da5feb190dfb"
+          },
+          {
+            "index": 3,
+            "util_pct": 0.0,
+            "mem_mib": 1.0,
+            "uuid": "GPU-84eb7223-0d96-a1d8-d515-1c2b3f72e582"
+          },
+          {
+            "index": 4,
+            "util_pct": 67.0,
+            "mem_mib": 4776.0,
+            "uuid": "GPU-fb86e773-a903-bbad-e729-6c56d4d5b9d5"
+          },
+          {
+            "index": 5,
+            "util_pct": 100.0,
+            "mem_mib": 38885.0,
+            "uuid": "GPU-faca3a51-64af-3e99-84aa-fd4becdac372"
+          },
+          {
+            "index": 6,
+            "util_pct": 25.0,
+            "mem_mib": 3672.0,
+            "uuid": "GPU-a78e4560-7557-16bc-018c-c174435a9bd9"
+          },
+          {
+            "index": 7,
+            "util_pct": 0.0,
+            "mem_mib": 15258.0,
+            "uuid": "GPU-ee8f1cde-e8ea-3eeb-28cc-1b6e2accdaa7"
+          }
+        ],
+        "apps": [
+          {
+            "pid": 1470823,
+            "gpu_uuid": "GPU-efe94a21-d21d-70df-bb0b-69caf5f3a159",
+            "used_mib": 4336.0
+          },
+          {
+            "pid": 1400989,
+            "gpu_uuid": "GPU-72eb2c6a-2d17-0906-1847-6c84f75b591e",
+            "used_mib": 22462.0
+          },
+          {
+            "pid": 1401693,
+            "gpu_uuid": "GPU-72eb2c6a-2d17-0906-1847-6c84f75b591e",
+            "used_mib": 8834.0
+          },
+          {
+            "pid": 1401729,
+            "gpu_uuid": "GPU-598b1f5f-63ac-ddd4-fefb-da5feb190dfb",
+            "used_mib": 9978.0
+          },
+          {
+            "pid": 1466478,
+            "gpu_uuid": "GPU-fb86e773-a903-bbad-e729-6c56d4d5b9d5",
+            "used_mib": 4764.0
+          },
+          {
+            "pid": 1446363,
+            "gpu_uuid": "GPU-faca3a51-64af-3e99-84aa-fd4becdac372",
+            "used_mib": 24902.0
+          },
+          {
+            "pid": 1449979,
+            "gpu_uuid": "GPU-faca3a51-64af-3e99-84aa-fd4becdac372",
+            "used_mib": 13968.0
+          },
+          {
+            "pid": 1481784,
+            "gpu_uuid": "GPU-a78e4560-7557-16bc-018c-c174435a9bd9",
+            "used_mib": 3662.0
+          },
+          {
+            "pid": 1523604,
+            "gpu_uuid": "GPU-ee8f1cde-e8ea-3eeb-28cc-1b6e2accdaa7",
+            "used_mib": 15248.0
+          }
+        ]
+      }
+    },
+    {
+      "run_id": "G1b_optimization_20261219-0902_frozengraph",
+      "modality": "vision",
+      "P": 5,
+      "F": 16,
+      "mask": "clustered",
+      "block": 5,
+      "device": "cuda:0 (NVIDIA RTX A6000, physical GPU 6)",
+      "snapshot_before": {
+        "timestamp": "2026-12-19T09:09:28",
+        "gpus": [
+          {
+            "index": 0,
+            "util_pct": 88.0,
+            "mem_mib": 4348.0,
+            "uuid": "GPU-efe94a21-d21d-70df-bb0b-69caf5f3a159"
+          },
+          {
+            "index": 1,
+            "util_pct": 100.0,
+            "mem_mib": 31323.0,
+            "uuid": "GPU-72eb2c6a-2d17-0906-1847-6c84f75b591e"
+          },
+          {
+            "index": 2,
+            "util_pct": 0.0,
+            "mem_mib": 9988.0,
+            "uuid": "GPU-598b1f5f-63ac-ddd4-fefb-da5feb190dfb"
+          },
+          {
+            "index": 3,
+            "util_pct": 0.0,
+            "mem_mib": 1.0,
+            "uuid": "GPU-84eb7223-0d96-a1d8-d515-1c2b3f72e582"
+          },
+          {
+            "index": 4,
+            "util_pct": 63.0,
+            "mem_mib": 4776.0,
+            "uuid": "GPU-fb86e773-a903-bbad-e729-6c56d4d5b9d5"
+          },
+          {
+            "index": 5,
+            "util_pct": 100.0,
+            "mem_mib": 38885.0,
+            "uuid": "GPU-faca3a51-64af-3e99-84aa-fd4becdac372"
+          },
+          {
+            "index": 6,
+            "util_pct": 0.0,
+            "mem_mib": 3672.0,
+            "uuid": "GPU-a78e4560-7557-16bc-018c-c174435a9bd9"
+          },
+          {
+            "index": 7,
+            "util_pct": 0.0,
+            "mem_mib": 15258.0,
+            "uuid": "GPU-ee8f1cde-e8ea-3eeb-28cc-1b6e2accdaa7"
+          }
+        ],
+        "apps": [
+          {
+            "pid": 1470823,
+            "gpu_uuid": "GPU-efe94a21-d21d-70df-bb0b-69caf5f3a159",
+            "used_mib": 4336.0
+          },
+          {
+            "pid": 1400989,
+            "gpu_uuid": "GPU-72eb2c6a-2d17-0906-1847-6c84f75b591e",
+            "used_mib": 22462.0
+          },
+          {
+            "pid": 1401693,
+            "gpu_uuid": "GPU-72eb2c6a-2d17-0906-1847-6c84f75b591e",
+            "used_mib": 8834.0
+          },
+          {
+            "pid": 1401729,
+            "gpu_uuid": "GPU-598b1f5f-63ac-ddd4-fefb-da5feb190dfb",
+            "used_mib": 9978.0
+          },
+          {
+            "pid": 1466478,
+            "gpu_uuid": "GPU-fb86e773-a903-bbad-e729-6c56d4d5b9d5",
+            "used_mib": 4764.0
+          },
+          {
+            "pid": 1446363,
+            "gpu_uuid": "GPU-faca3a51-64af-3e99-84aa-fd4becdac372",
+            "used_mib": 24902.0
+          },
+          {
+            "pid": 1449979,
+            "gpu_uuid": "GPU-faca3a51-64af-3e99-84aa-fd4becdac372",
+            "used_mib": 13968.0
+          },
+          {
+            "pid": 1481784,
+            "gpu_uuid": "GPU-a78e4560-7557-16bc-018c-c174435a9bd9",
+            "used_mib": 3662.0
+          },
+          {
+            "pid": 1523604,
+            "gpu_uuid": "GPU-ee8f1cde-e8ea-3eeb-28cc-1b6e2accdaa7",
+            "used_mib": 15248.0
+          }
+        ]
+      },
+      "snapshot_after": {
+        "timestamp": "2026-12-19T09:09:59",
+        "gpus": [
+          {
+            "index": 0,
+            "util_pct": 86.0,
+            "mem_mib": 4348.0,
+            "uuid": "GPU-efe94a21-d21d-70df-bb0b-69caf5f3a159"
+          },
+          {
+            "index": 1,
+            "util_pct": 100.0,
+            "mem_mib": 31323.0,
+            "uuid": "GPU-72eb2c6a-2d17-0906-1847-6c84f75b591e"
+          },
+          {
+            "index": 2,
+            "util_pct": 0.0,
+            "mem_mib": 9988.0,
+            "uuid": "GPU-598b1f5f-63ac-ddd4-fefb-da5feb190dfb"
+          },
+          {
+            "index": 3,
+            "util_pct": 0.0,
+            "mem_mib": 1.0,
+            "uuid": "GPU-84eb7223-0d96-a1d8-d515-1c2b3f72e582"
+          },
+          {
+            "index": 4,
+            "util_pct": 67.0,
+            "mem_mib": 4776.0,
+            "uuid": "GPU-fb86e773-a903-bbad-e729-6c56d4d5b9d5"
+          },
+          {
+            "index": 5,
+            "util_pct": 100.0,
+            "mem_mib": 38885.0,
+            "uuid": "GPU-faca3a51-64af-3e99-84aa-fd4becdac372"
+          },
+          {
+            "index": 6,
+            "util_pct": 65.0,
+            "mem_mib": 3672.0,
+            "uuid": "GPU-a78e4560-7557-16bc-018c-c174435a9bd9"
+          },
+          {
+            "index": 7,
+            "util_pct": 0.0,
+            "mem_mib": 15258.0,
+            "uuid": "GPU-ee8f1cde-e8ea-3eeb-28cc-1b6e2accdaa7"
+          }
+        ],
+        "apps": [
+          {
+            "pid": 1470823,
+            "gpu_uuid": "GPU-efe94a21-d21d-70df-bb0b-69caf5f3a159",
+            "used_mib": 4336.0
+          },
+          {
+            "pid": 1400989,
+            "gpu_uuid": "GPU-72eb2c6a-2d17-0906-1847-6c84f75b591e",
+            "used_mib": 22462.0
+          },
+          {
+            "pid": 1401693,
+            "gpu_uuid": "GPU-72eb2c6a-2d17-0906-1847-6c84f75b591e",
+            "used_mib": 8834.0
+          },
+          {
+            "pid": 1401729,
+            "gpu_uuid": "GPU-598b1f5f-63ac-ddd4-fefb-da5feb190dfb",
+            "used_mib": 9978.0
+          },
+          {
+            "pid": 1466478,
+            "gpu_uuid": "GPU-fb86e773-a903-bbad-e729-6c56d4d5b9d5",
+            "used_mib": 4764.0
+          },
+          {
+            "pid": 1446363,
+            "gpu_uuid": "GPU-faca3a51-64af-3e99-84aa-fd4becdac372",
+            "used_mib": 24902.0
+          },
+          {
+            "pid": 1449979,
+            "gpu_uuid": "GPU-faca3a51-64af-3e99-84aa-fd4becdac372",
+            "used_mib": 13968.0
+          },
+          {
+            "pid": 1481784,
+            "gpu_uuid": "GPU-a78e4560-7557-16bc-018c-c174435a9bd9",
+            "used_mib": 3662.0
+          },
+          {
+            "pid": 1523604,
+            "gpu_uuid": "GPU-ee8f1cde-e8ea-3eeb-28cc-1b6e2accdaa7",
+            "used_mib": 15248.0
+          }
+        ]
+      }
+    },
+    {
+      "run_id": "G1b_optimization_20261219-0902_frozengraph",
+      "modality": "audio",
+      "P": 5,
+      "F": 0,
+      "mask": "f0",
+      "block": 1,
+      "device": "cuda:0 (NVIDIA RTX A6000, physical GPU 6)",
+      "snapshot_before": {
+        "timestamp": "2026-12-19T09:10:03",
+        "gpus": [
+          {
+            "index": 0,
+            "util_pct": 85.0,
+            "mem_mib": 4348.0,
+            "uuid": "GPU-efe94a21-d21d-70df-bb0b-69caf5f3a159"
+          },
+          {
+            "index": 1,
+            "util_pct": 100.0,
+            "mem_mib": 31323.0,
+            "uuid": "GPU-72eb2c6a-2d17-0906-1847-6c84f75b591e"
+          },
+          {
+            "index": 2,
+            "util_pct": 0.0,
+            "mem_mib": 9988.0,
+            "uuid": "GPU-598b1f5f-63ac-ddd4-fefb-da5feb190dfb"
+          },
+          {
+            "index": 3,
+            "util_pct": 0.0,
+            "mem_mib": 1.0,
+            "uuid": "GPU-84eb7223-0d96-a1d8-d515-1c2b3f72e582"
+          },
+          {
+            "index": 4,
+            "util_pct": 63.0,
+            "mem_mib": 4776.0,
+            "uuid": "GPU-fb86e773-a903-bbad-e729-6c56d4d5b9d5"
+          },
+          {
+            "index": 5,
+            "util_pct": 100.0,
+            "mem_mib": 38885.0,
+            "uuid": "GPU-faca3a51-64af-3e99-84aa-fd4becdac372"
+          },
+          {
+            "index": 6,
+            "util_pct": 0.0,
+            "mem_mib": 3854.0,
+            "uuid": "GPU-a78e4560-7557-16bc-018c-c174435a9bd9"
+          },
+          {
+            "index": 7,
+            "util_pct": 0.0,
+            "mem_mib": 15258.0,
+            "uuid": "GPU-ee8f1cde-e8ea-3eeb-28cc-1b6e2accdaa7"
+          }
+        ],
+        "apps": [
+          {
+            "pid": 1470823,
+            "gpu_uuid": "GPU-efe94a21-d21d-70df-bb0b-69caf5f3a159",
+            "used_mib": 4336.0
+          },
+          {
+            "pid": 1400989,
+            "gpu_uuid": "GPU-72eb2c6a-2d17-0906-1847-6c84f75b591e",
+            "used_mib": 22462.0
+          },
+          {
+            "pid": 1401693,
+            "gpu_uuid": "GPU-72eb2c6a-2d17-0906-1847-6c84f75b591e",
+            "used_mib": 8834.0
+          },
+          {
+            "pid": 1401729,
+            "gpu_uuid": "GPU-598b1f5f-63ac-ddd4-fefb-da5feb190dfb",
+            "used_mib": 9978.0
+          },
+          {
+            "pid": 1466478,
+            "gpu_uuid": "GPU-fb86e773-a903-bbad-e729-6c56d4d5b9d5",
+            "used_mib": 4764.0
+          },
+          {
+            "pid": 1446363,
+            "gpu_uuid": "GPU-faca3a51-64af-3e99-84aa-fd4becdac372",
+            "used_mib": 24902.0
+          },
+          {
+            "pid": 1449979,
+            "gpu_uuid": "GPU-faca3a51-64af-3e99-84aa-fd4becdac372",
+            "used_mib": 13968.0
+          },
+          {
+            "pid": 1481784,
+            "gpu_uuid": "GPU-a78e4560-7557-16bc-018c-c174435a9bd9",
+            "used_mib": 3844.0
+          },
+          {
+            "pid": 1523604,
+            "gpu_uuid": "GPU-ee8f1cde-e8ea-3eeb-28cc-1b6e2accdaa7",
+            "used_mib": 15248.0
+          }
+        ]
+      },
+      "snapshot_after": {
+        "timestamp": "2026-12-19T09:10:54",
+        "gpus": [
+          {
+            "index": 0,
+            "util_pct": 95.0,
+            "mem_mib": 4348.0,
+            "uuid": "GPU-efe94a21-d21d-70df-bb0b-69caf5f3a159"
+          },
+          {
+            "index": 1,
+            "util_pct": 100.0,
+            "mem_mib": 31323.0,
+            "uuid": "GPU-72eb2c6a-2d17-0906-1847-6c84f75b591e"
+          },
+          {
+            "index": 2,
+            "util_pct": 0.0,
+            "mem_mib": 9988.0,
+            "uuid": "GPU-598b1f5f-63ac-ddd4-fefb-da5feb190dfb"
+          },
+          {
+            "index": 3,
+            "util_pct": 0.0,
+            "mem_mib": 1.0,
+            "uuid": "GPU-84eb7223-0d96-a1d8-d515-1c2b3f72e582"
+          },
+          {
+            "index": 4,
+            "util_pct": 65.0,
+            "mem_mib": 4776.0,
+            "uuid": "GPU-fb86e773-a903-bbad-e729-6c56d4d5b9d5"
+          },
+          {
+            "index": 5,
+            "util_pct": 100.0,
+            "mem_mib": 38845.0,
+            "uuid": "GPU-faca3a51-64af-3e99-84aa-fd4becdac372"
+          },
+          {
+            "index": 6,
+            "util_pct": 36.0,
+            "mem_mib": 3908.0,
+            "uuid": "GPU-a78e4560-7557-16bc-018c-c174435a9bd9"
+          },
+          {
+            "index": 7,
+            "util_pct": 0.0,
+            "mem_mib": 15258.0,
+            "uuid": "GPU-ee8f1cde-e8ea-3eeb-28cc-1b6e2accdaa7"
+          }
+        ],
+        "apps": [
+          {
+            "pid": 1470823,
+            "gpu_uuid": "GPU-efe94a21-d21d-70df-bb0b-69caf5f3a159",
+            "used_mib": 4336.0
+          },
+          {
+            "pid": 1400989,
+            "gpu_uuid": "GPU-72eb2c6a-2d17-0906-1847-6c84f75b591e",
+            "used_mib": 22462.0
+          },
+          {
+            "pid": 1401693,
+            "gpu_uuid": "GPU-72eb2c6a-2d17-0906-1847-6c84f75b591e",
+            "used_mib": 8834.0
+          },
+          {
+            "pid": 1401729,
+            "gpu_uuid": "GPU-598b1f5f-63ac-ddd4-fefb-da5feb190dfb",
+            "used_mib": 9978.0
+          },
+          {
+            "pid": 1466478,
+            "gpu_uuid": "GPU-fb86e773-a903-bbad-e729-6c56d4d5b9d5",
+            "used_mib": 4764.0
+          },
+          {
+            "pid": 1446363,
+            "gpu_uuid": "GPU-faca3a51-64af-3e99-84aa-fd4becdac372",
+            "used_mib": 24902.0
+          },
+          {
+            "pid": 1449979,
+            "gpu_uuid": "GPU-faca3a51-64af-3e99-84aa-fd4becdac372",
+            "used_mib": 13928.0
+          },
+          {
+            "pid": 1481784,
+            "gpu_uuid": "GPU-a78e4560-7557-16bc-018c-c174435a9bd9",
+            "used_mib": 3898.0
+          },
+          {
+            "pid": 1523604,
+            "gpu_uuid": "GPU-ee8f1cde-e8ea-3eeb-28cc-1b6e2accdaa7",
+            "used_mib": 15248.0
+          }
+        ]
+      }
+    },
+    {
+      "run_id": "G1b_optimization_20261219-0902_frozengraph",
+      "modality": "audio",
+      "P": 5,
+      "F": 0,
+      "mask": "f0",
+      "block": 2,
+      "device": "cuda:0 (NVIDIA RTX A6000, physical GPU 6)",
+      "snapshot_before": {
+        "timestamp": "2026-12-19T09:10:54",
+        "gpus": [
+          {
+            "index": 0,
+            "util_pct": 99.0,
+            "mem_mib": 4348.0,
+            "uuid": "GPU-efe94a21-d21d-70df-bb0b-69caf5f3a159"
+          },
+          {
+            "index": 1,
+            "util_pct": 100.0,
+            "mem_mib": 31323.0,
+            "uuid": "GPU-72eb2c6a-2d17-0906-1847-6c84f75b591e"
+          },
+          {
+            "index": 2,
+            "util_pct": 0.0,
+            "mem_mib": 9988.0,
+            "uuid": "GPU-598b1f5f-63ac-ddd4-fefb-da5feb190dfb"
+          },
+          {
+            "index": 3,
+            "util_pct": 0.0,
+            "mem_mib": 1.0,
+            "uuid": "GPU-84eb7223-0d96-a1d8-d515-1c2b3f72e582"
+          },
+          {
+            "index": 4,
+            "util_pct": 70.0,
+            "mem_mib": 4776.0,
+            "uuid": "GPU-fb86e773-a903-bbad-e729-6c56d4d5b9d5"
+          },
+          {
+            "index": 5,
+            "util_pct": 100.0,
+            "mem_mib": 38845.0,
+            "uuid": "GPU-faca3a51-64af-3e99-84aa-fd4becdac372"
+          },
+          {
+            "index": 6,
+            "util_pct": 0.0,
+            "mem_mib": 3908.0,
+            "uuid": "GPU-a78e4560-7557-16bc-018c-c174435a9bd9"
+          },
+          {
+            "index": 7,
+            "util_pct": 0.0,
+            "mem_mib": 15258.0,
+            "uuid": "GPU-ee8f1cde-e8ea-3eeb-28cc-1b6e2accdaa7"
+          }
+        ],
+        "apps": [
+          {
+            "pid": 1470823,
+            "gpu_uuid": "GPU-efe94a21-d21d-70df-bb0b-69caf5f3a159",
+            "used_mib": 4336.0
+          },
+          {
+            "pid": 1400989,
+            "gpu_uuid": "GPU-72eb2c6a-2d17-0906-1847-6c84f75b591e",
+            "used_mib": 22462.0
+          },
+          {
+            "pid": 1401693,
+            "gpu_uuid": "GPU-72eb2c6a-2d17-0906-1847-6c84f75b591e",
+            "used_mib": 8834.0
+          },
+          {
+            "pid": 1401729,
+            "gpu_uuid": "GPU-598b1f5f-63ac-ddd4-fefb-da5feb190dfb",
+            "used_mib": 9978.0
+          },
+          {
+            "pid": 1466478,
+            "gpu_uuid": "GPU-fb86e773-a903-bbad-e729-6c56d4d5b9d5",
+            "used_mib": 4764.0
+          },
+          {
+            "pid": 1446363,
+            "gpu_uuid": "GPU-faca3a51-64af-3e99-84aa-fd4becdac372",
+            "used_mib": 24902.0
+          },
+          {
+            "pid": 1449979,
+            "gpu_uuid": "GPU-faca3a51-64af-3e99-84aa-fd4becdac372",
+            "used_mib": 13928.0
+          },
+          {
+            "pid": 1481784,
+            "gpu_uuid": "GPU-a78e4560-7557-16bc-018c-c174435a9bd9",
+            "used_mib": 3898.0
+          },
+          {
+            "pid": 1523604,
+            "gpu_uuid": "GPU-ee8f1cde-e8ea-3eeb-28cc-1b6e2accdaa7",
+            "used_mib": 15248.0
+          }
+        ]
+      },
+      "snapshot_after": {
+        "timestamp": "2026-12-19T09:11:45",
+        "gpus": [
+          {
+            "index": 0,
+            "util_pct": 0.0,
+            "mem_mib": 1.0,
+            "uuid": "GPU-efe94a21-d21d-70df-bb0b-69caf5f3a159"
+          },
+          {
+            "index": 1,
+            "util_pct": 100.0,
+            "mem_mib": 31323.0,
+            "uuid": "GPU-72eb2c6a-2d17-0906-1847-6c84f75b591e"
+          },
+          {
+            "index": 2,
+            "util_pct": 0.0,
+            "mem_mib": 9988.0,
+            "uuid": "GPU-598b1f5f-63ac-ddd4-fefb-da5feb190dfb"
+          },
+          {
+            "index": 3,
+            "util_pct": 0.0,
+            "mem_mib": 1.0,
+            "uuid": "GPU-84eb7223-0d96-a1d8-d515-1c2b3f72e582"
+          },
+          {
+            "index": 4,
+            "util_pct": 67.0,
+            "mem_mib": 4776.0,
+            "uuid": "GPU-fb86e773-a903-bbad-e729-6c56d4d5b9d5"
+          },
+          {
+            "index": 5,
+            "util_pct": 100.0,
+            "mem_mib": 38845.0,
+            "uuid": "GPU-faca3a51-64af-3e99-84aa-fd4becdac372"
+          },
+          {
+            "index": 6,
+            "util_pct": 7.0,
+            "mem_mib": 3908.0,
+            "uuid": "GPU-a78e4560-7557-16bc-018c-c174435a9bd9"
+          },
+          {
+            "index": 7,
+            "util_pct": 0.0,
+            "mem_mib": 15258.0,
+            "uuid": "GPU-ee8f1cde-e8ea-3eeb-28cc-1b6e2accdaa7"
+          }
+        ],
+        "apps": [
+          {
+            "pid": 1400989,
+            "gpu_uuid": "GPU-72eb2c6a-2d17-0906-1847-6c84f75b591e",
+            "used_mib": 22462.0
+          },
+          {
+            "pid": 1401693,
+            "gpu_uuid": "GPU-72eb2c6a-2d17-0906-1847-6c84f75b591e",
+            "used_mib": 8834.0
+          },
+          {
+            "pid": 1401729,
+            "gpu_uuid": "GPU-598b1f5f-63ac-ddd4-fefb-da5feb190dfb",
+            "used_mib": 9978.0
+          },
+          {
+            "pid": 1466478,
+            "gpu_uuid": "GPU-fb86e773-a903-bbad-e729-6c56d4d5b9d5",
+            "used_mib": 4764.0
+          },
+          {
+            "pid": 1446363,
+            "gpu_uuid": "GPU-faca3a51-64af-3e99-84aa-fd4becdac372",
+            "used_mib": 24902.0
+          },
+          {
+            "pid": 1449979,
+            "gpu_uuid": "GPU-faca3a51-64af-3e99-84aa-fd4becdac372",
+            "used_mib": 13928.0
+          },
+          {
+            "pid": 1481784,
+            "gpu_uuid": "GPU-a78e4560-7557-16bc-018c-c174435a9bd9",
+            "used_mib": 3898.0
+          },
+          {
+            "pid": 1523604,
+            "gpu_uuid": "GPU-ee8f1cde-e8ea-3eeb-28cc-1b6e2accdaa7",
+            "used_mib": 15248.0
+          }
+        ]
+      }
+    },
+    {
+      "run_id": "G1b_optimization_20261219-0902_frozengraph",
+      "modality": "audio",
+      "P": 5,
+      "F": 0,
+      "mask": "f0",
+      "block": 3,
+      "device": "cuda:0 (NVIDIA RTX A6000, physical GPU 6)",
+      "snapshot_before": {
+        "timestamp": "2026-12-19T09:11:46",
+        "gpus": [
+          {
+            "index": 0,
+            "util_pct": 0.0,
+            "mem_mib": 1.0,
+            "uuid": "GPU-efe94a21-d21d-70df-bb0b-69caf5f3a159"
+          },
+          {
+            "index": 1,
+            "util_pct": 100.0,
+            "mem_mib": 31323.0,
+            "uuid": "GPU-72eb2c6a-2d17-0906-1847-6c84f75b591e"
+          },
+          {
+            "index": 2,
+            "util_pct": 0.0,
+            "mem_mib": 9988.0,
+            "uuid": "GPU-598b1f5f-63ac-ddd4-fefb-da5feb190dfb"
+          },
+          {
+            "index": 3,
+            "util_pct": 0.0,
+            "mem_mib": 1.0,
+            "uuid": "GPU-84eb7223-0d96-a1d8-d515-1c2b3f72e582"
+          },
+          {
+            "index": 4,
+            "util_pct": 62.0,
+            "mem_mib": 4776.0,
+            "uuid": "GPU-fb86e773-a903-bbad-e729-6c56d4d5b9d5"
+          },
+          {
+            "index": 5,
+            "util_pct": 100.0,
+            "mem_mib": 38845.0,
+            "uuid": "GPU-faca3a51-64af-3e99-84aa-fd4becdac372"
+          },
+          {
+            "index": 6,
+            "util_pct": 0.0,
+            "mem_mib": 3908.0,
+            "uuid": "GPU-a78e4560-7557-16bc-018c-c174435a9bd9"
+          },
+          {
+            "index": 7,
+            "util_pct": 0.0,
+            "mem_mib": 15258.0,
+            "uuid": "GPU-ee8f1cde-e8ea-3eeb-28cc-1b6e2accdaa7"
+          }
+        ],
+        "apps": [
+          {
+            "pid": 1400989,
+            "gpu_uuid": "GPU-72eb2c6a-2d17-0906-1847-6c84f75b591e",
+            "used_mib": 22462.0
+          },
+          {
+            "pid": 1401693,
+            "gpu_uuid": "GPU-72eb2c6a-2d17-0906-1847-6c84f75b591e",
+            "used_mib": 8834.0
+          },
+          {
+            "pid": 1401729,
+            "gpu_uuid": "GPU-598b1f5f-63ac-ddd4-fefb-da5feb190dfb",
+            "used_mib": 9978.0
+          },
+          {
+            "pid": 1466478,
+            "gpu_uuid": "GPU-fb86e773-a903-bbad-e729-6c56d4d5b9d5",
+            "used_mib": 4764.0
+          },
+          {
+            "pid": 1446363,
+            "gpu_uuid": "GPU-faca3a51-64af-3e99-84aa-fd4becdac372",
+            "used_mib": 24902.0
+          },
+          {
+            "pid": 1449979,
+            "gpu_uuid": "GPU-faca3a51-64af-3e99-84aa-fd4becdac372",
+            "used_mib": 13928.0
+          },
+          {
+            "pid": 1481784,
+            "gpu_uuid": "GPU-a78e4560-7557-16bc-018c-c174435a9bd9",
+            "used_mib": 3898.0
+          },
+          {
+            "pid": 1523604,
+            "gpu_uuid": "GPU-ee8f1cde-e8ea-3eeb-28cc-1b6e2accdaa7",
+            "used_mib": 15248.0
+          }
+        ]
+      },
+      "snapshot_after": {
+        "timestamp": "2026-12-19T09:12:36",
+        "gpus": [
+          {
+            "index": 0,
+            "util_pct": 100.0,
+            "mem_mib": 5918.0,
+            "uuid": "GPU-efe94a21-d21d-70df-bb0b-69caf5f3a159"
+          },
+          {
+            "index": 1,
+            "util_pct": 100.0,
+            "mem_mib": 31323.0,
+            "uuid": "GPU-72eb2c6a-2d17-0906-1847-6c84f75b591e"
+          },
+          {
+            "index": 2,
+            "util_pct": 100.0,
+            "mem_mib": 9988.0,
+            "uuid": "GPU-598b1f5f-63ac-ddd4-fefb-da5feb190dfb"
+          },
+          {
+            "index": 3,
+            "util_pct": 0.0,
+            "mem_mib": 1.0,
+            "uuid": "GPU-84eb7223-0d96-a1d8-d515-1c2b3f72e582"
+          },
+          {
+            "index": 4,
+            "util_pct": 62.0,
+            "mem_mib": 4776.0,
+            "uuid": "GPU-fb86e773-a903-bbad-e729-6c56d4d5b9d5"
+          },
+          {
+            "index": 5,
+            "util_pct": 100.0,
+            "mem_mib": 38845.0,
+            "uuid": "GPU-faca3a51-64af-3e99-84aa-fd4becdac372"
+          },
+          {
+            "index": 6,
+            "util_pct": 16.0,
+            "mem_mib": 3908.0,
+            "uuid": "GPU-a78e4560-7557-16bc-018c-c174435a9bd9"
+          },
+          {
+            "index": 7,
+            "util_pct": 0.0,
+            "mem_mib": 15258.0,
+            "uuid": "GPU-ee8f1cde-e8ea-3eeb-28cc-1b6e2accdaa7"
+          }
+        ],
+        "apps": [
+          {
+            "pid": 1487495,
+            "gpu_uuid": "GPU-efe94a21-d21d-70df-bb0b-69caf5f3a159",
+            "used_mib": 5906.0
+          },
+          {
+            "pid": 1400989,
+            "gpu_uuid": "GPU-72eb2c6a-2d17-0906-1847-6c84f75b591e",
+            "used_mib": 22462.0
+          },
+          {
+            "pid": 1401693,
+            "gpu_uuid": "GPU-72eb2c6a-2d17-0906-1847-6c84f75b591e",
+            "used_mib": 8834.0
+          },
+          {
+            "pid": 1401729,
+            "gpu_uuid": "GPU-598b1f5f-63ac-ddd4-fefb-da5feb190dfb",
+            "used_mib": 9978.0
+          },
+          {
+            "pid": 1466478,
+            "gpu_uuid": "GPU-fb86e773-a903-bbad-e729-6c56d4d5b9d5",
+            "used_mib": 4764.0
+          },
+          {
+            "pid": 1446363,
+            "gpu_uuid": "GPU-faca3a51-64af-3e99-84aa-fd4becdac372",
+            "used_mib": 24902.0
+          },
+          {
+            "pid": 1449979,
+            "gpu_uuid": "GPU-faca3a51-64af-3e99-84aa-fd4becdac372",
+            "used_mib": 13928.0
+          },
+          {
+            "pid": 1481784,
+            "gpu_uuid": "GPU-a78e4560-7557-16bc-018c-c174435a9bd9",
+            "used_mib": 3898.0
+          },
+          {
+            "pid": 1523604,
+            "gpu_uuid": "GPU-ee8f1cde-e8ea-3eeb-28cc-1b6e2accdaa7",
+            "used_mib": 15248.0
+          }
+        ]
+      }
+    },
+    {
+      "run_id": "G1b_optimization_20261219-0902_frozengraph",
+      "modality": "audio",
+      "P": 5,
+      "F": 0,
+      "mask": "f0",
+      "block": 4,
+      "device": "cuda:0 (NVIDIA RTX A6000, physical GPU 6)",
+      "snapshot_before": {
+        "timestamp": "2026-12-19T09:12:37",
+        "gpus": [
+          {
+            "index": 0,
+            "util_pct": 99.0,
+            "mem_mib": 5918.0,
+            "uuid": "GPU-efe94a21-d21d-70df-bb0b-69caf5f3a159"
+          },
+          {
+            "index": 1,
+            "util_pct": 100.0,
+            "mem_mib": 31323.0,
+            "uuid": "GPU-72eb2c6a-2d17-0906-1847-6c84f75b591e"
+          },
+          {
+            "index": 2,
+            "util_pct": 0.0,
+            "mem_mib": 9988.0,
+            "uuid": "GPU-598b1f5f-63ac-ddd4-fefb-da5feb190dfb"
+          },
+          {
+            "index": 3,
+            "util_pct": 0.0,
+            "mem_mib": 1.0,
+            "uuid": "GPU-84eb7223-0d96-a1d8-d515-1c2b3f72e582"
+          },
+          {
+            "index": 4,
+            "util_pct": 68.0,
+            "mem_mib": 4776.0,
+            "uuid": "GPU-fb86e773-a903-bbad-e729-6c56d4d5b9d5"
+          },
+          {
+            "index": 5,
+            "util_pct": 100.0,
+            "mem_mib": 38845.0,
+            "uuid": "GPU-faca3a51-64af-3e99-84aa-fd4becdac372"
+          },
+          {
+            "index": 6,
+            "util_pct": 0.0,
+            "mem_mib": 3908.0,
+            "uuid": "GPU-a78e4560-7557-16bc-018c-c174435a9bd9"
+          },
+          {
+            "index": 7,
+            "util_pct": 0.0,
+            "mem_mib": 15258.0,
+            "uuid": "GPU-ee8f1cde-e8ea-3eeb-28cc-1b6e2accdaa7"
+          }
+        ],
+        "apps": [
+          {
+            "pid": 1487495,
+            "gpu_uuid": "GPU-efe94a21-d21d-70df-bb0b-69caf5f3a159",
+            "used_mib": 5906.0
+          },
+          {
+            "pid": 1400989,
+            "gpu_uuid": "GPU-72eb2c6a-2d17-0906-1847-6c84f75b591e",
+            "used_mib": 22462.0
+          },
+          {
+            "pid": 1401693,
+            "gpu_uuid": "GPU-72eb2c6a-2d17-0906-1847-6c84f75b591e",
+            "used_mib": 8834.0
+          },
+          {
+            "pid": 1401729,
+            "gpu_uuid": "GPU-598b1f5f-63ac-ddd4-fefb-da5feb190dfb",
+            "used_mib": 9978.0
+          },
+          {
+            "pid": 1466478,
+            "gpu_uuid": "GPU-fb86e773-a903-bbad-e729-6c56d4d5b9d5",
+            "used_mib": 4764.0
+          },
+          {
+            "pid": 1446363,
+            "gpu_uuid": "GPU-faca3a51-64af-3e99-84aa-fd4becdac372",
+            "used_mib": 24902.0
+          },
+          {
+            "pid": 1449979,
+            "gpu_uuid": "GPU-faca3a51-64af-3e99-84aa-fd4becdac372",
+            "used_mib": 13928.0
+          },
+          {
+            "pid": 1481784,
+            "gpu_uuid": "GPU-a78e4560-7557-16bc-018c-c174435a9bd9",
+            "used_mib": 3898.0
+          },
+          {
+            "pid": 1523604,
+            "gpu_uuid": "GPU-ee8f1cde-e8ea-3eeb-28cc-1b6e2accdaa7",
+            "used_mib": 15248.0
+          }
+        ]
+      },
+      "snapshot_after": {
+        "timestamp": "2026-12-19T09:13:27",
+        "gpus": [
+          {
+            "index": 0,
+            "util_pct": 100.0,
+            "mem_mib": 5918.0,
+            "uuid": "GPU-efe94a21-d21d-70df-bb0b-69caf5f3a159"
+          },
+          {
+            "index": 1,
+            "util_pct": 36.0,
+            "mem_mib": 31323.0,
+            "uuid": "GPU-72eb2c6a-2d17-0906-1847-6c84f75b591e"
+          },
+          {
+            "index": 2,
+            "util_pct": 100.0,
+            "mem_mib": 9988.0,
+            "uuid": "GPU-598b1f5f-63ac-ddd4-fefb-da5feb190dfb"
+          },
+          {
+            "index": 3,
+            "util_pct": 0.0,
+            "mem_mib": 1.0,
+            "uuid": "GPU-84eb7223-0d96-a1d8-d515-1c2b3f72e582"
+          },
+          {
+            "index": 4,
+            "util_pct": 69.0,
+            "mem_mib": 4776.0,
+            "uuid": "GPU-fb86e773-a903-bbad-e729-6c56d4d5b9d5"
+          },
+          {
+            "index": 5,
+            "util_pct": 100.0,
+            "mem_mib": 38845.0,
+            "uuid": "GPU-faca3a51-64af-3e99-84aa-fd4becdac372"
+          },
+          {
+            "index": 6,
+            "util_pct": 30.0,
+            "mem_mib": 3908.0,
+            "uuid": "GPU-a78e4560-7557-16bc-018c-c174435a9bd9"
+          },
+          {
+            "index": 7,
+            "util_pct": 0.0,
+            "mem_mib": 15258.0,
+            "uuid": "GPU-ee8f1cde-e8ea-3eeb-28cc-1b6e2accdaa7"
+          }
+        ],
+        "apps": [
+          {
+            "pid": 1487495,
+            "gpu_uuid": "GPU-efe94a21-d21d-70df-bb0b-69caf5f3a159",
+            "used_mib": 5906.0
+          },
+          {
+            "pid": 1400989,
+            "gpu_uuid": "GPU-72eb2c6a-2d17-0906-1847-6c84f75b591e",
+            "used_mib": 22462.0
+          },
+          {
+            "pid": 1401693,
+            "gpu_uuid": "GPU-72eb2c6a-2d17-0906-1847-6c84f75b591e",
+            "used_mib": 8834.0
+          },
+          {
+            "pid": 1401729,
+            "gpu_uuid": "GPU-598b1f5f-63ac-ddd4-fefb-da5feb190dfb",
+            "used_mib": 9978.0
+          },
+          {
+            "pid": 1466478,
+            "gpu_uuid": "GPU-fb86e773-a903-bbad-e729-6c56d4d5b9d5",
+            "used_mib": 4764.0
+          },
+          {
+            "pid": 1446363,
+            "gpu_uuid": "GPU-faca3a51-64af-3e99-84aa-fd4becdac372",
+            "used_mib": 24902.0
+          },
+          {
+            "pid": 1449979,
+            "gpu_uuid": "GPU-faca3a51-64af-3e99-84aa-fd4becdac372",
+            "used_mib": 13928.0
+          },
+          {
+            "pid": 1481784,
+            "gpu_uuid": "GPU-a78e4560-7557-16bc-018c-c174435a9bd9",
+            "used_mib": 3898.0
+          },
+          {
+            "pid": 1523604,
+            "gpu_uuid": "GPU-ee8f1cde-e8ea-3eeb-28cc-1b6e2accdaa7",
+            "used_mib": 15248.0
+          }
+        ]
+      }
+    },
+    {
+      "run_id": "G1b_optimization_20261219-0902_frozengraph",
+      "modality": "audio",
+      "P": 5,
+      "F": 0,
+      "mask": "f0",
+      "block": 5,
+      "device": "cuda:0 (NVIDIA RTX A6000, physical GPU 6)",
+      "snapshot_before": {
+        "timestamp": "2026-12-19T09:13:28",
+        "gpus": [
+          {
+            "index": 0,
+            "util_pct": 98.0,
+            "mem_mib": 5918.0,
+            "uuid": "GPU-efe94a21-d21d-70df-bb0b-69caf5f3a159"
+          },
+          {
+            "index": 1,
+            "util_pct": 99.0,
+            "mem_mib": 31323.0,
+            "uuid": "GPU-72eb2c6a-2d17-0906-1847-6c84f75b591e"
+          },
+          {
+            "index": 2,
+            "util_pct": 0.0,
+            "mem_mib": 9988.0,
+            "uuid": "GPU-598b1f5f-63ac-ddd4-fefb-da5feb190dfb"
+          },
+          {
+            "index": 3,
+            "util_pct": 0.0,
+            "mem_mib": 1.0,
+            "uuid": "GPU-84eb7223-0d96-a1d8-d515-1c2b3f72e582"
+          },
+          {
+            "index": 4,
+            "util_pct": 69.0,
+            "mem_mib": 4776.0,
+            "uuid": "GPU-fb86e773-a903-bbad-e729-6c56d4d5b9d5"
+          },
+          {
+            "index": 5,
+            "util_pct": 100.0,
+            "mem_mib": 38845.0,
+            "uuid": "GPU-faca3a51-64af-3e99-84aa-fd4becdac372"
+          },
+          {
+            "index": 6,
+            "util_pct": 0.0,
+            "mem_mib": 3908.0,
+            "uuid": "GPU-a78e4560-7557-16bc-018c-c174435a9bd9"
+          },
+          {
+            "index": 7,
+            "util_pct": 0.0,
+            "mem_mib": 15258.0,
+            "uuid": "GPU-ee8f1cde-e8ea-3eeb-28cc-1b6e2accdaa7"
+          }
+        ],
+        "apps": [
+          {
+            "pid": 1487495,
+            "gpu_uuid": "GPU-efe94a21-d21d-70df-bb0b-69caf5f3a159",
+            "used_mib": 5906.0
+          },
+          {
+            "pid": 1400989,
+            "gpu_uuid": "GPU-72eb2c6a-2d17-0906-1847-6c84f75b591e",
+            "used_mib": 22462.0
+          },
+          {
+            "pid": 1401693,
+            "gpu_uuid": "GPU-72eb2c6a-2d17-0906-1847-6c84f75b591e",
+            "used_mib": 8834.0
+          },
+          {
+            "pid": 1401729,
+            "gpu_uuid": "GPU-598b1f5f-63ac-ddd4-fefb-da5feb190dfb",
+            "used_mib": 9978.0
+          },
+          {
+            "pid": 1466478,
+            "gpu_uuid": "GPU-fb86e773-a903-bbad-e729-6c56d4d5b9d5",
+            "used_mib": 4764.0
+          },
+          {
+            "pid": 1446363,
+            "gpu_uuid": "GPU-faca3a51-64af-3e99-84aa-fd4becdac372",
+            "used_mib": 24902.0
+          },
+          {
+            "pid": 1449979,
+            "gpu_uuid": "GPU-faca3a51-64af-3e99-84aa-fd4becdac372",
+            "used_mib": 13928.0
+          },
+          {
+            "pid": 1481784,
+            "gpu_uuid": "GPU-a78e4560-7557-16bc-018c-c174435a9bd9",
+            "used_mib": 3898.0
+          },
+          {
+            "pid": 1523604,
+            "gpu_uuid": "GPU-ee8f1cde-e8ea-3eeb-28cc-1b6e2accdaa7",
+            "used_mib": 15248.0
+          }
+        ]
+      },
+      "snapshot_after": {
+        "timestamp": "2026-12-19T09:14:19",
+        "gpus": [
+          {
+            "index": 0,
+            "util_pct": 99.0,
+            "mem_mib": 5918.0,
+            "uuid": "GPU-efe94a21-d21d-70df-bb0b-69caf5f3a159"
+          },
+          {
+            "index": 1,
+            "util_pct": 100.0,
+            "mem_mib": 31323.0,
+            "uuid": "GPU-72eb2c6a-2d17-0906-1847-6c84f75b591e"
+          },
+          {
+            "index": 2,
+            "util_pct": 95.0,
+            "mem_mib": 9988.0,
+            "uuid": "GPU-598b1f5f-63ac-ddd4-fefb-da5feb190dfb"
+          },
+          {
+            "index": 3,
+            "util_pct": 0.0,
+            "mem_mib": 1.0,
+            "uuid": "GPU-84eb7223-0d96-a1d8-d515-1c2b3f72e582"
+          },
+          {
+            "index": 4,
+            "util_pct": 60.0,
+            "mem_mib": 4776.0,
+            "uuid": "GPU-fb86e773-a903-bbad-e729-6c56d4d5b9d5"
+          },
+          {
+            "index": 5,
+            "util_pct": 100.0,
+            "mem_mib": 38845.0,
+            "uuid": "GPU-faca3a51-64af-3e99-84aa-fd4becdac372"
+          },
+          {
+            "index": 6,
+            "util_pct": 13.0,
+            "mem_mib": 3908.0,
+            "uuid": "GPU-a78e4560-7557-16bc-018c-c174435a9bd9"
+          },
+          {
+            "index": 7,
+            "util_pct": 0.0,
+            "mem_mib": 15258.0,
+            "uuid": "GPU-ee8f1cde-e8ea-3eeb-28cc-1b6e2accdaa7"
+          }
+        ],
+        "apps": [
+          {
+            "pid": 1487495,
+            "gpu_uuid": "GPU-efe94a21-d21d-70df-bb0b-69caf5f3a159",
+            "used_mib": 5906.0
+          },
+          {
+            "pid": 1400989,
+            "gpu_uuid": "GPU-72eb2c6a-2d17-0906-1847-6c84f75b591e",
+            "used_mib": 22462.0
+          },
+          {
+            "pid": 1401693,
+            "gpu_uuid": "GPU-72eb2c6a-2d17-0906-1847-6c84f75b591e",
+            "used_mib": 8834.0
+          },
+          {
+            "pid": 1401729,
+            "gpu_uuid": "GPU-598b1f5f-63ac-ddd4-fefb-da5feb190dfb",
+            "used_mib": 9978.0
+          },
+          {
+            "pid": 1466478,
+            "gpu_uuid": "GPU-fb86e773-a903-bbad-e729-6c56d4d5b9d5",
+            "used_mib": 4764.0
+          },
+          {
+            "pid": 1446363,
+            "gpu_uuid": "GPU-faca3a51-64af-3e99-84aa-fd4becdac372",
+            "used_mib": 24902.0
+          },
+          {
+            "pid": 1449979,
+            "gpu_uuid": "GPU-faca3a51-64af-3e99-84aa-fd4becdac372",
+            "used_mib": 13928.0
+          },
+          {
+            "pid": 1481784,
+            "gpu_uuid": "GPU-a78e4560-7557-16bc-018c-c174435a9bd9",
+            "used_mib": 3898.0
+          },
+          {
+            "pid": 1523604,
+            "gpu_uuid": "GPU-ee8f1cde-e8ea-3eeb-28cc-1b6e2accdaa7",
+            "used_mib": 15248.0
+          }
+        ]
+      }
+    },
+    {
+      "run_id": "G1b_optimization_20261219-0902_frozengraph",
+      "modality": "audio",
+      "P": 5,
+      "F": 16,
+      "mask": "random",
+      "block": 1,
+      "device": "cuda:0 (NVIDIA RTX A6000, physical GPU 6)",
+      "snapshot_before": {
+        "timestamp": "2026-12-19T09:14:20",
+        "gpus": [
+          {
+            "index": 0,
+            "util_pct": 99.0,
+            "mem_mib": 5918.0,
+            "uuid": "GPU-efe94a21-d21d-70df-bb0b-69caf5f3a159"
+          },
+          {
+            "index": 1,
+            "util_pct": 100.0,
+            "mem_mib": 31323.0,
+            "uuid": "GPU-72eb2c6a-2d17-0906-1847-6c84f75b591e"
+          },
+          {
+            "index": 2,
+            "util_pct": 0.0,
+            "mem_mib": 9988.0,
+            "uuid": "GPU-598b1f5f-63ac-ddd4-fefb-da5feb190dfb"
+          },
+          {
+            "index": 3,
+            "util_pct": 0.0,
+            "mem_mib": 1.0,
+            "uuid": "GPU-84eb7223-0d96-a1d8-d515-1c2b3f72e582"
+          },
+          {
+            "index": 4,
+            "util_pct": 58.0,
+            "mem_mib": 4776.0,
+            "uuid": "GPU-fb86e773-a903-bbad-e729-6c56d4d5b9d5"
+          },
+          {
+            "index": 5,
+            "util_pct": 100.0,
+            "mem_mib": 38845.0,
+            "uuid": "GPU-faca3a51-64af-3e99-84aa-fd4becdac372"
+          },
+          {
+            "index": 6,
+            "util_pct": 0.0,
+            "mem_mib": 3874.0,
+            "uuid": "GPU-a78e4560-7557-16bc-018c-c174435a9bd9"
+          },
+          {
+            "index": 7,
+            "util_pct": 0.0,
+            "mem_mib": 15258.0,
+            "uuid": "GPU-ee8f1cde-e8ea-3eeb-28cc-1b6e2accdaa7"
+          }
+        ],
+        "apps": [
+          {
+            "pid": 1487495,
+            "gpu_uuid": "GPU-efe94a21-d21d-70df-bb0b-69caf5f3a159",
+            "used_mib": 5906.0
+          },
+          {
+            "pid": 1400989,
+            "gpu_uuid": "GPU-72eb2c6a-2d17-0906-1847-6c84f75b591e",
+            "used_mib": 22462.0
+          },
+          {
+            "pid": 1401693,
+            "gpu_uuid": "GPU-72eb2c6a-2d17-0906-1847-6c84f75b591e",
+            "used_mib": 8834.0
+          },
+          {
+            "pid": 1401729,
+            "gpu_uuid": "GPU-598b1f5f-63ac-ddd4-fefb-da5feb190dfb",
+            "used_mib": 9978.0
+          },
+          {
+            "pid": 1466478,
+            "gpu_uuid": "GPU-fb86e773-a903-bbad-e729-6c56d4d5b9d5",
+            "used_mib": 4764.0
+          },
+          {
+            "pid": 1446363,
+            "gpu_uuid": "GPU-faca3a51-64af-3e99-84aa-fd4becdac372",
+            "used_mib": 24902.0
+          },
+          {
+            "pid": 1449979,
+            "gpu_uuid": "GPU-faca3a51-64af-3e99-84aa-fd4becdac372",
+            "used_mib": 13928.0
+          },
+          {
+            "pid": 1481784,
+            "gpu_uuid": "GPU-a78e4560-7557-16bc-018c-c174435a9bd9",
+            "used_mib": 3864.0
+          },
+          {
+            "pid": 1523604,
+            "gpu_uuid": "GPU-ee8f1cde-e8ea-3eeb-28cc-1b6e2accdaa7",
+            "used_mib": 15248.0
+          }
+        ]
+      },
+      "snapshot_after": {
+        "timestamp": "2026-12-19T09:15:19",
+        "gpus": [
+          {
+            "index": 0,
+            "util_pct": 97.0,
+            "mem_mib": 5918.0,
+            "uuid": "GPU-efe94a21-d21d-70df-bb0b-69caf5f3a159"
+          },
+          {
+            "index": 1,
+            "util_pct": 100.0,
+            "mem_mib": 31323.0,
+            "uuid": "GPU-72eb2c6a-2d17-0906-1847-6c84f75b591e"
+          },
+          {
+            "index": 2,
+            "util_pct": 0.0,
+            "mem_mib": 9988.0,
+            "uuid": "GPU-598b1f5f-63ac-ddd4-fefb-da5feb190dfb"
+          },
+          {
+            "index": 3,
+            "util_pct": 0.0,
+            "mem_mib": 1.0,
+            "uuid": "GPU-84eb7223-0d96-a1d8-d515-1c2b3f72e582"
+          },
+          {
+            "index": 4,
+            "util_pct": 67.0,
+            "mem_mib": 4776.0,
+            "uuid": "GPU-fb86e773-a903-bbad-e729-6c56d4d5b9d5"
+          },
+          {
+            "index": 5,
+            "util_pct": 100.0,
+            "mem_mib": 38845.0,
+            "uuid": "GPU-faca3a51-64af-3e99-84aa-fd4becdac372"
+          },
+          {
+            "index": 6,
+            "util_pct": 45.0,
+            "mem_mib": 3940.0,
+            "uuid": "GPU-a78e4560-7557-16bc-018c-c174435a9bd9"
+          },
+          {
+            "index": 7,
+            "util_pct": 0.0,
+            "mem_mib": 15258.0,
+            "uuid": "GPU-ee8f1cde-e8ea-3eeb-28cc-1b6e2accdaa7"
+          }
+        ],
+        "apps": [
+          {
+            "pid": 1487495,
+            "gpu_uuid": "GPU-efe94a21-d21d-70df-bb0b-69caf5f3a159",
+            "used_mib": 5906.0
+          },
+          {
+            "pid": 1400989,
+            "gpu_uuid": "GPU-72eb2c6a-2d17-0906-1847-6c84f75b591e",
+            "used_mib": 22462.0
+          },
+          {
+            "pid": 1401693,
+            "gpu_uuid": "GPU-72eb2c6a-2d17-0906-1847-6c84f75b591e",
+            "used_mib": 8834.0
+          },
+          {
+            "pid": 1401729,
+            "gpu_uuid": "GPU-598b1f5f-63ac-ddd4-fefb-da5feb190dfb",
+            "used_mib": 9978.0
+          },
+          {
+            "pid": 1466478,
+            "gpu_uuid": "GPU-fb86e773-a903-bbad-e729-6c56d4d5b9d5",
+            "used_mib": 4764.0
+          },
+          {
+            "pid": 1446363,
+            "gpu_uuid": "GPU-faca3a51-64af-3e99-84aa-fd4becdac372",
+            "used_mib": 24902.0
+          },
+          {
+            "pid": 1449979,
+            "gpu_uuid": "GPU-faca3a51-64af-3e99-84aa-fd4becdac372",
+            "used_mib": 13928.0
+          },
+          {
+            "pid": 1481784,
+            "gpu_uuid": "GPU-a78e4560-7557-16bc-018c-c174435a9bd9",
+            "used_mib": 3930.0
+          },
+          {
+            "pid": 1523604,
+            "gpu_uuid": "GPU-ee8f1cde-e8ea-3eeb-28cc-1b6e2accdaa7",
+            "used_mib": 15248.0
+          }
+        ]
+      }
+    },
+    {
+      "run_id": "G1b_optimization_20261219-0902_frozengraph",
+      "modality": "audio",
+      "P": 5,
+      "F": 16,
+      "mask": "random",
+      "block": 2,
+      "device": "cuda:0 (NVIDIA RTX A6000, physical GPU 6)",
+      "snapshot_before": {
+        "timestamp": "2026-12-19T09:15:19",
+        "gpus": [
+          {
+            "index": 0,
+            "util_pct": 99.0,
+            "mem_mib": 5918.0,
+            "uuid": "GPU-efe94a21-d21d-70df-bb0b-69caf5f3a159"
+          },
+          {
+            "index": 1,
+            "util_pct": 42.0,
+            "mem_mib": 31323.0,
+            "uuid": "GPU-72eb2c6a-2d17-0906-1847-6c84f75b591e"
+          },
+          {
+            "index": 2,
+            "util_pct": 100.0,
+            "mem_mib": 9988.0,
+            "uuid": "GPU-598b1f5f-63ac-ddd4-fefb-da5feb190dfb"
+          },
+          {
+            "index": 3,
+            "util_pct": 0.0,
+            "mem_mib": 1.0,
+            "uuid": "GPU-84eb7223-0d96-a1d8-d515-1c2b3f72e582"
+          },
+          {
+            "index": 4,
+            "util_pct": 65.0,
+            "mem_mib": 4776.0,
+            "uuid": "GPU-fb86e773-a903-bbad-e729-6c56d4d5b9d5"
+          },
+          {
+            "index": 5,
+            "util_pct": 100.0,
+            "mem_mib": 38845.0,
+            "uuid": "GPU-faca3a51-64af-3e99-84aa-fd4becdac372"
+          },
+          {
+            "index": 6,
+            "util_pct": 0.0,
+            "mem_mib": 3940.0,
+            "uuid": "GPU-a78e4560-7557-16bc-018c-c174435a9bd9"
+          },
+          {
+            "index": 7,
+            "util_pct": 0.0,
+            "mem_mib": 15258.0,
+            "uuid": "GPU-ee8f1cde-e8ea-3eeb-28cc-1b6e2accdaa7"
+          }
+        ],
+        "apps": [
+          {
+            "pid": 1487495,
+            "gpu_uuid": "GPU-efe94a21-d21d-70df-bb0b-69caf5f3a159",
+            "used_mib": 5906.0
+          },
+          {
+            "pid": 1400989,
+            "gpu_uuid": "GPU-72eb2c6a-2d17-0906-1847-6c84f75b591e",
+            "used_mib": 22462.0
+          },
+          {
+            "pid": 1401693,
+            "gpu_uuid": "GPU-72eb2c6a-2d17-0906-1847-6c84f75b591e",
+            "used_mib": 8834.0
+          },
+          {
+            "pid": 1401729,
+            "gpu_uuid": "GPU-598b1f5f-63ac-ddd4-fefb-da5feb190dfb",
+            "used_mib": 9978.0
+          },
+          {
+            "pid": 1466478,
+            "gpu_uuid": "GPU-fb86e773-a903-bbad-e729-6c56d4d5b9d5",
+            "used_mib": 4764.0
+          },
+          {
+            "pid": 1446363,
+            "gpu_uuid": "GPU-faca3a51-64af-3e99-84aa-fd4becdac372",
+            "used_mib": 24902.0
+          },
+          {
+            "pid": 1449979,
+            "gpu_uuid": "GPU-faca3a51-64af-3e99-84aa-fd4becdac372",
+            "used_mib": 13928.0
+          },
+          {
+            "pid": 1481784,
+            "gpu_uuid": "GPU-a78e4560-7557-16bc-018c-c174435a9bd9",
+            "used_mib": 3930.0
+          },
+          {
+            "pid": 1523604,
+            "gpu_uuid": "GPU-ee8f1cde-e8ea-3eeb-28cc-1b6e2accdaa7",
+            "used_mib": 15248.0
+          }
+        ]
+      },
+      "snapshot_after": {
+        "timestamp": "2026-12-19T09:16:18",
+        "gpus": [
+          {
+            "index": 0,
+            "util_pct": 100.0,
+            "mem_mib": 5918.0,
+            "uuid": "GPU-efe94a21-d21d-70df-bb0b-69caf5f3a159"
+          },
+          {
+            "index": 1,
+            "util_pct": 100.0,
+            "mem_mib": 31323.0,
+            "uuid": "GPU-72eb2c6a-2d17-0906-1847-6c84f75b591e"
+          },
+          {
+            "index": 2,
+            "util_pct": 0.0,
+            "mem_mib": 9988.0,
+            "uuid": "GPU-598b1f5f-63ac-ddd4-fefb-da5feb190dfb"
+          },
+          {
+            "index": 3,
+            "util_pct": 0.0,
+            "mem_mib": 1.0,
+            "uuid": "GPU-84eb7223-0d96-a1d8-d515-1c2b3f72e582"
+          },
+          {
+            "index": 4,
+            "util_pct": 60.0,
+            "mem_mib": 4776.0,
+            "uuid": "GPU-fb86e773-a903-bbad-e729-6c56d4d5b9d5"
+          },
+          {
+            "index": 5,
+            "util_pct": 100.0,
+            "mem_mib": 38785.0,
+            "uuid": "GPU-faca3a51-64af-3e99-84aa-fd4becdac372"
+          },
+          {
+            "index": 6,
+            "util_pct": 31.0,
+            "mem_mib": 3940.0,
+            "uuid": "GPU-a78e4560-7557-16bc-018c-c174435a9bd9"
+          },
+          {
+            "index": 7,
+            "util_pct": 0.0,
+            "mem_mib": 15258.0,
+            "uuid": "GPU-ee8f1cde-e8ea-3eeb-28cc-1b6e2accdaa7"
+          }
+        ],
+        "apps": [
+          {
+            "pid": 1487495,
+            "gpu_uuid": "GPU-efe94a21-d21d-70df-bb0b-69caf5f3a159",
+            "used_mib": 5906.0
+          },
+          {
+            "pid": 1400989,
+            "gpu_uuid": "GPU-72eb2c6a-2d17-0906-1847-6c84f75b591e",
+            "used_mib": 22462.0
+          },
+          {
+            "pid": 1401693,
+            "gpu_uuid": "GPU-72eb2c6a-2d17-0906-1847-6c84f75b591e",
+            "used_mib": 8834.0
+          },
+          {
+            "pid": 1401729,
+            "gpu_uuid": "GPU-598b1f5f-63ac-ddd4-fefb-da5feb190dfb",
+            "used_mib": 9978.0
+          },
+          {
+            "pid": 1466478,
+            "gpu_uuid": "GPU-fb86e773-a903-bbad-e729-6c56d4d5b9d5",
+            "used_mib": 4764.0
+          },
+          {
+            "pid": 1446363,
+            "gpu_uuid": "GPU-faca3a51-64af-3e99-84aa-fd4becdac372",
+            "used_mib": 24842.0
+          },
+          {
+            "pid": 1449979,
+            "gpu_uuid": "GPU-faca3a51-64af-3e99-84aa-fd4becdac372",
+            "used_mib": 13928.0
+          },
+          {
+            "pid": 1481784,
+            "gpu_uuid": "GPU-a78e4560-7557-16bc-018c-c174435a9bd9",
+            "used_mib": 3930.0
+          },
+          {
+            "pid": 1523604,
+            "gpu_uuid": "GPU-ee8f1cde-e8ea-3eeb-28cc-1b6e2accdaa7",
+            "used_mib": 15248.0
+          }
+        ]
+      }
+    },
+    {
+      "run_id": "G1b_optimization_20261219-0902_frozengraph",
+      "modality": "audio",
+      "P": 5,
+      "F": 16,
+      "mask": "random",
+      "block": 3,
+      "device": "cuda:0 (NVIDIA RTX A6000, physical GPU 6)",
+      "snapshot_before": {
+        "timestamp": "2026-12-19T09:16:19",
+        "gpus": [
+          {
+            "index": 0,
+            "util_pct": 99.0,
+            "mem_mib": 5918.0,
+            "uuid": "GPU-efe94a21-d21d-70df-bb0b-69caf5f3a159"
+          },
+          {
+            "index": 1,
+            "util_pct": 0.0,
+            "mem_mib": 31323.0,
+            "uuid": "GPU-72eb2c6a-2d17-0906-1847-6c84f75b591e"
+          },
+          {
+            "index": 2,
+            "util_pct": 0.0,
+            "mem_mib": 9988.0,
+            "uuid": "GPU-598b1f5f-63ac-ddd4-fefb-da5feb190dfb"
+          },
+          {
+            "index": 3,
+            "util_pct": 0.0,
+            "mem_mib": 1.0,
+            "uuid": "GPU-84eb7223-0d96-a1d8-d515-1c2b3f72e582"
+          },
+          {
+            "index": 4,
+            "util_pct": 68.0,
+            "mem_mib": 4776.0,
+            "uuid": "GPU-fb86e773-a903-bbad-e729-6c56d4d5b9d5"
+          },
+          {
+            "index": 5,
+            "util_pct": 100.0,
+            "mem_mib": 38785.0,
+            "uuid": "GPU-faca3a51-64af-3e99-84aa-fd4becdac372"
+          },
+          {
+            "index": 6,
+            "util_pct": 0.0,
+            "mem_mib": 3940.0,
+            "uuid": "GPU-a78e4560-7557-16bc-018c-c174435a9bd9"
+          },
+          {
+            "index": 7,
+            "util_pct": 0.0,
+            "mem_mib": 15258.0,
+            "uuid": "GPU-ee8f1cde-e8ea-3eeb-28cc-1b6e2accdaa7"
+          }
+        ],
+        "apps": [
+          {
+            "pid": 1487495,
+            "gpu_uuid": "GPU-efe94a21-d21d-70df-bb0b-69caf5f3a159",
+            "used_mib": 5906.0
+          },
+          {
+            "pid": 1400989,
+            "gpu_uuid": "GPU-72eb2c6a-2d17-0906-1847-6c84f75b591e",
+            "used_mib": 22462.0
+          },
+          {
+            "pid": 1401693,
+            "gpu_uuid": "GPU-72eb2c6a-2d17-0906-1847-6c84f75b591e",
+            "used_mib": 8834.0
+          },
+          {
+            "pid": 1401729,
+            "gpu_uuid": "GPU-598b1f5f-63ac-ddd4-fefb-da5feb190dfb",
+            "used_mib": 9978.0
+          },
+          {
+            "pid": 1466478,
+            "gpu_uuid": "GPU-fb86e773-a903-bbad-e729-6c56d4d5b9d5",
+            "used_mib": 4764.0
+          },
+          {
+            "pid": 1446363,
+            "gpu_uuid": "GPU-faca3a51-64af-3e99-84aa-fd4becdac372",
+            "used_mib": 24842.0
+          },
+          {
+            "pid": 1449979,
+            "gpu_uuid": "GPU-faca3a51-64af-3e99-84aa-fd4becdac372",
+            "used_mib": 13928.0
+          },
+          {
+            "pid": 1481784,
+            "gpu_uuid": "GPU-a78e4560-7557-16bc-018c-c174435a9bd9",
+            "used_mib": 3930.0
+          },
+          {
+            "pid": 1523604,
+            "gpu_uuid": "GPU-ee8f1cde-e8ea-3eeb-28cc-1b6e2accdaa7",
+            "used_mib": 15248.0
+          }
+        ]
+      },
+      "snapshot_after": {
+        "timestamp": "2026-12-19T09:17:17",
+        "gpus": [
+          {
+            "index": 0,
+            "util_pct": 99.0,
+            "mem_mib": 5918.0,
+            "uuid": "GPU-efe94a21-d21d-70df-bb0b-69caf5f3a159"
+          },
+          {
+            "index": 1,
+            "util_pct": 100.0,
+            "mem_mib": 31323.0,
+            "uuid": "GPU-72eb2c6a-2d17-0906-1847-6c84f75b591e"
+          },
+          {
+            "index": 2,
+            "util_pct": 0.0,
+            "mem_mib": 9988.0,
+            "uuid": "GPU-598b1f5f-63ac-ddd4-fefb-da5feb190dfb"
+          },
+          {
+            "index": 3,
+            "util_pct": 0.0,
+            "mem_mib": 1.0,
+            "uuid": "GPU-84eb7223-0d96-a1d8-d515-1c2b3f72e582"
+          },
+          {
+            "index": 4,
+            "util_pct": 68.0,
+            "mem_mib": 4776.0,
+            "uuid": "GPU-fb86e773-a903-bbad-e729-6c56d4d5b9d5"
+          },
+          {
+            "index": 5,
+            "util_pct": 100.0,
+            "mem_mib": 38945.0,
+            "uuid": "GPU-faca3a51-64af-3e99-84aa-fd4becdac372"
+          },
+          {
+            "index": 6,
+            "util_pct": 0.0,
+            "mem_mib": 3940.0,
+            "uuid": "GPU-a78e4560-7557-16bc-018c-c174435a9bd9"
+          },
+          {
+            "index": 7,
+            "util_pct": 0.0,
+            "mem_mib": 15258.0,
+            "uuid": "GPU-ee8f1cde-e8ea-3eeb-28cc-1b6e2accdaa7"
+          }
+        ],
+        "apps": [
+          {
+            "pid": 1487495,
+            "gpu_uuid": "GPU-efe94a21-d21d-70df-bb0b-69caf5f3a159",
+            "used_mib": 5906.0
+          },
+          {
+            "pid": 1400989,
+            "gpu_uuid": "GPU-72eb2c6a-2d17-0906-1847-6c84f75b591e",
+            "used_mib": 22462.0
+          },
+          {
+            "pid": 1401693,
+            "gpu_uuid": "GPU-72eb2c6a-2d17-0906-1847-6c84f75b591e",
+            "used_mib": 8834.0
+          },
+          {
+            "pid": 1401729,
+            "gpu_uuid": "GPU-598b1f5f-63ac-ddd4-fefb-da5feb190dfb",
+            "used_mib": 9978.0
+          },
+          {
+            "pid": 1466478,
+            "gpu_uuid": "GPU-fb86e773-a903-bbad-e729-6c56d4d5b9d5",
+            "used_mib": 4764.0
+          },
+          {
+            "pid": 1446363,
+            "gpu_uuid": "GPU-faca3a51-64af-3e99-84aa-fd4becdac372",
+            "used_mib": 25002.0
+          },
+          {
+            "pid": 1449979,
+            "gpu_uuid": "GPU-faca3a51-64af-3e99-84aa-fd4becdac372",
+            "used_mib": 13928.0
+          },
+          {
+            "pid": 1481784,
+            "gpu_uuid": "GPU-a78e4560-7557-16bc-018c-c174435a9bd9",
+            "used_mib": 3930.0
+          },
+          {
+            "pid": 1523604,
+            "gpu_uuid": "GPU-ee8f1cde-e8ea-3eeb-28cc-1b6e2accdaa7",
+            "used_mib": 15248.0
+          }
+        ]
+      }
+    },
+    {
+      "run_id": "G1b_optimization_20261219-0902_frozengraph",
+      "modality": "audio",
+      "P": 5,
+      "F": 16,
+      "mask": "random",
+      "block": 4,
+      "device": "cuda:0 (NVIDIA RTX A6000, physical GPU 6)",
+      "snapshot_before": {
+        "timestamp": "2026-12-19T09:17:18",
+        "gpus": [
+          {
+            "index": 0,
+            "util_pct": 99.0,
+            "mem_mib": 5918.0,
+            "uuid": "GPU-efe94a21-d21d-70df-bb0b-69caf5f3a159"
+          },
+          {
+            "index": 1,
+            "util_pct": 100.0,
+            "mem_mib": 31323.0,
+            "uuid": "GPU-72eb2c6a-2d17-0906-1847-6c84f75b591e"
+          },
+          {
+            "index": 2,
+            "util_pct": 0.0,
+            "mem_mib": 9988.0,
+            "uuid": "GPU-598b1f5f-63ac-ddd4-fefb-da5feb190dfb"
+          },
+          {
+            "index": 3,
+            "util_pct": 0.0,
+            "mem_mib": 1.0,
+            "uuid": "GPU-84eb7223-0d96-a1d8-d515-1c2b3f72e582"
+          },
+          {
+            "index": 4,
+            "util_pct": 63.0,
+            "mem_mib": 4776.0,
+            "uuid": "GPU-fb86e773-a903-bbad-e729-6c56d4d5b9d5"
+          },
+          {
+            "index": 5,
+            "util_pct": 100.0,
+            "mem_mib": 38945.0,
+            "uuid": "GPU-faca3a51-64af-3e99-84aa-fd4becdac372"
+          },
+          {
+            "index": 6,
+            "util_pct": 0.0,
+            "mem_mib": 3940.0,
+            "uuid": "GPU-a78e4560-7557-16bc-018c-c174435a9bd9"
+          },
+          {
+            "index": 7,
+            "util_pct": 0.0,
+            "mem_mib": 15258.0,
+            "uuid": "GPU-ee8f1cde-e8ea-3eeb-28cc-1b6e2accdaa7"
+          }
+        ],
+        "apps": [
+          {
+            "pid": 1487495,
+            "gpu_uuid": "GPU-efe94a21-d21d-70df-bb0b-69caf5f3a159",
+            "used_mib": 5906.0
+          },
+          {
+            "pid": 1400989,
+            "gpu_uuid": "GPU-72eb2c6a-2d17-0906-1847-6c84f75b591e",
+            "used_mib": 22462.0
+          },
+          {
+            "pid": 1401693,
+            "gpu_uuid": "GPU-72eb2c6a-2d17-0906-1847-6c84f75b591e",
+            "used_mib": 8834.0
+          },
+          {
+            "pid": 1401729,
+            "gpu_uuid": "GPU-598b1f5f-63ac-ddd4-fefb-da5feb190dfb",
+            "used_mib": 9978.0
+          },
+          {
+            "pid": 1466478,
+            "gpu_uuid": "GPU-fb86e773-a903-bbad-e729-6c56d4d5b9d5",
+            "used_mib": 4764.0
+          },
+          {
+            "pid": 1446363,
+            "gpu_uuid": "GPU-faca3a51-64af-3e99-84aa-fd4becdac372",
+            "used_mib": 25002.0
+          },
+          {
+            "pid": 1449979,
+            "gpu_uuid": "GPU-faca3a51-64af-3e99-84aa-fd4becdac372",
+            "used_mib": 13928.0
+          },
+          {
+            "pid": 1481784,
+            "gpu_uuid": "GPU-a78e4560-7557-16bc-018c-c174435a9bd9",
+            "used_mib": 3930.0
+          },
+          {
+            "pid": 1523604,
+            "gpu_uuid": "GPU-ee8f1cde-e8ea-3eeb-28cc-1b6e2accdaa7",
+            "used_mib": 15248.0
+          }
+        ]
+      },
+      "snapshot_after": {
+        "timestamp": "2026-12-19T09:18:16",
+        "gpus": [
+          {
+            "index": 0,
+            "util_pct": 98.0,
+            "mem_mib": 5918.0,
+            "uuid": "GPU-efe94a21-d21d-70df-bb0b-69caf5f3a159"
+          },
+          {
+            "index": 1,
+            "util_pct": 96.0,
+            "mem_mib": 31323.0,
+            "uuid": "GPU-72eb2c6a-2d17-0906-1847-6c84f75b591e"
+          },
+          {
+            "index": 2,
+            "util_pct": 0.0,
+            "mem_mib": 9988.0,
+            "uuid": "GPU-598b1f5f-63ac-ddd4-fefb-da5feb190dfb"
+          },
+          {
+            "index": 3,
+            "util_pct": 0.0,
+            "mem_mib": 1.0,
+            "uuid": "GPU-84eb7223-0d96-a1d8-d515-1c2b3f72e582"
+          },
+          {
+            "index": 4,
+            "util_pct": 60.0,
+            "mem_mib": 4776.0,
+            "uuid": "GPU-fb86e773-a903-bbad-e729-6c56d4d5b9d5"
+          },
+          {
+            "index": 5,
+            "util_pct": 100.0,
+            "mem_mib": 38945.0,
+            "uuid": "GPU-faca3a51-64af-3e99-84aa-fd4becdac372"
+          },
+          {
+            "index": 6,
+            "util_pct": 0.0,
+            "mem_mib": 3940.0,
+            "uuid": "GPU-a78e4560-7557-16bc-018c-c174435a9bd9"
+          },
+          {
+            "index": 7,
+            "util_pct": 0.0,
+            "mem_mib": 15258.0,
+            "uuid": "GPU-ee8f1cde-e8ea-3eeb-28cc-1b6e2accdaa7"
+          }
+        ],
+        "apps": [
+          {
+            "pid": 1487495,
+            "gpu_uuid": "GPU-efe94a21-d21d-70df-bb0b-69caf5f3a159",
+            "used_mib": 5906.0
+          },
+          {
+            "pid": 1400989,
+            "gpu_uuid": "GPU-72eb2c6a-2d17-0906-1847-6c84f75b591e",
+            "used_mib": 22462.0
+          },
+          {
+            "pid": 1401693,
+            "gpu_uuid": "GPU-72eb2c6a-2d17-0906-1847-6c84f75b591e",
+            "used_mib": 8834.0
+          },
+          {
+            "pid": 1401729,
+            "gpu_uuid": "GPU-598b1f5f-63ac-ddd4-fefb-da5feb190dfb",
+            "used_mib": 9978.0
+          },
+          {
+            "pid": 1466478,
+            "gpu_uuid": "GPU-fb86e773-a903-bbad-e729-6c56d4d5b9d5",
+            "used_mib": 4764.0
+          },
+          {
+            "pid": 1446363,
+            "gpu_uuid": "GPU-faca3a51-64af-3e99-84aa-fd4becdac372",
+            "used_mib": 25002.0
+          },
+          {
+            "pid": 1449979,
+            "gpu_uuid": "GPU-faca3a51-64af-3e99-84aa-fd4becdac372",
+            "used_mib": 13928.0
+          },
+          {
+            "pid": 1481784,
+            "gpu_uuid": "GPU-a78e4560-7557-16bc-018c-c174435a9bd9",
+            "used_mib": 3930.0
+          },
+          {
+            "pid": 1523604,
+            "gpu_uuid": "GPU-ee8f1cde-e8ea-3eeb-28cc-1b6e2accdaa7",
+            "used_mib": 15248.0
+          }
+        ]
+      }
+    },
+    {
+      "run_id": "G1b_optimization_20261219-0902_frozengraph",
+      "modality": "audio",
+      "P": 5,
+      "F": 16,
+      "mask": "random",
+      "block": 5,
+      "device": "cuda:0 (NVIDIA RTX A6000, physical GPU 6)",
+      "snapshot_before": {
+        "timestamp": "2026-12-19T09:18:17",
+        "gpus": [
+          {
+            "index": 0,
+            "util_pct": 99.0,
+            "mem_mib": 5918.0,
+            "uuid": "GPU-efe94a21-d21d-70df-bb0b-69caf5f3a159"
+          },
+          {
+            "index": 1,
+            "util_pct": 100.0,
+            "mem_mib": 31323.0,
+            "uuid": "GPU-72eb2c6a-2d17-0906-1847-6c84f75b591e"
+          },
+          {
+            "index": 2,
+            "util_pct": 0.0,
+            "mem_mib": 9988.0,
+            "uuid": "GPU-598b1f5f-63ac-ddd4-fefb-da5feb190dfb"
+          },
+          {
+            "index": 3,
+            "util_pct": 0.0,
+            "mem_mib": 1.0,
+            "uuid": "GPU-84eb7223-0d96-a1d8-d515-1c2b3f72e582"
+          },
+          {
+            "index": 4,
+            "util_pct": 62.0,
+            "mem_mib": 4776.0,
+            "uuid": "GPU-fb86e773-a903-bbad-e729-6c56d4d5b9d5"
+          },
+          {
+            "index": 5,
+            "util_pct": 100.0,
+            "mem_mib": 38945.0,
+            "uuid": "GPU-faca3a51-64af-3e99-84aa-fd4becdac372"
+          },
+          {
+            "index": 6,
+            "util_pct": 0.0,
+            "mem_mib": 3940.0,
+            "uuid": "GPU-a78e4560-7557-16bc-018c-c174435a9bd9"
+          },
+          {
+            "index": 7,
+            "util_pct": 0.0,
+            "mem_mib": 15258.0,
+            "uuid": "GPU-ee8f1cde-e8ea-3eeb-28cc-1b6e2accdaa7"
+          }
+        ],
+        "apps": [
+          {
+            "pid": 1487495,
+            "gpu_uuid": "GPU-efe94a21-d21d-70df-bb0b-69caf5f3a159",
+            "used_mib": 5906.0
+          },
+          {
+            "pid": 1400989,
+            "gpu_uuid": "GPU-72eb2c6a-2d17-0906-1847-6c84f75b591e",
+            "used_mib": 22462.0
+          },
+          {
+            "pid": 1401693,
+            "gpu_uuid": "GPU-72eb2c6a-2d17-0906-1847-6c84f75b591e",
+            "used_mib": 8834.0
+          },
+          {
+            "pid": 1401729,
+            "gpu_uuid": "GPU-598b1f5f-63ac-ddd4-fefb-da5feb190dfb",
+            "used_mib": 9978.0
+          },
+          {
+            "pid": 1466478,
+            "gpu_uuid": "GPU-fb86e773-a903-bbad-e729-6c56d4d5b9d5",
+            "used_mib": 4764.0
+          },
+          {
+            "pid": 1446363,
+            "gpu_uuid": "GPU-faca3a51-64af-3e99-84aa-fd4becdac372",
+            "used_mib": 25002.0
+          },
+          {
+            "pid": 1449979,
+            "gpu_uuid": "GPU-faca3a51-64af-3e99-84aa-fd4becdac372",
+            "used_mib": 13928.0
+          },
+          {
+            "pid": 1481784,
+            "gpu_uuid": "GPU-a78e4560-7557-16bc-018c-c174435a9bd9",
+            "used_mib": 3930.0
+          },
+          {
+            "pid": 1523604,
+            "gpu_uuid": "GPU-ee8f1cde-e8ea-3eeb-28cc-1b6e2accdaa7",
+            "used_mib": 15248.0
+          }
+        ]
+      },
+      "snapshot_after": {
+        "timestamp": "2026-12-19T09:19:16",
+        "gpus": [
+          {
+            "index": 0,
+            "util_pct": 99.0,
+            "mem_mib": 5918.0,
+            "uuid": "GPU-efe94a21-d21d-70df-bb0b-69caf5f3a159"
+          },
+          {
+            "index": 1,
+            "util_pct": 53.0,
+            "mem_mib": 31323.0,
+            "uuid": "GPU-72eb2c6a-2d17-0906-1847-6c84f75b591e"
+          },
+          {
+            "index": 2,
+            "util_pct": 0.0,
+            "mem_mib": 9988.0,
+            "uuid": "GPU-598b1f5f-63ac-ddd4-fefb-da5feb190dfb"
+          },
+          {
+            "index": 3,
+            "util_pct": 0.0,
+            "mem_mib": 1.0,
+            "uuid": "GPU-84eb7223-0d96-a1d8-d515-1c2b3f72e582"
+          },
+          {
+            "index": 4,
+            "util_pct": 64.0,
+            "mem_mib": 4776.0,
+            "uuid": "GPU-fb86e773-a903-bbad-e729-6c56d4d5b9d5"
+          },
+          {
+            "index": 5,
+            "util_pct": 100.0,
+            "mem_mib": 38945.0,
+            "uuid": "GPU-faca3a51-64af-3e99-84aa-fd4becdac372"
+          },
+          {
+            "index": 6,
+            "util_pct": 44.0,
+            "mem_mib": 3940.0,
+            "uuid": "GPU-a78e4560-7557-16bc-018c-c174435a9bd9"
+          },
+          {
+            "index": 7,
+            "util_pct": 0.0,
+            "mem_mib": 15258.0,
+            "uuid": "GPU-ee8f1cde-e8ea-3eeb-28cc-1b6e2accdaa7"
+          }
+        ],
+        "apps": [
+          {
+            "pid": 1487495,
+            "gpu_uuid": "GPU-efe94a21-d21d-70df-bb0b-69caf5f3a159",
+            "used_mib": 5906.0
+          },
+          {
+            "pid": 1400989,
+            "gpu_uuid": "GPU-72eb2c6a-2d17-0906-1847-6c84f75b591e",
+            "used_mib": 22462.0
+          },
+          {
+            "pid": 1401693,
+            "gpu_uuid": "GPU-72eb2c6a-2d17-0906-1847-6c84f75b591e",
+            "used_mib": 8834.0
+          },
+          {
+            "pid": 1401729,
+            "gpu_uuid": "GPU-598b1f5f-63ac-ddd4-fefb-da5feb190dfb",
+            "used_mib": 9978.0
+          },
+          {
+            "pid": 1466478,
+            "gpu_uuid": "GPU-fb86e773-a903-bbad-e729-6c56d4d5b9d5",
+            "used_mib": 4764.0
+          },
+          {
+            "pid": 1446363,
+            "gpu_uuid": "GPU-faca3a51-64af-3e99-84aa-fd4becdac372",
+            "used_mib": 25002.0
+          },
+          {
+            "pid": 1449979,
+            "gpu_uuid": "GPU-faca3a51-64af-3e99-84aa-fd4becdac372",
+            "used_mib": 13928.0
+          },
+          {
+            "pid": 1481784,
+            "gpu_uuid": "GPU-a78e4560-7557-16bc-018c-c174435a9bd9",
+            "used_mib": 3930.0
+          },
+          {
+            "pid": 1523604,
+            "gpu_uuid": "GPU-ee8f1cde-e8ea-3eeb-28cc-1b6e2accdaa7",
+            "used_mib": 15248.0
+          }
+        ]
+      }
+    },
+    {
+      "run_id": "G1b_optimization_20261219-0902_frozengraph",
+      "modality": "audio",
+      "P": 5,
+      "F": 16,
+      "mask": "clustered",
+      "block": 1,
+      "device": "cuda:0 (NVIDIA RTX A6000, physical GPU 6)",
+      "snapshot_before": {
+        "timestamp": "2026-12-19T09:19:17",
+        "gpus": [
+          {
+            "index": 0,
+            "util_pct": 98.0,
+            "mem_mib": 5918.0,
+            "uuid": "GPU-efe94a21-d21d-70df-bb0b-69caf5f3a159"
+          },
+          {
+            "index": 1,
+            "util_pct": 99.0,
+            "mem_mib": 31323.0,
+            "uuid": "GPU-72eb2c6a-2d17-0906-1847-6c84f75b591e"
+          },
+          {
+            "index": 2,
+            "util_pct": 100.0,
+            "mem_mib": 9988.0,
+            "uuid": "GPU-598b1f5f-63ac-ddd4-fefb-da5feb190dfb"
+          },
+          {
+            "index": 3,
+            "util_pct": 0.0,
+            "mem_mib": 1.0,
+            "uuid": "GPU-84eb7223-0d96-a1d8-d515-1c2b3f72e582"
+          },
+          {
+            "index": 4,
+            "util_pct": 68.0,
+            "mem_mib": 4776.0,
+            "uuid": "GPU-fb86e773-a903-bbad-e729-6c56d4d5b9d5"
+          },
+          {
+            "index": 5,
+            "util_pct": 100.0,
+            "mem_mib": 38945.0,
+            "uuid": "GPU-faca3a51-64af-3e99-84aa-fd4becdac372"
+          },
+          {
+            "index": 6,
+            "util_pct": 0.0,
+            "mem_mib": 3906.0,
+            "uuid": "GPU-a78e4560-7557-16bc-018c-c174435a9bd9"
+          },
+          {
+            "index": 7,
+            "util_pct": 0.0,
+            "mem_mib": 15258.0,
+            "uuid": "GPU-ee8f1cde-e8ea-3eeb-28cc-1b6e2accdaa7"
+          }
+        ],
+        "apps": [
+          {
+            "pid": 1487495,
+            "gpu_uuid": "GPU-efe94a21-d21d-70df-bb0b-69caf5f3a159",
+            "used_mib": 5906.0
+          },
+          {
+            "pid": 1400989,
+            "gpu_uuid": "GPU-72eb2c6a-2d17-0906-1847-6c84f75b591e",
+            "used_mib": 22462.0
+          },
+          {
+            "pid": 1401693,
+            "gpu_uuid": "GPU-72eb2c6a-2d17-0906-1847-6c84f75b591e",
+            "used_mib": 8834.0
+          },
+          {
+            "pid": 1401729,
+            "gpu_uuid": "GPU-598b1f5f-63ac-ddd4-fefb-da5feb190dfb",
+            "used_mib": 9978.0
+          },
+          {
+            "pid": 1466478,
+            "gpu_uuid": "GPU-fb86e773-a903-bbad-e729-6c56d4d5b9d5",
+            "used_mib": 4764.0
+          },
+          {
+            "pid": 1446363,
+            "gpu_uuid": "GPU-faca3a51-64af-3e99-84aa-fd4becdac372",
+            "used_mib": 25002.0
+          },
+          {
+            "pid": 1449979,
+            "gpu_uuid": "GPU-faca3a51-64af-3e99-84aa-fd4becdac372",
+            "used_mib": 13928.0
+          },
+          {
+            "pid": 1481784,
+            "gpu_uuid": "GPU-a78e4560-7557-16bc-018c-c174435a9bd9",
+            "used_mib": 3896.0
+          },
+          {
+            "pid": 1523604,
+            "gpu_uuid": "GPU-ee8f1cde-e8ea-3eeb-28cc-1b6e2accdaa7",
+            "used_mib": 15248.0
+          }
+        ]
+      },
+      "snapshot_after": {
+        "timestamp": "2026-12-19T09:20:16",
+        "gpus": [
+          {
+            "index": 0,
+            "util_pct": 99.0,
+            "mem_mib": 5918.0,
+            "uuid": "GPU-efe94a21-d21d-70df-bb0b-69caf5f3a159"
+          },
+          {
+            "index": 1,
+            "util_pct": 100.0,
+            "mem_mib": 31323.0,
+            "uuid": "GPU-72eb2c6a-2d17-0906-1847-6c84f75b591e"
+          },
+          {
+            "index": 2,
+            "util_pct": 0.0,
+            "mem_mib": 9988.0,
+            "uuid": "GPU-598b1f5f-63ac-ddd4-fefb-da5feb190dfb"
+          },
+          {
+            "index": 3,
+            "util_pct": 0.0,
+            "mem_mib": 1.0,
+            "uuid": "GPU-84eb7223-0d96-a1d8-d515-1c2b3f72e582"
+          },
+          {
+            "index": 4,
+            "util_pct": 67.0,
+            "mem_mib": 4776.0,
+            "uuid": "GPU-fb86e773-a903-bbad-e729-6c56d4d5b9d5"
+          },
+          {
+            "index": 5,
+            "util_pct": 100.0,
+            "mem_mib": 38945.0,
+            "uuid": "GPU-faca3a51-64af-3e99-84aa-fd4becdac372"
+          },
+          {
+            "index": 6,
+            "util_pct": 29.0,
+            "mem_mib": 3972.0,
+            "uuid": "GPU-a78e4560-7557-16bc-018c-c174435a9bd9"
+          },
+          {
+            "index": 7,
+            "util_pct": 0.0,
+            "mem_mib": 15258.0,
+            "uuid": "GPU-ee8f1cde-e8ea-3eeb-28cc-1b6e2accdaa7"
+          }
+        ],
+        "apps": [
+          {
+            "pid": 1487495,
+            "gpu_uuid": "GPU-efe94a21-d21d-70df-bb0b-69caf5f3a159",
+            "used_mib": 5906.0
+          },
+          {
+            "pid": 1400989,
+            "gpu_uuid": "GPU-72eb2c6a-2d17-0906-1847-6c84f75b591e",
+            "used_mib": 22462.0
+          },
+          {
+            "pid": 1401693,
+            "gpu_uuid": "GPU-72eb2c6a-2d17-0906-1847-6c84f75b591e",
+            "used_mib": 8834.0
+          },
+          {
+            "pid": 1401729,
+            "gpu_uuid": "GPU-598b1f5f-63ac-ddd4-fefb-da5feb190dfb",
+            "used_mib": 9978.0
+          },
+          {
+            "pid": 1466478,
+            "gpu_uuid": "GPU-fb86e773-a903-bbad-e729-6c56d4d5b9d5",
+            "used_mib": 4764.0
+          },
+          {
+            "pid": 1446363,
+            "gpu_uuid": "GPU-faca3a51-64af-3e99-84aa-fd4becdac372",
+            "used_mib": 25002.0
+          },
+          {
+            "pid": 1449979,
+            "gpu_uuid": "GPU-faca3a51-64af-3e99-84aa-fd4becdac372",
+            "used_mib": 13928.0
+          },
+          {
+            "pid": 1481784,
+            "gpu_uuid": "GPU-a78e4560-7557-16bc-018c-c174435a9bd9",
+            "used_mib": 3962.0
+          },
+          {
+            "pid": 1523604,
+            "gpu_uuid": "GPU-ee8f1cde-e8ea-3eeb-28cc-1b6e2accdaa7",
+            "used_mib": 15248.0
+          }
+        ]
+      }
+    },
+    {
+      "run_id": "G1b_optimization_20261219-0902_frozengraph",
+      "modality": "audio",
+      "P": 5,
+      "F": 16,
+      "mask": "clustered",
+      "block": 2,
+      "device": "cuda:0 (NVIDIA RTX A6000, physical GPU 6)",
+      "snapshot_before": {
+        "timestamp": "2026-12-19T09:20:17",
+        "gpus": [
+          {
+            "index": 0,
+            "util_pct": 99.0,
+            "mem_mib": 5918.0,
+            "uuid": "GPU-efe94a21-d21d-70df-bb0b-69caf5f3a159"
+          },
+          {
+            "index": 1,
+            "util_pct": 100.0,
+            "mem_mib": 31323.0,
+            "uuid": "GPU-72eb2c6a-2d17-0906-1847-6c84f75b591e"
+          },
+          {
+            "index": 2,
+            "util_pct": 0.0,
+            "mem_mib": 9988.0,
+            "uuid": "GPU-598b1f5f-63ac-ddd4-fefb-da5feb190dfb"
+          },
+          {
+            "index": 3,
+            "util_pct": 0.0,
+            "mem_mib": 1.0,
+            "uuid": "GPU-84eb7223-0d96-a1d8-d515-1c2b3f72e582"
+          },
+          {
+            "index": 4,
+            "util_pct": 61.0,
+            "mem_mib": 4776.0,
+            "uuid": "GPU-fb86e773-a903-bbad-e729-6c56d4d5b9d5"
+          },
+          {
+            "index": 5,
+            "util_pct": 100.0,
+            "mem_mib": 38945.0,
+            "uuid": "GPU-faca3a51-64af-3e99-84aa-fd4becdac372"
+          },
+          {
+            "index": 6,
+            "util_pct": 0.0,
+            "mem_mib": 3972.0,
+            "uuid": "GPU-a78e4560-7557-16bc-018c-c174435a9bd9"
+          },
+          {
+            "index": 7,
+            "util_pct": 0.0,
+            "mem_mib": 15258.0,
+            "uuid": "GPU-ee8f1cde-e8ea-3eeb-28cc-1b6e2accdaa7"
+          }
+        ],
+        "apps": [
+          {
+            "pid": 1487495,
+            "gpu_uuid": "GPU-efe94a21-d21d-70df-bb0b-69caf5f3a159",
+            "used_mib": 5906.0
+          },
+          {
+            "pid": 1400989,
+            "gpu_uuid": "GPU-72eb2c6a-2d17-0906-1847-6c84f75b591e",
+            "used_mib": 22462.0
+          },
+          {
+            "pid": 1401693,
+            "gpu_uuid": "GPU-72eb2c6a-2d17-0906-1847-6c84f75b591e",
+            "used_mib": 8834.0
+          },
+          {
+            "pid": 1401729,
+            "gpu_uuid": "GPU-598b1f5f-63ac-ddd4-fefb-da5feb190dfb",
+            "used_mib": 9978.0
+          },
+          {
+            "pid": 1466478,
+            "gpu_uuid": "GPU-fb86e773-a903-bbad-e729-6c56d4d5b9d5",
+            "used_mib": 4764.0
+          },
+          {
+            "pid": 1446363,
+            "gpu_uuid": "GPU-faca3a51-64af-3e99-84aa-fd4becdac372",
+            "used_mib": 25002.0
+          },
+          {
+            "pid": 1449979,
+            "gpu_uuid": "GPU-faca3a51-64af-3e99-84aa-fd4becdac372",
+            "used_mib": 13928.0
+          },
+          {
+            "pid": 1481784,
+            "gpu_uuid": "GPU-a78e4560-7557-16bc-018c-c174435a9bd9",
+            "used_mib": 3962.0
+          },
+          {
+            "pid": 1523604,
+            "gpu_uuid": "GPU-ee8f1cde-e8ea-3eeb-28cc-1b6e2accdaa7",
+            "used_mib": 15248.0
+          }
+        ]
+      },
+      "snapshot_after": {
+        "timestamp": "2026-12-19T09:21:15",
+        "gpus": [
+          {
+            "index": 0,
+            "util_pct": 99.0,
+            "mem_mib": 5918.0,
+            "uuid": "GPU-efe94a21-d21d-70df-bb0b-69caf5f3a159"
+          },
+          {
+            "index": 1,
+            "util_pct": 100.0,
+            "mem_mib": 31323.0,
+            "uuid": "GPU-72eb2c6a-2d17-0906-1847-6c84f75b591e"
+          },
+          {
+            "index": 2,
+            "util_pct": 0.0,
+            "mem_mib": 9988.0,
+            "uuid": "GPU-598b1f5f-63ac-ddd4-fefb-da5feb190dfb"
+          },
+          {
+            "index": 3,
+            "util_pct": 0.0,
+            "mem_mib": 1.0,
+            "uuid": "GPU-84eb7223-0d96-a1d8-d515-1c2b3f72e582"
+          },
+          {
+            "index": 4,
+            "util_pct": 66.0,
+            "mem_mib": 4776.0,
+            "uuid": "GPU-fb86e773-a903-bbad-e729-6c56d4d5b9d5"
+          },
+          {
+            "index": 5,
+            "util_pct": 100.0,
+            "mem_mib": 38945.0,
+            "uuid": "GPU-faca3a51-64af-3e99-84aa-fd4becdac372"
+          },
+          {
+            "index": 6,
+            "util_pct": 40.0,
+            "mem_mib": 3972.0,
+            "uuid": "GPU-a78e4560-7557-16bc-018c-c174435a9bd9"
+          },
+          {
+            "index": 7,
+            "util_pct": 0.0,
+            "mem_mib": 15258.0,
+            "uuid": "GPU-ee8f1cde-e8ea-3eeb-28cc-1b6e2accdaa7"
+          }
+        ],
+        "apps": [
+          {
+            "pid": 1487495,
+            "gpu_uuid": "GPU-efe94a21-d21d-70df-bb0b-69caf5f3a159",
+            "used_mib": 5906.0
+          },
+          {
+            "pid": 1400989,
+            "gpu_uuid": "GPU-72eb2c6a-2d17-0906-1847-6c84f75b591e",
+            "used_mib": 22462.0
+          },
+          {
+            "pid": 1401693,
+            "gpu_uuid": "GPU-72eb2c6a-2d17-0906-1847-6c84f75b591e",
+            "used_mib": 8834.0
+          },
+          {
+            "pid": 1401729,
+            "gpu_uuid": "GPU-598b1f5f-63ac-ddd4-fefb-da5feb190dfb",
+            "used_mib": 9978.0
+          },
+          {
+            "pid": 1466478,
+            "gpu_uuid": "GPU-fb86e773-a903-bbad-e729-6c56d4d5b9d5",
+            "used_mib": 4764.0
+          },
+          {
+            "pid": 1446363,
+            "gpu_uuid": "GPU-faca3a51-64af-3e99-84aa-fd4becdac372",
+            "used_mib": 25002.0
+          },
+          {
+            "pid": 1449979,
+            "gpu_uuid": "GPU-faca3a51-64af-3e99-84aa-fd4becdac372",
+            "used_mib": 13928.0
+          },
+          {
+            "pid": 1481784,
+            "gpu_uuid": "GPU-a78e4560-7557-16bc-018c-c174435a9bd9",
+            "used_mib": 3962.0
+          },
+          {
+            "pid": 1523604,
+            "gpu_uuid": "GPU-ee8f1cde-e8ea-3eeb-28cc-1b6e2accdaa7",
+            "used_mib": 15248.0
+          }
+        ]
+      }
+    },
+    {
+      "run_id": "G1b_optimization_20261219-0902_frozengraph",
+      "modality": "audio",
+      "P": 5,
+      "F": 16,
+      "mask": "clustered",
+      "block": 3,
+      "device": "cuda:0 (NVIDIA RTX A6000, physical GPU 6)",
+      "snapshot_before": {
+        "timestamp": "2026-12-19T09:21:16",
+        "gpus": [
+          {
+            "index": 0,
+            "util_pct": 99.0,
+            "mem_mib": 5918.0,
+            "uuid": "GPU-efe94a21-d21d-70df-bb0b-69caf5f3a159"
+          },
+          {
+            "index": 1,
+            "util_pct": 100.0,
+            "mem_mib": 31323.0,
+            "uuid": "GPU-72eb2c6a-2d17-0906-1847-6c84f75b591e"
+          },
+          {
+            "index": 2,
+            "util_pct": 0.0,
+            "mem_mib": 9988.0,
+            "uuid": "GPU-598b1f5f-63ac-ddd4-fefb-da5feb190dfb"
+          },
+          {
+            "index": 3,
+            "util_pct": 0.0,
+            "mem_mib": 1.0,
+            "uuid": "GPU-84eb7223-0d96-a1d8-d515-1c2b3f72e582"
+          },
+          {
+            "index": 4,
+            "util_pct": 60.0,
+            "mem_mib": 4776.0,
+            "uuid": "GPU-fb86e773-a903-bbad-e729-6c56d4d5b9d5"
+          },
+          {
+            "index": 5,
+            "util_pct": 100.0,
+            "mem_mib": 38945.0,
+            "uuid": "GPU-faca3a51-64af-3e99-84aa-fd4becdac372"
+          },
+          {
+            "index": 6,
+            "util_pct": 0.0,
+            "mem_mib": 3972.0,
+            "uuid": "GPU-a78e4560-7557-16bc-018c-c174435a9bd9"
+          },
+          {
+            "index": 7,
+            "util_pct": 0.0,
+            "mem_mib": 15258.0,
+            "uuid": "GPU-ee8f1cde-e8ea-3eeb-28cc-1b6e2accdaa7"
+          }
+        ],
+        "apps": [
+          {
+            "pid": 1487495,
+            "gpu_uuid": "GPU-efe94a21-d21d-70df-bb0b-69caf5f3a159",
+            "used_mib": 5906.0
+          },
+          {
+            "pid": 1400989,
+            "gpu_uuid": "GPU-72eb2c6a-2d17-0906-1847-6c84f75b591e",
+            "used_mib": 22462.0
+          },
+          {
+            "pid": 1401693,
+            "gpu_uuid": "GPU-72eb2c6a-2d17-0906-1847-6c84f75b591e",
+            "used_mib": 8834.0
+          },
+          {
+            "pid": 1401729,
+            "gpu_uuid": "GPU-598b1f5f-63ac-ddd4-fefb-da5feb190dfb",
+            "used_mib": 9978.0
+          },
+          {
+            "pid": 1466478,
+            "gpu_uuid": "GPU-fb86e773-a903-bbad-e729-6c56d4d5b9d5",
+            "used_mib": 4764.0
+          },
+          {
+            "pid": 1446363,
+            "gpu_uuid": "GPU-faca3a51-64af-3e99-84aa-fd4becdac372",
+            "used_mib": 25002.0
+          },
+          {
+            "pid": 1449979,
+            "gpu_uuid": "GPU-faca3a51-64af-3e99-84aa-fd4becdac372",
+            "used_mib": 13928.0
+          },
+          {
+            "pid": 1481784,
+            "gpu_uuid": "GPU-a78e4560-7557-16bc-018c-c174435a9bd9",
+            "used_mib": 3962.0
+          },
+          {
+            "pid": 1523604,
+            "gpu_uuid": "GPU-ee8f1cde-e8ea-3eeb-28cc-1b6e2accdaa7",
+            "used_mib": 15248.0
+          }
+        ]
+      },
+      "snapshot_after": {
+        "timestamp": "2026-12-19T09:22:15",
+        "gpus": [
+          {
+            "index": 0,
+            "util_pct": 97.0,
+            "mem_mib": 5918.0,
+            "uuid": "GPU-efe94a21-d21d-70df-bb0b-69caf5f3a159"
+          },
+          {
+            "index": 1,
+            "util_pct": 100.0,
+            "mem_mib": 31323.0,
+            "uuid": "GPU-72eb2c6a-2d17-0906-1847-6c84f75b591e"
+          },
+          {
+            "index": 2,
+            "util_pct": 0.0,
+            "mem_mib": 9988.0,
+            "uuid": "GPU-598b1f5f-63ac-ddd4-fefb-da5feb190dfb"
+          },
+          {
+            "index": 3,
+            "util_pct": 0.0,
+            "mem_mib": 1.0,
+            "uuid": "GPU-84eb7223-0d96-a1d8-d515-1c2b3f72e582"
+          },
+          {
+            "index": 4,
+            "util_pct": 71.0,
+            "mem_mib": 4776.0,
+            "uuid": "GPU-fb86e773-a903-bbad-e729-6c56d4d5b9d5"
+          },
+          {
+            "index": 5,
+            "util_pct": 100.0,
+            "mem_mib": 38945.0,
+            "uuid": "GPU-faca3a51-64af-3e99-84aa-fd4becdac372"
+          },
+          {
+            "index": 6,
+            "util_pct": 9.0,
+            "mem_mib": 3972.0,
+            "uuid": "GPU-a78e4560-7557-16bc-018c-c174435a9bd9"
+          },
+          {
+            "index": 7,
+            "util_pct": 0.0,
+            "mem_mib": 15258.0,
+            "uuid": "GPU-ee8f1cde-e8ea-3eeb-28cc-1b6e2accdaa7"
+          }
+        ],
+        "apps": [
+          {
+            "pid": 1487495,
+            "gpu_uuid": "GPU-efe94a21-d21d-70df-bb0b-69caf5f3a159",
+            "used_mib": 5906.0
+          },
+          {
+            "pid": 1400989,
+            "gpu_uuid": "GPU-72eb2c6a-2d17-0906-1847-6c84f75b591e",
+            "used_mib": 22462.0
+          },
+          {
+            "pid": 1401693,
+            "gpu_uuid": "GPU-72eb2c6a-2d17-0906-1847-6c84f75b591e",
+            "used_mib": 8834.0
+          },
+          {
+            "pid": 1401729,
+            "gpu_uuid": "GPU-598b1f5f-63ac-ddd4-fefb-da5feb190dfb",
+            "used_mib": 9978.0
+          },
+          {
+            "pid": 1466478,
+            "gpu_uuid": "GPU-fb86e773-a903-bbad-e729-6c56d4d5b9d5",
+            "used_mib": 4764.0
+          },
+          {
+            "pid": 1446363,
+            "gpu_uuid": "GPU-faca3a51-64af-3e99-84aa-fd4becdac372",
+            "used_mib": 25002.0
+          },
+          {
+            "pid": 1449979,
+            "gpu_uuid": "GPU-faca3a51-64af-3e99-84aa-fd4becdac372",
+            "used_mib": 13928.0
+          },
+          {
+            "pid": 1481784,
+            "gpu_uuid": "GPU-a78e4560-7557-16bc-018c-c174435a9bd9",
+            "used_mib": 3962.0
+          },
+          {
+            "pid": 1523604,
+            "gpu_uuid": "GPU-ee8f1cde-e8ea-3eeb-28cc-1b6e2accdaa7",
+            "used_mib": 15248.0
+          }
+        ]
+      }
+    },
+    {
+      "run_id": "G1b_optimization_20261219-0902_frozengraph",
+      "modality": "audio",
+      "P": 5,
+      "F": 16,
+      "mask": "clustered",
+      "block": 4,
+      "device": "cuda:0 (NVIDIA RTX A6000, physical GPU 6)",
+      "snapshot_before": {
+        "timestamp": "2026-12-19T09:22:16",
+        "gpus": [
+          {
+            "index": 0,
+            "util_pct": 99.0,
+            "mem_mib": 5918.0,
+            "uuid": "GPU-efe94a21-d21d-70df-bb0b-69caf5f3a159"
+          },
+          {
+            "index": 1,
+            "util_pct": 100.0,
+            "mem_mib": 31323.0,
+            "uuid": "GPU-72eb2c6a-2d17-0906-1847-6c84f75b591e"
+          },
+          {
+            "index": 2,
+            "util_pct": 0.0,
+            "mem_mib": 9988.0,
+            "uuid": "GPU-598b1f5f-63ac-ddd4-fefb-da5feb190dfb"
+          },
+          {
+            "index": 3,
+            "util_pct": 0.0,
+            "mem_mib": 1.0,
+            "uuid": "GPU-84eb7223-0d96-a1d8-d515-1c2b3f72e582"
+          },
+          {
+            "index": 4,
+            "util_pct": 63.0,
+            "mem_mib": 4776.0,
+            "uuid": "GPU-fb86e773-a903-bbad-e729-6c56d4d5b9d5"
+          },
+          {
+            "index": 5,
+            "util_pct": 100.0,
+            "mem_mib": 38945.0,
+            "uuid": "GPU-faca3a51-64af-3e99-84aa-fd4becdac372"
+          },
+          {
+            "index": 6,
+            "util_pct": 0.0,
+            "mem_mib": 3972.0,
+            "uuid": "GPU-a78e4560-7557-16bc-018c-c174435a9bd9"
+          },
+          {
+            "index": 7,
+            "util_pct": 0.0,
+            "mem_mib": 15258.0,
+            "uuid": "GPU-ee8f1cde-e8ea-3eeb-28cc-1b6e2accdaa7"
+          }
+        ],
+        "apps": [
+          {
+            "pid": 1487495,
+            "gpu_uuid": "GPU-efe94a21-d21d-70df-bb0b-69caf5f3a159",
+            "used_mib": 5906.0
+          },
+          {
+            "pid": 1400989,
+            "gpu_uuid": "GPU-72eb2c6a-2d17-0906-1847-6c84f75b591e",
+            "used_mib": 22462.0
+          },
+          {
+            "pid": 1401693,
+            "gpu_uuid": "GPU-72eb2c6a-2d17-0906-1847-6c84f75b591e",
+            "used_mib": 8834.0
+          },
+          {
+            "pid": 1401729,
+            "gpu_uuid": "GPU-598b1f5f-63ac-ddd4-fefb-da5feb190dfb",
+            "used_mib": 9978.0
+          },
+          {
+            "pid": 1466478,
+            "gpu_uuid": "GPU-fb86e773-a903-bbad-e729-6c56d4d5b9d5",
+            "used_mib": 4764.0
+          },
+          {
+            "pid": 1446363,
+            "gpu_uuid": "GPU-faca3a51-64af-3e99-84aa-fd4becdac372",
+            "used_mib": 25002.0
+          },
+          {
+            "pid": 1449979,
+            "gpu_uuid": "GPU-faca3a51-64af-3e99-84aa-fd4becdac372",
+            "used_mib": 13928.0
+          },
+          {
+            "pid": 1481784,
+            "gpu_uuid": "GPU-a78e4560-7557-16bc-018c-c174435a9bd9",
+            "used_mib": 3962.0
+          },
+          {
+            "pid": 1523604,
+            "gpu_uuid": "GPU-ee8f1cde-e8ea-3eeb-28cc-1b6e2accdaa7",
+            "used_mib": 15248.0
+          }
+        ]
+      },
+      "snapshot_after": {
+        "timestamp": "2026-12-19T09:23:15",
+        "gpus": [
+          {
+            "index": 0,
+            "util_pct": 99.0,
+            "mem_mib": 5918.0,
+            "uuid": "GPU-efe94a21-d21d-70df-bb0b-69caf5f3a159"
+          },
+          {
+            "index": 1,
+            "util_pct": 100.0,
+            "mem_mib": 31323.0,
+            "uuid": "GPU-72eb2c6a-2d17-0906-1847-6c84f75b591e"
+          },
+          {
+            "index": 2,
+            "util_pct": 0.0,
+            "mem_mib": 9988.0,
+            "uuid": "GPU-598b1f5f-63ac-ddd4-fefb-da5feb190dfb"
+          },
+          {
+            "index": 3,
+            "util_pct": 0.0,
+            "mem_mib": 1.0,
+            "uuid": "GPU-84eb7223-0d96-a1d8-d515-1c2b3f72e582"
+          },
+          {
+            "index": 4,
+            "util_pct": 33.0,
+            "mem_mib": 4776.0,
+            "uuid": "GPU-fb86e773-a903-bbad-e729-6c56d4d5b9d5"
+          },
+          {
+            "index": 5,
+            "util_pct": 100.0,
+            "mem_mib": 38945.0,
+            "uuid": "GPU-faca3a51-64af-3e99-84aa-fd4becdac372"
+          },
+          {
+            "index": 6,
+            "util_pct": 10.0,
+            "mem_mib": 3972.0,
+            "uuid": "GPU-a78e4560-7557-16bc-018c-c174435a9bd9"
+          },
+          {
+            "index": 7,
+            "util_pct": 0.0,
+            "mem_mib": 15258.0,
+            "uuid": "GPU-ee8f1cde-e8ea-3eeb-28cc-1b6e2accdaa7"
+          }
+        ],
+        "apps": [
+          {
+            "pid": 1487495,
+            "gpu_uuid": "GPU-efe94a21-d21d-70df-bb0b-69caf5f3a159",
+            "used_mib": 5906.0
+          },
+          {
+            "pid": 1400989,
+            "gpu_uuid": "GPU-72eb2c6a-2d17-0906-1847-6c84f75b591e",
+            "used_mib": 22462.0
+          },
+          {
+            "pid": 1401693,
+            "gpu_uuid": "GPU-72eb2c6a-2d17-0906-1847-6c84f75b591e",
+            "used_mib": 8834.0
+          },
+          {
+            "pid": 1401729,
+            "gpu_uuid": "GPU-598b1f5f-63ac-ddd4-fefb-da5feb190dfb",
+            "used_mib": 9978.0
+          },
+          {
+            "pid": 1466478,
+            "gpu_uuid": "GPU-fb86e773-a903-bbad-e729-6c56d4d5b9d5",
+            "used_mib": 4764.0
+          },
+          {
+            "pid": 1446363,
+            "gpu_uuid": "GPU-faca3a51-64af-3e99-84aa-fd4becdac372",
+            "used_mib": 25002.0
+          },
+          {
+            "pid": 1449979,
+            "gpu_uuid": "GPU-faca3a51-64af-3e99-84aa-fd4becdac372",
+            "used_mib": 13928.0
+          },
+          {
+            "pid": 1481784,
+            "gpu_uuid": "GPU-a78e4560-7557-16bc-018c-c174435a9bd9",
+            "used_mib": 3962.0
+          },
+          {
+            "pid": 1523604,
+            "gpu_uuid": "GPU-ee8f1cde-e8ea-3eeb-28cc-1b6e2accdaa7",
+            "used_mib": 15248.0
+          }
+        ]
+      }
+    },
+    {
+      "run_id": "G1b_optimization_20261219-0902_frozengraph",
+      "modality": "audio",
+      "P": 5,
+      "F": 16,
+      "mask": "clustered",
+      "block": 5,
+      "device": "cuda:0 (NVIDIA RTX A6000, physical GPU 6)",
+      "snapshot_before": {
+        "timestamp": "2026-12-19T09:23:16",
+        "gpus": [
+          {
+            "index": 0,
+            "util_pct": 99.0,
+            "mem_mib": 5918.0,
+            "uuid": "GPU-efe94a21-d21d-70df-bb0b-69caf5f3a159"
+          },
+          {
+            "index": 1,
+            "util_pct": 100.0,
+            "mem_mib": 31323.0,
+            "uuid": "GPU-72eb2c6a-2d17-0906-1847-6c84f75b591e"
+          },
+          {
+            "index": 2,
+            "util_pct": 0.0,
+            "mem_mib": 9988.0,
+            "uuid": "GPU-598b1f5f-63ac-ddd4-fefb-da5feb190dfb"
+          },
+          {
+            "index": 3,
+            "util_pct": 0.0,
+            "mem_mib": 1.0,
+            "uuid": "GPU-84eb7223-0d96-a1d8-d515-1c2b3f72e582"
+          },
+          {
+            "index": 4,
+            "util_pct": 70.0,
+            "mem_mib": 4776.0,
+            "uuid": "GPU-fb86e773-a903-bbad-e729-6c56d4d5b9d5"
+          },
+          {
+            "index": 5,
+            "util_pct": 100.0,
+            "mem_mib": 38945.0,
+            "uuid": "GPU-faca3a51-64af-3e99-84aa-fd4becdac372"
+          },
+          {
+            "index": 6,
+            "util_pct": 0.0,
+            "mem_mib": 3972.0,
+            "uuid": "GPU-a78e4560-7557-16bc-018c-c174435a9bd9"
+          },
+          {
+            "index": 7,
+            "util_pct": 0.0,
+            "mem_mib": 15258.0,
+            "uuid": "GPU-ee8f1cde-e8ea-3eeb-28cc-1b6e2accdaa7"
+          }
+        ],
+        "apps": [
+          {
+            "pid": 1487495,
+            "gpu_uuid": "GPU-efe94a21-d21d-70df-bb0b-69caf5f3a159",
+            "used_mib": 5906.0
+          },
+          {
+            "pid": 1400989,
+            "gpu_uuid": "GPU-72eb2c6a-2d17-0906-1847-6c84f75b591e",
+            "used_mib": 22462.0
+          },
+          {
+            "pid": 1401693,
+            "gpu_uuid": "GPU-72eb2c6a-2d17-0906-1847-6c84f75b591e",
+            "used_mib": 8834.0
+          },
+          {
+            "pid": 1401729,
+            "gpu_uuid": "GPU-598b1f5f-63ac-ddd4-fefb-da5feb190dfb",
+            "used_mib": 9978.0
+          },
+          {
+            "pid": 1466478,
+            "gpu_uuid": "GPU-fb86e773-a903-bbad-e729-6c56d4d5b9d5",
+            "used_mib": 4764.0
+          },
+          {
+            "pid": 1446363,
+            "gpu_uuid": "GPU-faca3a51-64af-3e99-84aa-fd4becdac372",
+            "used_mib": 25002.0
+          },
+          {
+            "pid": 1449979,
+            "gpu_uuid": "GPU-faca3a51-64af-3e99-84aa-fd4becdac372",
+            "used_mib": 13928.0
+          },
+          {
+            "pid": 1481784,
+            "gpu_uuid": "GPU-a78e4560-7557-16bc-018c-c174435a9bd9",
+            "used_mib": 3962.0
+          },
+          {
+            "pid": 1523604,
+            "gpu_uuid": "GPU-ee8f1cde-e8ea-3eeb-28cc-1b6e2accdaa7",
+            "used_mib": 15248.0
+          }
+        ]
+      },
+      "snapshot_after": {
+        "timestamp": "2026-12-19T09:24:15",
+        "gpus": [
+          {
+            "index": 0,
+            "util_pct": 97.0,
+            "mem_mib": 5918.0,
+            "uuid": "GPU-efe94a21-d21d-70df-bb0b-69caf5f3a159"
+          },
+          {
+            "index": 1,
+            "util_pct": 100.0,
+            "mem_mib": 31323.0,
+            "uuid": "GPU-72eb2c6a-2d17-0906-1847-6c84f75b591e"
+          },
+          {
+            "index": 2,
+            "util_pct": 0.0,
+            "mem_mib": 9988.0,
+            "uuid": "GPU-598b1f5f-63ac-ddd4-fefb-da5feb190dfb"
+          },
+          {
+            "index": 3,
+            "util_pct": 0.0,
+            "mem_mib": 1.0,
+            "uuid": "GPU-84eb7223-0d96-a1d8-d515-1c2b3f72e582"
+          },
+          {
+            "index": 4,
+            "util_pct": 0.0,
+            "mem_mib": 4.0,
+            "uuid": "GPU-fb86e773-a903-bbad-e729-6c56d4d5b9d5"
+          },
+          {
+            "index": 5,
+            "util_pct": 100.0,
+            "mem_mib": 38945.0,
+            "uuid": "GPU-faca3a51-64af-3e99-84aa-fd4becdac372"
+          },
+          {
+            "index": 6,
+            "util_pct": 46.0,
+            "mem_mib": 3972.0,
+            "uuid": "GPU-a78e4560-7557-16bc-018c-c174435a9bd9"
+          },
+          {
+            "index": 7,
+            "util_pct": 0.0,
+            "mem_mib": 15258.0,
+            "uuid": "GPU-ee8f1cde-e8ea-3eeb-28cc-1b6e2accdaa7"
+          }
+        ],
+        "apps": [
+          {
+            "pid": 1487495,
+            "gpu_uuid": "GPU-efe94a21-d21d-70df-bb0b-69caf5f3a159",
+            "used_mib": 5906.0
+          },
+          {
+            "pid": 1400989,
+            "gpu_uuid": "GPU-72eb2c6a-2d17-0906-1847-6c84f75b591e",
+            "used_mib": 22462.0
+          },
+          {
+            "pid": 1401693,
+            "gpu_uuid": "GPU-72eb2c6a-2d17-0906-1847-6c84f75b591e",
+            "used_mib": 8834.0
+          },
+          {
+            "pid": 1401729,
+            "gpu_uuid": "GPU-598b1f5f-63ac-ddd4-fefb-da5feb190dfb",
+            "used_mib": 9978.0
+          },
+          {
+            "pid": 1446363,
+            "gpu_uuid": "GPU-faca3a51-64af-3e99-84aa-fd4becdac372",
+            "used_mib": 25002.0
+          },
+          {
+            "pid": 1449979,
+            "gpu_uuid": "GPU-faca3a51-64af-3e99-84aa-fd4becdac372",
+            "used_mib": 13928.0
+          },
+          {
+            "pid": 1481784,
+            "gpu_uuid": "GPU-a78e4560-7557-16bc-018c-c174435a9bd9",
+            "used_mib": 3962.0
+          },
+          {
+            "pid": 1523604,
+            "gpu_uuid": "GPU-ee8f1cde-e8ea-3eeb-28cc-1b6e2accdaa7",
+            "used_mib": 15248.0
+          }
+        ]
+      }
+    }
+  ]
+}
