@@ -1,0 +1,114 @@
+[
+  {
+    "category": "D0",
+    "stream": "audio",
+    "quantity": "restriction_cost",
+    "mask": "random",
+    "stratum": "all",
+    "point": -0.0034677790123517718,
+    "orig_ci": [
+      -0.006000167328328584,
+      -0.0008730403012453123
+    ],
+    "corr_ci": [
+      -0.00904614696483649,
+      0.002384949396416525
+    ]
+  },
+  {
+    "category": "D0",
+    "stream": "audio",
+    "quantity": "restriction_cost",
+    "mask": "rand_oc",
+    "stratum": "all",
+    "point": -0.0008259902108722073,
+    "orig_ci": [
+      -0.0013648813512598694,
+      -0.00023788016525384866
+    ],
+    "corr_ci": [
+      -0.0021185246278576405,
+      0.0004366545074561553
+    ]
+  },
+  {
+    "category": "D0",
+    "stream": "audio",
+    "quantity": "restriction_cost",
+    "mask": "shape",
+    "stratum": "all",
+    "point": 0.001747223390596538,
+    "orig_ci": [
+      0.0004492662727178765,
+      0.0030818462120122225
+    ],
+    "corr_ci": [
+      -0.0009670430558462792,
+      0.005106528045327565
+    ]
+  },
+  {
+    "category": "D0",
+    "stream": "audio",
+    "quantity": "interference",
+    "mask": "orc",
+    "stratum": "overlapping",
+    "point": 0.002933907463277282,
+    "orig_ci": [
+      0.00034782905623488894,
+      0.005498610445176283
+    ],
+    "corr_ci": [
+      -0.0026679415945880455,
+      0.008971882148640297
+    ]
+  },
+  {
+    "category": "D0",
+    "stream": "audio",
+    "quantity": "restriction_cost",
+    "mask": "shape",
+    "stratum": "overlapping",
+    "point": 0.0032989486376202395,
+    "orig_ci": [
+      0.0013267569384157471,
+      0.005448472385258975
+    ],
+    "corr_ci": [
+      -0.0007136998706167046,
+      0.008078932625029263
+    ]
+  },
+  {
+    "category": "D0",
+    "stream": "audio",
+    "quantity": "restriction_cost",
+    "mask": "ofit",
+    "stratum": "separable",
+    "point": -0.006425864652343682,
+    "orig_ci": [
+      -0.01215659054283432,
+      -0.0010758604694317865
+    ],
+    "corr_ci": [
+      -0.018829199190023172,
+      0.005479535570181943
+    ]
+  },
+  {
+    "category": "D0",
+    "stream": "audio",
+    "quantity": "restriction_cost",
+    "mask": "random",
+    "stratum": "separable",
+    "point": -0.003965610161443349,
+    "orig_ci": [
+      -0.007640023080161964,
+      -0.0003457882227595275
+    ],
+    "corr_ci": [
+      -0.012232093078414259,
+      0.0035261584048444533
+    ]
+  }
+]
