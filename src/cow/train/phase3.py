@@ -131,8 +131,12 @@ def phase3_config(stream: str, arm: str, **overrides) -> dict:
         raise ValueError(f"unknown stream {stream!r}")
     cfg = dict(H.H_COMMON_DEFAULTS)
     cfg.update(H.H_STREAM_DEFAULTS[stream])
-    cfg.update({"arm": arm, "stream": stream, "exp_id": "G3_prep"})
+    cfg.update({"arm": arm, "stream": stream, "exp_id": "G3_prep",
+                "select_window": "all"})
     cfg.update({k: v for k, v in overrides.items() if v is not None})
+    if str(cfg.get("select_window", "all")) not in ("all", "main_only"):
+        raise ValueError(f"unknown select_window {cfg.get('select_window')!r}; "
+                         "expected 'all' or 'main_only'")
     return cfg
 
 
@@ -176,10 +180,19 @@ def _forced_batch(arm: str, item_ids, eligible_cpu: torch.Tensor,
             raise ValueError(f"reference missing counts_{split} for H4")
         cnt = [int(counts[str(k)]) for k in item_ids]
         return H.masked_from_counts(item_ids, eligible_cpu, cnt, seed, "H4_shuffle")
+    counts = reference.get(f"counts_{split}")
+    if counts is not None:
+        # H5 matched realised exposure per batch: exact H3 total reads in this batch
+        target = int(sum(int(counts[str(k)]) for k in item_ids))
+        return H.random_mask_matched_batch(
+            item_ids, eligible_cpu, target_total=target, seed=seed,
+            tag="H5_random_batch")
     rate = reference.get(f"rate_{split}", reference.get("rate_train"))
     if rate is None:
-        raise ValueError(f"reference missing rate_{split}/rate_train for H5")
-    return H.random_mask_matched_rate(item_ids, eligible_cpu, float(rate), seed)
+        raise ValueError(f"reference missing counts_{split}/rate_{split}/rate_train for H5")
+    return H.random_mask_matched_batch(
+        item_ids, eligible_cpu, rate=float(rate), seed=seed,
+        tag="H5_random_batch")
 
 
 def _batch_weights(arm: str, adapter3, h0, eligible, grid_shape, item_ids,
@@ -224,6 +237,7 @@ def evaluate_dev_phase3(cfg, bb, fw, p1, adapter2, adapter3,
     from cow.train.trainer import _amp_ctx
     scores, labels, hist_counts, elig_counts = [], [], [], []
     n_batches = 0
+    n_tokens_seen = 0
     order = list(range(len(dev_items)))
     rng = np.random.default_rng(int(cfg["seed"]))
     with torch.no_grad():
@@ -247,14 +261,24 @@ def evaluate_dev_phase3(cfg, bb, fw, p1, adapter2, adapter3,
             labels.append(lab.numpy())
             hist_counts.extend(w_det.sum(dim=1).cpu().tolist())
             elig_counts.extend(eligible.sum(dim=1).cpu().tolist())
+            n_tokens_seen = int(n)
             n_batches += 1
     scores = np.concatenate(scores, axis=0)
     labels = np.concatenate(labels, axis=0)
+    total_hist = float(np.sum(hist_counts))
+    total_elig = float(np.sum(elig_counts))
+    total_pos = float(scores.shape[0] * n_tokens_seen)
     stats = {
         "realised_history_read_count_mean": float(np.mean(hist_counts)),
         "realised_history_read_count_max": int(np.max(hist_counts)),
         "eligible_count_mean": float(np.mean(elig_counts)),
         "eligible_count_max": int(np.max(elig_counts)),
+        "realised_history_reads_total": int(total_hist),
+        "eligible_positions_total": int(total_elig),
+        "realised_history_fraction_among_eligible": (
+            total_hist / total_elig if total_elig else 0.0),
+        "realised_history_fraction_all_positions": (
+            total_hist / total_pos if total_pos else 0.0),
         "n_batches_eval": int(n_batches),
         "n_inputs_eval": int(scores.shape[0]),
     }
@@ -335,16 +359,20 @@ def retention_metrics(cfg, bb, fw, p1, adapter2, adapter3, raw_batch,
     tol = 1e-9 if is_fp64 else 1e-3
     d1 = (z1.float() - z1p.float()).abs()
     d2 = (z2.float() - z2p.float()).abs()
+    pa1 = float(((z1 > 0) == (z1p > 0)).float().mean().item()) if B else 1.0
+    pa2 = float(((z2 > 0) == (z2p > 0)).float().mean().item()) if B else 1.0
     return {
         "retention_path": "packed",
         "retention_n_inputs": int(B),
         "retention_noisefloor_tol": float(tol),
         "phase1_retention_max_abs": float(d1.max().item()) if B else 0.0,
         "phase1_retention_mean_abs": float(d1.mean().item()) if B else 0.0,
+        "phase1_pred_agreement": pa1,
         "phase1_equality_rate_noisefloor": float((d1.max(dim=1).values <= tol).float().mean().item()) if B else 1.0,
         "phase1_bitwise_rate": float((d1.max(dim=1).values == 0).float().mean().item()) if B else 1.0,
         "phase2_retention_max_abs": float(d2.max().item()) if B else 0.0,
         "phase2_retention_mean_abs": float(d2.mean().item()) if B else 0.0,
+        "phase2_pred_agreement": pa2,
         "phase2_equality_rate_noisefloor": float((d2.max(dim=1).values <= tol).float().mean().item()) if B else 1.0,
         "phase2_bitwise_rate": float((d2.max(dim=1).values == 0).float().mean().item()) if B else 1.0,
         "note": "packed P=3 deployed phase-1/2 logits vs intact packed P=1/P=2 prefix",
@@ -390,10 +418,12 @@ def retention_metrics_items(cfg, bb, p1, adapter2, adapter3, dev_items,
         "retention_noisefloor_tol": float(tol),
         "phase1_retention_max_abs": float(d1.max().item()),
         "phase1_retention_mean_abs": float(d1.mean().item()),
+        "phase1_pred_agreement": float(((z1 > 0) == (z1p > 0)).float().mean().item()),
         "phase1_equality_rate_noisefloor": float((d1.max(dim=1).values <= tol).float().mean().item()),
         "phase1_bitwise_rate": float((d1.max(dim=1).values == 0).float().mean().item()),
         "phase2_retention_max_abs": float(d2.max().item()),
         "phase2_retention_mean_abs": float(d2.mean().item()),
+        "phase2_pred_agreement": float(((z2 > 0) == (z2p > 0)).float().mean().item()),
         "phase2_equality_rate_noisefloor": float((d2.max(dim=1).values <= tol).float().mean().item()),
         "phase2_bitwise_rate": float((d2.max(dim=1).values == 0).float().mean().item()),
         "note": "packed P=3 deployed phase-1/2 logits vs intact packed P=1/P=2 prefix",
@@ -453,11 +483,19 @@ def train_phase3(cfg: dict) -> dict:
     optimizer = torch.optim.AdamW(_param_groups(adapter3, cfg))
     scheduler = _make_scheduler(optimizer, epochs, steps_per_epoch)
     loss_fn = nn.BCEWithLogitsLoss()
+    select_window = str(cfg.get("select_window", "all"))
+    if select_window not in ("all", "main_only"):
+        raise ValueError(f"unknown select_window {select_window!r}")
+    # Phase 3 has no arm-specific warm-up epochs; main_only excludes the
+    # generic first 40% epoch window symmetrically for every arm if requested.
+    warmup_epochs = (int(round(epochs * 0.4))
+                     if select_window == "main_only" else 0)
     rng = np.random.default_rng(seed)
     t0 = time.time()
     log(f"start arm={arm} stream={cfg['stream']} epochs={epochs} "
         f"steps/epoch={steps_per_epoch} n_train={len(train_items)} "
-        f"n_dev={len(dev_items)} f2={cfg['f2']} smoke={bool(cfg.get('smoke'))}")
+        f"n_dev={len(dev_items)} f2={cfg['f2']} select_window={select_window} "
+        f"smoke={bool(cfg.get('smoke'))}")
 
     dev_map_per_epoch, train_loss_per_epoch = [], []
     wall_per_epoch, eval_wall_per_epoch = [], []
@@ -465,6 +503,11 @@ def train_phase3(cfg: dict) -> dict:
     best_scores = best_labels = best_eval_stats = None
     last_scores = last_labels = last_eval_stats = None
     sel_soft_per_epoch = []
+    train_hist_reads_total = 0.0
+    train_elig_positions_total = 0.0
+    train_inputs_seen = 0
+    train_selector_soft_sum = 0.0
+    train_selector_soft_n = 0.0
 
     for epoch in range(epochs):
         te0 = time.time()
@@ -487,6 +530,14 @@ def train_phase3(cfg: dict) -> dict:
             w, aux = _batch_weights(arm, adapter3, h0, eligible,
                                     cfg["grid_shape"], item_ids, reference,
                                     "train", seed)
+            hard_train = (w.detach() > 0.5) & eligible
+            train_hist_reads_total += float(hard_train.sum().item())
+            train_elig_positions_total += float(eligible.sum().item())
+            train_inputs_seen += int(B)
+            if aux.get("selector_soft_mean") is not None and eligible.any():
+                n_el = float(eligible.sum().item())
+                train_selector_soft_sum += float(aux["selector_soft_mean"]) * n_el
+                train_selector_soft_n += n_el
             optimizer.zero_grad(set_to_none=True)
             with _amp_ctx(device, amp):
                 logits = H.phase3_forward(bb, fw, p1, adapter2, adapter3, h0,
@@ -509,7 +560,8 @@ def train_phase3(cfg: dict) -> dict:
         nm = new_class_metrics(scores, labels)
         dev_map = nm["new_macro_map"]
         dev_map_per_epoch.append(dev_map)
-        if np.isfinite(dev_map) and dev_map > best_map:
+        selectable = (select_window == "all") or (epoch >= warmup_epochs)
+        if selectable and np.isfinite(dev_map) and dev_map > best_map:
             best_map = float(dev_map)
             best_epoch = epoch
             best_state = copy.deepcopy(adapter3.state_dict())
@@ -546,6 +598,7 @@ def train_phase3(cfg: dict) -> dict:
     # ---- exposure report on dev (current-phase labels)
     exp = _exposure_from_dev(cfg, bb, adapter3, dev_items, reference,
                              max_inputs=cfg.get("exposure_subset"))
+    selector_stats = exp.pop("selector_stats", {})
 
     # ---- secondary fixed-checkpoint route swap (same trained adapter3)
     route_swap = {}
@@ -588,7 +641,8 @@ def train_phase3(cfg: dict) -> dict:
             with open(ref_path, "w") as f:
                 json.dump(reference_out, f, indent=2)
             ref_info = {"reference_path": ref_path,
-                        "reference_rate_train": ref_dev["rate"]}
+                        "reference_rate_train": ref_train["rate"],
+                        "reference_rate_dev": ref_dev["rate"]}
         else:
             ref_info = reference_out
 
@@ -604,10 +658,36 @@ def train_phase3(cfg: dict) -> dict:
             "phase2_ckpt": cfg.get("phase2_ckpt"),
             "phase2_ckpt_sha256": cfg.get("phase2_ckpt_sha256"),
             "phase1_ckpt": cfg.get("phase1_ckpt"),
+            "eligibility_path": cfg.get("eligibility_path"),
+            "eligibility_sha256": cfg.get("eligibility_sha256"),
             "f2": int(cfg["f2"]), "f3": 0,
+            "select_window": select_window,
         }
         sha = _save_ckpt(adapter3, best_path, cfg, extra)
         ckpt_info = {"best_ckpt": best_path, "best_ckpt_sha256": sha}
+
+    trainable_params = int(sum(p.numel() for p in adapter3.parameters()
+                               if p.requires_grad))
+    policy_params = int(sum(p.numel() for p in adapter3.policy.parameters())
+                         if adapter3.policy is not None else 0)
+    trainable_by_group = {}
+    if adapter3.use_lora:
+        trainable_by_group["lora"] = int(sum(p.numel() for p in adapter3.lora_params()))
+    if adapter3.register is not None:
+        trainable_by_group["register"] = int(adapter3.register.numel())
+    if adapter3.head is not None:
+        trainable_by_group["head"] = int(sum(p.numel() for p in adapter3.head.parameters()))
+    if adapter3.policy is not None:
+        trainable_by_group["policy"] = policy_params
+    train_realised_fraction = (train_hist_reads_total / train_elig_positions_total
+                               if train_elig_positions_total else 0.0)
+    train_realised_all = (train_hist_reads_total /
+                          (train_inputs_seen * int(cfg["n_tokens"]))
+                          if train_inputs_seen else 0.0)
+    train_reads_per_input = (train_hist_reads_total / train_inputs_seen
+                             if train_inputs_seen else 0.0)
+    train_selector_soft_mean = (train_selector_soft_sum / train_selector_soft_n
+                                if train_selector_soft_n else None)
 
     metrics = {
         "dev_map_per_epoch": dev_map_per_epoch,
@@ -621,8 +701,23 @@ def train_phase3(cfg: dict) -> dict:
         **final_new,
         **ret,
         "exposure": exp,
+        "selector_stats": selector_stats,
         "negative_transfer": neg,
         **route_swap,
+        "select_window": select_window,
+        "selection_warmup_epochs": int(warmup_epochs),
+        "selected_epochs": [int(e) for e in range(epochs)
+                            if (select_window == "all") or (e >= warmup_epochs)],
+        "train_realised_history_reads_total": int(train_hist_reads_total),
+        "train_eligible_positions_total": int(train_elig_positions_total),
+        "train_realised_history_fraction_among_eligible": float(train_realised_fraction),
+        "train_realised_history_fraction_all_positions": float(train_realised_all),
+        "train_realised_history_reads_mean_per_input": float(train_reads_per_input),
+        "train_selector_soft_mean": train_selector_soft_mean,
+        "trainable_params": trainable_params,
+        "trainable_params_without_policy": int(trainable_params - policy_params),
+        "policy_params": policy_params,
+        "trainable_params_by_group": trainable_by_group,
         "training_wall_s": float(total_wall),
         "train_s_per_batch": (float(sum(wall_per_epoch) /
                                      max(1, len(wall_per_epoch) * steps_per_epoch))),
@@ -640,8 +735,13 @@ def train_phase3(cfg: dict) -> dict:
         "phase2_ckpt": cfg.get("phase2_ckpt"),
         "phase2_ckpt_sha256": cfg.get("phase2_ckpt_sha256"),
         "phase1_ckpt": cfg.get("phase1_ckpt"),
+        "eligibility_path": cfg.get("eligibility_path"),
+        "eligibility_sha256": cfg.get("eligibility_sha256"),
     }
-    return {"metrics": metrics, "adapter": adapter3}
+    eval_item_ids = [dev_items[j][0] for j in range(int(best_scores.shape[0]))]
+    return {"metrics": metrics, "adapter": adapter3,
+            "dev_scores": best_scores, "dev_labels": best_labels,
+            "dev_item_ids": eval_item_ids}
 
 
 # ---------------------------------------------------- diagnostics from dev
@@ -655,6 +755,8 @@ def _exposure_from_dev(cfg, bb, adapter3, dev_items, reference,
         order = order[:int(max_inputs)]
     rng = np.random.default_rng(int(cfg["seed"]))
     el_list, hi_list, lab_list = [], [], []
+    soft_vals = []
+    arm = cfg["arm"]
     adapter3.eval()
     with torch.no_grad():
         for raw, lab, idxs in _iter_batches(cfg, dev_items, order, "dev", rng):
@@ -664,21 +766,65 @@ def _exposure_from_dev(cfg, bb, adapter3, dev_items, reference,
             item_ids = [dev_items[j][0] for j in idxs]
             eligible = H.common_prefix_mask(item_ids, n, int(cfg["phase2_seed"]),
                                             int(cfg["f2"])).to(device)
-            w, _ = _batch_weights(cfg["arm"], adapter3, h0, eligible,
-                                  cfg["grid_shape"], item_ids, reference,
-                                  "dev", int(cfg["seed"]))
+            w, aux = _batch_weights(arm, adapter3, h0, eligible,
+                                    cfg["grid_shape"], item_ids, reference,
+                                    "dev", int(cfg["seed"]))
             hi = (w.detach() > 0.5) & eligible
             el_list.append(eligible.cpu().numpy())
             hi_list.append(hi.cpu().numpy())
             lab_list.append(lab.numpy())
+            ps = aux.get("selector_soft")
+            if ps is not None:
+                ps = ps.detach().float()
+                if ps.dim() == 1:
+                    ps = ps[:, None].expand_as(eligible)
+                if eligible.any():
+                    soft_vals.append(ps[eligible].cpu().numpy().reshape(-1))
     if not el_list:
         return {}
     el = np.concatenate(el_list, 0)
     hi = np.concatenate(hi_list, 0)
     lab = np.concatenate(lab_list, 0)
     V = np.asarray(H.version_map_phase3(torch.from_numpy(el)).numpy())
-    return H.exposure_summary(el, hi, labels=lab, V=V, fork3=None,
-                              n_transition=3)
+    exp = H.exposure_summary(el, hi, labels=lab, V=V, fork3=None,
+                             n_transition=3)
+    sel = {
+        "arm": arm,
+        "selector": H.arm_info(arm)["selector"],
+        "mode": H.arm_info(arm)["mode"],
+        "hard_fraction_among_eligible": float(
+            exp["fraction_actually_reading_intermediate_among_eligible"]),
+        "hard_fraction_all_positions": float(
+            exp["fraction_actually_reading_intermediate_all_positions"]),
+        "fraction_inputs_with_any_history_read": float(
+            exp["fraction_inputs_with_any_history_read"]),
+        "soft_mean": None, "soft_std": None,
+        "soft_min": None, "soft_max": None,
+        "n_eligible": int(exp["eligible_positions_total"]),
+    }
+    if soft_vals:
+        all_soft = np.concatenate(soft_vals, axis=0)
+        if all_soft.size:
+            sel.update({
+                "soft_mean": float(np.mean(all_soft)),
+                "soft_std": float(np.std(all_soft, ddof=1)) if all_soft.size > 1 else 0.0,
+                "soft_min": float(np.min(all_soft)),
+                "soft_max": float(np.max(all_soft)),
+            })
+    if reference is not None and H.arm_info(arm)["mode"] in ("shuffled", "random"):
+        sel.update({
+            "reference_source_arm": reference.get("source_arm"),
+            "reference_source_run_id": reference.get("source_run_id"),
+            "reference_rate_train": reference.get("rate_train"),
+            "reference_rate_dev": reference.get("rate_dev"),
+            "exposure_matching": ("per-input exact count permutation of H3 "
+                                  "selected positions among eligible positions"
+                                  if arm == "H4" else
+                                  "per-batch exact total matching H3 realised "
+                                  "history-read count summed over the batch"),
+        })
+    exp["selector_stats"] = sel
+    return exp
 
 
 def _route_swap_eval(cfg, bb, fw, p1, adapter2, adapter3, dev_items,

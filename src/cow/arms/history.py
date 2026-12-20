@@ -24,9 +24,12 @@ Arms (same register/head capacity, data and schedule):
   pass objective using only current-phase labels; no old labels, no O-fit.
 - **H4** shuffled selection: per input it preserves the reference count of
   historical reads (from H3) but permutes the selected positions among the
-  eligible ones with a process-stable RNG.
-- **H5** random selection: per input it samples a uniformly random subset of the
-  eligible positions at the reference realised historical exposure rate.
+  eligible ones with a process-stable RNG (a count-preserving uniform
+  permutation of the reference selected positions among eligible positions).
+- **H5** random selection at matched realised historical exposure: per batch it
+  selects uniformly among eligible positions a subset whose total count equals
+  the H3 reference realised historical-read count summed over the same batch
+  (per-batch matching; not per-input matching).
 
 The batched forward mirrors ``phase2_model.phase2_forward`` for the frozen
 phase-1 pass and the phase-2 producer states and is validated against the
@@ -195,6 +198,7 @@ def selector_weight(arm: str, adapter3, h0: torch.Tensor, eligible: torch.Tensor
         hard = (p > 0.5) & eligible.any(dim=1)
         w = (hard.to(p.dtype)[:, None] + (p - p.detach())[:, None]) * elig_f
         aux["selector_soft_mean"] = float(p.detach().mean().item())
+        aux["selector_soft"] = p.detach()
         return w, aux
     if mode == "adaptive":
         logit = adapter3.policy(feats).squeeze(-1)             # [B, n]
@@ -203,6 +207,7 @@ def selector_weight(arm: str, adapter3, h0: torch.Tensor, eligible: torch.Tensor
         w = (hard.to(p.dtype) + (p - p.detach())) * elig_f
         aux["selector_soft_mean"] = float(p.detach()[eligible].mean().item()) \
             if bool(eligible.any()) else None
+        aux["selector_soft"] = p.detach()
         return w, aux
     raise ValueError(f"unknown history arm mode {mode!r}")
 
@@ -264,6 +269,42 @@ def random_mask_matched_rate(item_ids, eligible: torch.Tensor, rate: float,
             continue
         perm = rng.permutation(idx)
         out[b, perm[:k]] = True
+    return torch.from_numpy(out)
+
+
+def random_mask_matched_batch(item_ids, eligible: torch.Tensor,
+                              target_total: int | None = None,
+                              rate: float | None = None, seed: int = 0,
+                              tag: str = "H5_random_batch") -> torch.Tensor:
+    """Per-batch random eligible subset at matched realised exposure.
+
+    H5 matches H3's realised exposure **per batch**: ``target_total`` is the
+    total number of H3 historical reads summed over the items in this batch
+    (``sum(counts_i)``).  If ``target_total`` is None, it is
+    ``round(rate * |eligible in batch|)``.  Exactly that many eligible
+    positions in the batch are chosen uniformly without replacement using a
+    process-stable RNG keyed by ``(seed, tag, ordered item_ids)``.
+    """
+    el = eligible.detach().cpu().numpy().astype(bool) if isinstance(
+        eligible, torch.Tensor) else np.asarray(eligible, dtype=bool)
+    out = np.zeros_like(el, dtype=bool)
+    flat = np.flatnonzero(el.ravel())
+    if flat.size == 0:
+        return torch.from_numpy(out)
+    if target_total is None:
+        if rate is None:
+            raise ValueError("H5 needs target_total or rate")
+        target_total = int(round(float(rate) * flat.size))
+    k = int(max(0, min(int(target_total), flat.size)))
+    if k == 0:
+        return torch.from_numpy(out)
+    if k == flat.size:
+        out.ravel()[flat] = True
+        return torch.from_numpy(out)
+    key = "|".join(str(x) for x in item_ids)
+    rng = M.stable_rng(int(seed), tag, key)
+    pick = rng.choice(flat, size=k, replace=False)
+    out.ravel()[pick] = True
     return torch.from_numpy(out)
 
 
@@ -650,6 +691,9 @@ def exposure_summary(eligible: np.ndarray, history: np.ndarray,
             float(multi_pos / max(1, tot_pos))),
         "fraction_old_fork_positions_overwritten_by_current_forks": overwritten_frac,
         "low_exposure_threshold": float(low_exposure_threshold),
+        "low_exposure_convention": (
+            "original 5% convention: low-exposure flag when realised historical "
+            "reads are < 5% of all positions"),
         "low_exposure_transition": bool(frac_hist_all < float(low_exposure_threshold)),
         "fraction_inputs_below_5pct_exposure": (
             float((hi_per_input / np.maximum(1, n) < float(low_exposure_threshold)).mean())
@@ -712,6 +756,8 @@ def negative_transfer_analysis(bb, fw, p1, adapter2, adapter3, h0: torch.Tensor,
               "history_reduces_fresh_fork_need_partial": 0,
               "eligible_positions_tested": 0}
     deltas, need_base_vals, need_hist_vals = [], [], []
+    hist_edges = [-1e6, -0.1, -0.01, -0.001, -1e-4, 0.0, 1e-4, 0.001,
+                  0.01, 0.1, 1e6]
 
     def _loss(hw, h0x, labx, p2x, f3=None):
         logits = phase3_forward(bb, fw, p1, adapter2, adapter3, h0x, hw,
@@ -761,12 +807,41 @@ def negative_transfer_analysis(bb, fw, p1, adapter2, adapter3, h0: torch.Tensor,
                     counts["history_reduces_fresh_fork_need_partial"] += 1
                 counts["eligible_positions_tested"] += 1
     out = dict(counts)
+    if deltas:
+        counts_hist, _ = np.histogram(np.asarray(deltas, dtype=np.float64),
+                                      bins=np.asarray(hist_edges, dtype=np.float64))
+        q = np.percentile(np.asarray(deltas, dtype=np.float64),
+                          [0, 5, 25, 50, 75, 95, 100]).tolist()
+        hist_obj = {
+            "edges": [float(x) for x in hist_edges],
+            "counts": [int(x) for x in counts_hist],
+            "quantity": "per-position BCE(new-class logits) history_minus_base "
+                        "with all other routes fixed at the matched reference",
+            "n": int(len(deltas)),
+        }
+        delta_stats = {
+            "mean": float(np.mean(deltas)),
+            "std": float(np.std(deltas, ddof=1)) if len(deltas) > 1 else 0.0,
+            "quantiles_q0_q5_q25_q50_q75_q95_q100": [float(x) for x in q],
+        }
+    else:
+        hist_obj = {"edges": [float(x) for x in hist_edges],
+                    "counts": [0] * (len(hist_edges) - 1),
+                    "quantity": "per-position BCE(new-class logits) "
+                                "history_minus_base with all other routes fixed",
+                    "n": 0}
+        delta_stats = {"mean": None, "std": None,
+                       "quantiles_q0_q5_q25_q50_q75_q95_q100": None}
     out.update({
         "mean_loss_delta_history_minus_base": (float(np.mean(deltas)) if deltas else None),
+        "loss_delta_stats": delta_stats,
+        "loss_delta_histogram": hist_obj,
         "mean_fork_need_base": (float(np.mean(need_base_vals)) if need_base_vals else None),
         "mean_fork_need_history": (float(np.mean(need_hist_vals)) if need_hist_vals else None),
         "tol": float(tol),
-        "note": ("matched assignments: other positions fixed at reference; "
-                 "diagnostic only, never used for training/selection"),
+        "note": ("matched assignments: each eligible position is flipped "
+                 "base<->history individually with all other positions fixed "
+                 "at the matched reference assignment; diagnostic only, never "
+                 "used for training/selection"),
     })
     return out

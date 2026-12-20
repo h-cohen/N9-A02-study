@@ -230,6 +230,20 @@ def test_reads_controls_and_selectors():
     assert torch.equal(h5_all, p2)
     h5_none = H.forced_mask_for_arm("H5", ["a", "b"], p2, None, 0.0, seed=0)
     assert int(h5_none.sum()) == 0
+    # H5 per-batch exact realised-exposure matching: total count equals the
+    # H3 reference total for the batch, only eligible positions are selected.
+    b5 = H.random_mask_matched_batch(["a", "b"], p2, target_total=4, seed=0)
+    assert int(b5.sum()) == 4
+    assert not bool((b5 & ~p2).any())
+    assert torch.equal(b5, H.random_mask_matched_batch(["a", "b"], p2, target_total=4, seed=0))
+    assert int(H.random_mask_matched_batch(["a", "b"], p2, target_total=0, seed=0).sum()) == 0
+    assert torch.equal(
+        H.random_mask_matched_batch(["a", "b"], p2, target_total=99, seed=0), p2)
+    ref = {"counts_train": {"a": 1, "b": 2}}
+    from cow.train import phase3 as P3mod
+    forced = P3mod._forced_batch("H5", ["a", "b"], p2, ref, "train", 0)
+    assert int(forced.sum()) == 3
+    assert not bool((forced & ~p2).any())
     with pytest.raises(ValueError):
         H.selector_weight("H4", None, torch.zeros(1, 5, 4), p2[:1], (1, 5))
     # H2/H3 learned selectors: binary forward value and gradient flows
@@ -344,14 +358,49 @@ def test_phase3_train_tiny_smoke(tmp_path):
     m = res["metrics"]
     for key in ("best_dev_map", "new_macro_map", "phase1_retention_max_abs",
                 "phase2_retention_max_abs", "phase1_equality_rate_noisefloor",
-                "exposure", "negative_transfer", "route_swap_base_new_macro_map",
-                "route_swap_latest_new_macro_map", "best_ckpt", "best_ckpt_sha256"):
+                "phase1_pred_agreement", "phase2_pred_agreement",
+                "exposure", "selector_stats", "negative_transfer",
+                "route_swap_base_new_macro_map",
+                "route_swap_latest_new_macro_map", "best_ckpt", "best_ckpt_sha256",
+                "trainable_params", "trainable_params_without_policy",
+                "train_realised_history_fraction_among_eligible",
+                "train_realised_history_reads_total", "select_window"):
         assert key in m, key
+    assert m["select_window"] == "all"
+    assert "loss_delta_histogram" in m["negative_transfer"]
+    assert "dev_scores" in res and "dev_item_ids" in res
+    assert len(res["dev_item_ids"]) == res["dev_scores"].shape[0]
     assert m["retention_n_inputs"] == 2
     assert os.path.exists(m["best_ckpt"])
     assert os.path.exists(str(tmp_path / "reference.json"))
     with open(str(tmp_path / "reference.json")) as f:
         ref = __import__("json").load(f)
     assert "counts_train" in ref and "rate_dev" in ref
+    assert "reference_rate_dev" in m
     assert m["phase1_retention_max_abs"] < 1e-4
     assert m["phase2_retention_max_abs"] < 1e-4
+
+
+def test_stop_rule_verdict_logic(tmp_path):
+    import importlib.util
+    from pathlib import Path
+    path = Path(__file__).resolve().parents[1] / "experiments" / "G3_prep" / "analyze_g3.py"
+    spec = importlib.util.spec_from_file_location("analyze_g3", path)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+
+    def comps(**lo):
+        return {k.replace("_", "-"): {"ci_lo_pp": v} for k, v in lo.items()}
+
+    assert mod.evaluate_stop_rule({})["verdict"] == "STOP"
+    assert mod.evaluate_stop_rule(comps(H1_H0=0.01))["verdict"] == "CONTINUE"
+    assert mod.evaluate_stop_rule(comps(H3_H0=0.01))["verdict"] == "CONTINUE"
+    assert mod.evaluate_stop_rule(comps(H3_H4=0.1))["verdict"] == "STOP"
+    # H3 > H4 with CI excluding 0, but H3 > H5 CI includes 0 -> STOP
+    assert mod.evaluate_stop_rule(
+        comps(H3_H4=0.1, H3_H5=-0.02))["verdict"] == "STOP"
+    assert mod.evaluate_stop_rule(
+        comps(H3_H4=0.1, H3_H5=0.05))["verdict"] == "CONTINUE"
+    # CI excluding 0 in the negative direction does not satisfy > with CI>0
+    assert mod.evaluate_stop_rule(comps(H1_H0=-0.1))["verdict"] == "STOP"
+    assert mod.STOP_RULE_TEXT.startswith("CONTINUE only if")
