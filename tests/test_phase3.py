@@ -379,6 +379,96 @@ def test_phase3_train_tiny_smoke(tmp_path):
     assert "reference_rate_dev" in m
     assert m["phase1_retention_max_abs"] < 1e-4
     assert m["phase2_retention_max_abs"] < 1e-4
+    # deployed batched/autocast path retention is reported alongside packed
+    for key in ("deployed_phase1_retention_max_abs",
+                "deployed_phase1_pred_agreement",
+                "deployed_phase2_retention_max_abs",
+                "deployed_phase2_pred_agreement",
+                "deployed_retention_n_inputs", "deployed_retention_pass",
+                "packed_retention_pass", "retention_thresholds"):
+        assert key in m, key
+    assert m["deployed_retention_n_inputs"] == 2
+    assert m["deployed_phase1_pred_agreement"] == 1.0
+    assert m["deployed_phase2_pred_agreement"] == 1.0
+    assert m["deployed_phase1_retention_max_abs"] <= 5e-4
+    assert m["deployed_phase2_retention_max_abs"] <= 5e-4
+    assert m["packed_retention_pass"] is True
+    assert m["deployed_retention_pass"] is True
+    assert m["retention_thresholds"]["max_abs_drift_fp32"] == 5e-4
+
+
+def test_prefix_selection_meta_matches_phase3_config(tmp_path):
+    from cow.train import phase3 as P3
+    bb, _ = _setup("vit", seed=50)
+    bb = bb.float()
+    a2 = init_adapter(bb, dim=bb.dim, num_classes=3, rank=4, seed=51,
+                      use_lora=True, use_register=True, n_memory=0,
+                      use_policy=False).float()
+    path = tmp_path / "prefix.pt"
+    torch.save({
+        "arm": "B6", "stream": "vision",
+        "adapter": a2.state_dict(),
+        "cfg": {"rank": 4, "seed": 7, "selection_F": 16,
+                "n_tokens": 5, "grid_shape": [1, 5]},
+        "extra": {},
+    }, path)
+    _, meta = P3.load_phase2_prefix(bb, str(path), torch.device("cpu"))
+    assert meta["selection_F"] == 16 and meta["seed"] == 7
+    P3.assert_prefix_config(meta, 16, 7)
+    with pytest.raises(ValueError):
+        P3.assert_prefix_config(meta, 16, 0)
+    with pytest.raises(ValueError):
+        P3.assert_prefix_config(meta, 8, 7)
+    # extra-only metadata is also accepted (checkpoint extra route)
+    torch.save({
+        "arm": "B6", "stream": "vision",
+        "adapter": a2.state_dict(),
+        "cfg": {"rank": 4},
+        "extra": {"selection_F": 16, "seed": 7},
+    }, path)
+    _, meta2 = P3.load_phase2_prefix(bb, str(path), torch.device("cpu"))
+    assert meta2["selection_F"] == 16 and meta2["seed"] == 7
+    P3.assert_prefix_config(meta2, 16, 7)
+
+
+@pytest.mark.gpu
+@pytest.mark.skipif(not torch.cuda.is_available(), reason="requires CUDA")
+def test_phase3_forward_autocast_bf16_matches_fp32():
+    from cow.params import CowParams
+    device = torch.device("cuda")
+    bb, _ = _setup("vit", seed=60)
+    bb = bb.float().to(device)
+    p1 = make_params(bb, P=1, rank=4, num_classes=3,
+                     adapter_mode="cumulative", seed=60, dtype=torch.float32)
+    loras = {k: [(A.to(device), B.to(device)) for A, B in v]
+             for k, v in p1.loras.items()}
+    p1 = CowParams(p1.P, p1.rank, p1.dim, p1.ffn_dim, p1.num_classes,
+                   p1.adapter_mode, loras,
+                   [r.to(device) for r in p1.registers],
+                   p1.heads.to(device))
+    adapter2 = _adapter(bb, 5, seed=61, dtype=torch.float32).float().to(device)
+    adapter3 = _adapter(bb, 4, seed=62, dtype=torch.float32).float().to(device)
+    fw = precompute_phase1_weights(bb, p1)
+    B, n = 2, 6
+    g = torch.Generator().manual_seed(63)
+    h0 = torch.randn(B, n, bb.dim, generator=g, dtype=torch.float32).to(device)
+    p2_mask = torch.tensor([[True, False, True, False, True, False],
+                            [False, True, False, True, False, True]],
+                           device=device)
+    hist = torch.tensor([[True, False, False, False, False, False],
+                         [False, True, False, True, False, False]],
+                        device=device)
+    w = hist.to(torch.float32)
+    with torch.no_grad():
+        z32 = H.phase3_forward(bb, fw, p1, adapter2, adapter3, h0, w,
+                               p2_mask, return_all=True)
+        with torch.autocast("cuda", dtype=torch.bfloat16):
+            z16 = H.phase3_forward(bb, fw, p1, adapter2, adapter3, h0, w,
+                                   p2_mask, return_all=True)
+    for name, a, b in zip(("z1", "z2", "z3"), z16, z32):
+        diff = float((a.float() - b.float()).abs().max())
+        scale = max(1.0, float(b.float().abs().max()))
+        assert diff <= 2e-2 * scale, (name, diff, scale)
 
 
 def test_stop_rule_verdict_logic(tmp_path):

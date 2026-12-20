@@ -90,11 +90,85 @@ def phase3_num_classes(streams: dict, stream: str) -> int:
     return len(p2d.audio_new_classes(streams, phase=2))
 
 
+def _prefix_meta_value(state: dict, ckpt_path: str, key: str):
+    """Read a prefix-run config field from checkpoint cfg/extra or run record."""
+    for src in (state.get("cfg") or {}, state.get("extra") or {}):
+        if src.get(key) is not None:
+            return src.get(key)
+    cfg = state.get("cfg") or {}
+    extra = state.get("extra") or {}
+    run_id = state.get("run_id") or cfg.get("run_id") or extra.get("run_id")
+    if run_id is not None:
+        repo_root = os.path.dirname(os.path.dirname(os.path.dirname(
+            os.path.dirname(os.path.abspath(__file__)))))
+        run_cfg = os.path.join(repo_root, "experiments", "G2_headroom",
+                               "runs", str(run_id), "config.json")
+        if os.path.exists(run_cfg):
+            try:
+                with open(run_cfg) as f:
+                    rec = json.load(f)
+                for src in (rec, rec.get("resolved_cfg") or {},
+                            rec.get("params") or {}):
+                    if src.get(key) is not None:
+                        return src.get(key)
+            except Exception:
+                pass
+        res_path = os.path.join(repo_root, "experiments", "results.jsonl")
+        if os.path.exists(res_path):
+            try:
+                with open(res_path) as f:
+                    for line in f:
+                        try:
+                            rec = json.loads(line)
+                        except Exception:
+                            continue
+                        if rec.get("run_id") != str(run_id):
+                            continue
+                        for src in (rec.get("params") or {},
+                                    rec.get("metrics") or {}):
+                            if src.get(key) is not None:
+                                return src.get(key)
+            except Exception:
+                pass
+    raise ValueError(
+        f"phase-2 prefix checkpoint {ckpt_path} missing {key!r} in cfg/extra "
+        "and no matching run record was found")
+
+
+def _prefix_selection_from_state(state: dict, ckpt_path: str):
+    selection_F = _prefix_meta_value(state, ckpt_path, "selection_F")
+    seed = _prefix_meta_value(state, ckpt_path, "seed")
+    return int(selection_F), int(seed)
+
+
+def read_prefix_selection_meta(ckpt_path: str) -> dict:
+    """Read ``selection_F`` and ``seed`` from a prefix checkpoint/run record."""
+    state = torch.load(ckpt_path, map_location="cpu", weights_only=False)
+    sel_F, seed = _prefix_selection_from_state(state, ckpt_path)
+    return {"selection_F": sel_F, "seed": seed}
+
+
+def assert_prefix_config(prefix_meta: dict, f2: int, phase2_seed: int) -> None:
+    """Assert phase-3 eligibility config matches the prefix's own F2/seed."""
+    if not isinstance(prefix_meta, dict):
+        raise ValueError("prefix metadata must be a dict")
+    ps = prefix_meta.get("selection_F")
+    pseed = prefix_meta.get("seed")
+    if ps is None or pseed is None:
+        raise ValueError(f"prefix metadata missing selection_F/seed: {prefix_meta!r}")
+    if int(f2) != int(ps) or int(phase2_seed) != int(pseed):
+        raise ValueError(
+            f"phase-3 f2={int(f2)} / phase2_seed={int(phase2_seed)} must equal "
+            f"prefix checkpoint selection_F={int(ps)} / seed={int(pseed)} "
+            f"({prefix_meta.get('phase2_ckpt', 'unknown prefix')})")
+
+
 def load_phase2_prefix(bb, ckpt_path: str, device):
     """Reconstruct the frozen phase-2 adapter from a G2 ``best.pt`` checkpoint."""
     state = torch.load(ckpt_path, map_location="cpu", weights_only=False)
     ad_state = state["adapter"]
     cfg = state.get("cfg", {}) or {}
+    selection_F, seed = _prefix_selection_from_state(state, ckpt_path)
     n_cls = int(ad_state["head.fc2_bias"].shape[0])
     use_lora = any(k.startswith("lora_A.") for k in ad_state)
     use_register = "register" in ad_state
@@ -102,7 +176,7 @@ def load_phase2_prefix(bb, ckpt_path: str, device):
     rank = int(cfg.get("rank", ad_state["lora_A.q"].shape[0] if use_lora else 16))
     n_memory = 0
     adapter2 = init_adapter(
-        bb, dim=bb.dim, num_classes=n_cls, rank=rank, seed=int(cfg.get("seed", 0)),
+        bb, dim=bb.dim, num_classes=n_cls, rank=rank, seed=seed,
         use_lora=use_lora, use_register=use_register, n_memory=n_memory,
         use_policy=use_policy, policy_hidden=int(cfg.get("policy_hidden", 128)))
     adapter2.load_state_dict(ad_state, strict=True)
@@ -114,6 +188,7 @@ def load_phase2_prefix(bb, ckpt_path: str, device):
         "phase2_ckpt": ckpt_path,
         "phase2_ckpt_sha256": _sha256_file(ckpt_path),
         "phase2_arm": state.get("arm"), "phase2_cfg": cfg,
+        "selection_F": selection_F, "seed": seed,
         "phase1_ckpt": cfg.get("phase1_ckpt"),
         "n_classes_phase2": n_cls, "rank": rank,
         "use_lora": use_lora, "use_register": use_register,
@@ -137,6 +212,13 @@ def phase3_config(stream: str, arm: str, **overrides) -> dict:
     if str(cfg.get("select_window", "all")) not in ("all", "main_only"):
         raise ValueError(f"unknown select_window {cfg.get('select_window')!r}; "
                          "expected 'all' or 'main_only'")
+    if (cfg.get("prefix_selection_F") is not None
+            or cfg.get("prefix_seed") is not None):
+        assert_prefix_config(
+            {"selection_F": cfg.get("prefix_selection_F"),
+             "seed": cfg.get("prefix_seed"),
+             "phase2_ckpt": cfg.get("phase2_ckpt")},
+            cfg["f2"], cfg["phase2_seed"])
     return cfg
 
 
@@ -333,60 +415,57 @@ def compute_reference_assignments(cfg, adapter3, items, split: str):
             "total_eligible_positions": int(total_elig)}
 
 
-def retention_metrics(cfg, bb, fw, p1, adapter2, adapter3, raw_batch,
-                      labels_batch=None, max_inputs: int | None = None):
-    """Phase-1 and phase-2 logits unchanged after phase-3 training (packed)."""
-    device = cfg["device"]
-    B = raw_batch.shape[0] if max_inputs is None else min(int(max_inputs), raw_batch.shape[0])
-    raw_batch = raw_batch[:B]
-    adapter3.eval()
-    with torch.no_grad():
-        h0 = bb.front_end(raw_batch.to(device))[0].float()
-        n = h0.shape[1]
-        item_ids = [f"ret{i}" for i in range(B)]
-        # caller replaces item keys when available; see train_phase3 wrapper
-        eligible = H.common_prefix_mask(item_ids, n, int(cfg["phase2_seed"]),
-                                        int(cfg["f2"])).to(device)
-        w, _ = H.selector_weight(cfg["arm"], adapter3, h0, eligible,
-                                 cfg["grid_shape"])
-        w_det = ((w.detach() > 0.5).to(h0.dtype) * eligible.to(h0.dtype))
-        V = H.version_map_phase3(eligible)
-        reads = H.build_reads(eligible, w_det > 0.5)
-        z1p, z2p = H.packed_prefix_forward(bb, p1, adapter2, h0, eligible)
-        zs = H.packed_phase3_forward(bb, p1, adapter2, adapter3, h0, V, reads)
-        z1, z2 = zs[0], zs[1]
-    is_fp64 = (h0.dtype == torch.float64)
-    tol = 1e-9 if is_fp64 else 1e-3
-    d1 = (z1.float() - z1p.float()).abs()
-    d2 = (z2.float() - z2p.float()).abs()
-    pa1 = float(((z1 > 0) == (z1p > 0)).float().mean().item()) if B else 1.0
-    pa2 = float(((z2 > 0) == (z2p > 0)).float().mean().item()) if B else 1.0
+RETENTION_PRED_AGREEMENT = 1.0
+RETENTION_FP32_MAX_ABS = 5e-4
+RETENTION_FP64_MAX_ABS = 1e-9
+
+
+def _retention_stats(z1, z2, z1_ref, z2_ref, tol: float):
+    d1 = (z1.float() - z1_ref.float()).abs()
+    d2 = (z2.float() - z2_ref.float()).abs()
+    pa1 = float(((z1 > 0) == (z1_ref > 0)).float().mean().item()) \
+        if z1.numel() else 1.0
+    pa2 = float(((z2 > 0) == (z2_ref > 0)).float().mean().item()) \
+        if z2.numel() else 1.0
+    max1 = float(d1.max().item()) if z1.numel() else 0.0
+    max2 = float(d2.max().item()) if z2.numel() else 0.0
     return {
-        "retention_path": "packed",
-        "retention_n_inputs": int(B),
-        "retention_noisefloor_tol": float(tol),
-        "phase1_retention_max_abs": float(d1.max().item()) if B else 0.0,
-        "phase1_retention_mean_abs": float(d1.mean().item()) if B else 0.0,
+        "phase1_retention_max_abs": max1,
+        "phase1_retention_mean_abs": float(d1.mean().item()) if z1.numel() else 0.0,
         "phase1_pred_agreement": pa1,
-        "phase1_equality_rate_noisefloor": float((d1.max(dim=1).values <= tol).float().mean().item()) if B else 1.0,
-        "phase1_bitwise_rate": float((d1.max(dim=1).values == 0).float().mean().item()) if B else 1.0,
-        "phase2_retention_max_abs": float(d2.max().item()) if B else 0.0,
-        "phase2_retention_mean_abs": float(d2.mean().item()) if B else 0.0,
+        "phase1_equality_rate_noisefloor": float(
+            (d1.max(dim=1).values <= tol).float().mean().item()) if z1.numel() else 1.0,
+        "phase1_bitwise_rate": float(
+            (d1.max(dim=1).values == 0).float().mean().item()) if z1.numel() else 1.0,
+        "phase2_retention_max_abs": max2,
+        "phase2_retention_mean_abs": float(d2.mean().item()) if z2.numel() else 0.0,
         "phase2_pred_agreement": pa2,
-        "phase2_equality_rate_noisefloor": float((d2.max(dim=1).values <= tol).float().mean().item()) if B else 1.0,
-        "phase2_bitwise_rate": float((d2.max(dim=1).values == 0).float().mean().item()) if B else 1.0,
-        "note": "packed P=3 deployed phase-1/2 logits vs intact packed P=1/P=2 prefix",
+        "phase2_equality_rate_noisefloor": float(
+            (d2.max(dim=1).values <= tol).float().mean().item()) if z2.numel() else 1.0,
+        "phase2_bitwise_rate": float(
+            (d2.max(dim=1).values == 0).float().mean().item()) if z2.numel() else 1.0,
+        "pass": bool(pa1 == RETENTION_PRED_AGREEMENT
+                     and pa2 == RETENTION_PRED_AGREEMENT
+                     and max1 <= tol and max2 <= tol),
     }
 
 
 def retention_metrics_items(cfg, bb, p1, adapter2, adapter3, dev_items,
                             reference, max_inputs: int = 500):
-    """Retention check on real dev item keys (packed path)."""
+    """Phase-1/2 retention on dev: packed fp32 AND deployed batched/amp path."""
     device = cfg["device"]
+    amp = bool(cfg.get("amp", True))
+    fw = precompute_phase1_weights(bb, p1)
     order = list(range(min(int(max_inputs), len(dev_items))))
     rng = np.random.default_rng(int(cfg["seed"]))
     adapter3.eval()
-    z1_list, z1p_list, z2_list, z2p_list = [], [], [], []
+    z1_list, z2_list, z1p_list, z2p_list = [], [], [], []
+    z1d_list, z2d_list, z1i_list, z2i_list = [], [], [], []
+    from cow.train.trainer import _amp_ctx
+    from cow.train.model import plain_forward
+    from cow.arms.phase2_model import phase2_forward
+    from cow.maps import init_version_map
+    from cow.versioned import versioned_forward
     with torch.no_grad():
         for raw, lab, idxs in _iter_batches(cfg, dev_items, order, "dev", rng):
             raw = raw.to(device)
@@ -403,31 +482,77 @@ def retention_metrics_items(cfg, bb, p1, adapter2, adapter3, dev_items,
             reads = H.build_reads(eligible, w_det > 0.5)
             z1p, z2p = H.packed_prefix_forward(bb, p1, adapter2, h0, eligible)
             zs = H.packed_phase3_forward(bb, p1, adapter2, adapter3, h0, V, reads)
-            z1_list.append(zs[0]); z2_list.append(zs[1])
-            z1p_list.append(z1p); z2p_list.append(z2p)
+            z1_list.append(zs[0].detach().cpu())
+            z2_list.append(zs[1].detach().cpu())
+            z1p_list.append(z1p.detach().cpu())
+            z2p_list.append(z2p.detach().cpu())
+            with _amp_ctx(device, amp):
+                z1d, z2d, _ = H.phase3_forward(
+                    bb, fw, p1, adapter2, adapter3, h0, w_det, eligible,
+                    return_all=True)
+                z2i = phase2_forward(bb, fw, p1, adapter2, h0,
+                                     mask=eligible, mode="cow")
+                if bb.kind == "beats" or hasattr(bb.model, "blocks"):
+                    z1i = plain_forward(bb, p1, raw, p=1, h0=h0)
+                else:
+                    z1i = None
+            if z1i is None:
+                # minimal synthetic test backbone without model.blocks:
+                # independent versioned P=1 oracle (fp32)
+                V1 = init_version_map(1, n, 1, device=device)
+                z1i = torch.cat([
+                    versioned_forward(bb, p1, None, V1,
+                                      head_mode="register",
+                                      h0=h0[b:b + 1])[0]
+                    for b in range(h0.shape[0])], dim=0)
+            z1d_list.append(z1d.detach().cpu())
+            z2d_list.append(z2d.detach().cpu())
+            z1i_list.append(z1i.detach().cpu())
+            z2i_list.append(z2i.detach().cpu())
+    tol = RETENTION_FP64_MAX_ABS if h0.dtype == torch.float64 \
+        else RETENTION_FP32_MAX_ABS
+    base = {
+        "retention_thresholds": {
+            "pred_agreement": RETENTION_PRED_AGREEMENT,
+            "max_abs_drift_fp32": RETENTION_FP32_MAX_ABS,
+            "max_abs_drift_fp64": RETENTION_FP64_MAX_ABS,
+        },
+        "retention_noisefloor_tol": float(tol),
+        "deployed_retention_noisefloor_tol": float(tol),
+        "deployed_retention_amp": bool(amp),
+        "deployed_retention_precision": (
+            "bf16 autocast" if amp and torch.device(device).type == "cuda"
+            else "fp32"),
+    }
     if not z1_list:
-        return {"retention_path": "packed", "retention_n_inputs": 0}
+        return {**base, "retention_path": "packed+deployed_batched",
+                "retention_n_inputs": 0, "deployed_retention_n_inputs": 0,
+                "packed_retention_pass": False,
+                "deployed_retention_pass": False}
     z1 = torch.cat(z1_list); z2 = torch.cat(z2_list)
     z1p = torch.cat(z1p_list); z2p = torch.cat(z2p_list)
-    tol = 1e-9 if h0.dtype == torch.float64 else 1e-3
-    d1 = (z1.float() - z1p.float()).abs()
-    d2 = (z2.float() - z2p.float()).abs()
-    return {
-        "retention_path": "packed",
+    z1d = torch.cat(z1d_list); z2d = torch.cat(z2d_list)
+    z1i = torch.cat(z1i_list); z2i = torch.cat(z2i_list)
+    packed = _retention_stats(z1, z2, z1p, z2p, tol)
+    deployed = _retention_stats(z1d, z2d, z1i, z2i, tol)
+    packed_pass = bool(packed.pop("pass"))
+    deployed_pass = bool(deployed.pop("pass"))
+    out = {
+        **base,
+        "retention_path": "packed+deployed_batched",
         "retention_n_inputs": int(z1.shape[0]),
-        "retention_noisefloor_tol": float(tol),
-        "phase1_retention_max_abs": float(d1.max().item()),
-        "phase1_retention_mean_abs": float(d1.mean().item()),
-        "phase1_pred_agreement": float(((z1 > 0) == (z1p > 0)).float().mean().item()),
-        "phase1_equality_rate_noisefloor": float((d1.max(dim=1).values <= tol).float().mean().item()),
-        "phase1_bitwise_rate": float((d1.max(dim=1).values == 0).float().mean().item()),
-        "phase2_retention_max_abs": float(d2.max().item()),
-        "phase2_retention_mean_abs": float(d2.mean().item()),
-        "phase2_pred_agreement": float(((z2 > 0) == (z2p > 0)).float().mean().item()),
-        "phase2_equality_rate_noisefloor": float((d2.max(dim=1).values <= tol).float().mean().item()),
-        "phase2_bitwise_rate": float((d2.max(dim=1).values == 0).float().mean().item()),
-        "note": "packed P=3 deployed phase-1/2 logits vs intact packed P=1/P=2 prefix",
+        "deployed_retention_n_inputs": int(z1d.shape[0]),
+        "note": "phase-1/2 logits vs intact prefix: packed P=3/P=1/P=2 fp32 "
+                "and deployed batched phase3_forward vs intact under the same "
+                "autocast setting that produced the dev scores",
+        "packed_retention_pass": packed_pass,
+        "deployed_retention_pass": deployed_pass,
+        "retention_pass": bool(packed_pass and deployed_pass),
     }
+    out.update(packed)
+    for k, v in deployed.items():
+        out[f"deployed_{k}"] = v
+    return out
 
 
 def _save_ckpt(adapter3, path: str, cfg: dict, extra: dict):
@@ -452,6 +577,12 @@ def train_phase3(cfg: dict) -> dict:
     """Run one phase-3 arm on the common phase-2 prefix; no new forks (F3=0)."""
     arm = cfg["arm"]
     H.arm_info(arm)
+    if ("prefix_selection_F" in cfg or "prefix_seed" in cfg):
+        assert_prefix_config(
+            {"selection_F": cfg.get("prefix_selection_F"),
+             "seed": cfg.get("prefix_seed"),
+             "phase2_ckpt": cfg.get("phase2_ckpt")},
+            cfg["f2"], cfg["phase2_seed"])
     bb = cfg["bb"]
     p1 = cfg["p1"]
     adapter2 = cfg["adapter2"]
@@ -817,8 +948,9 @@ def _exposure_from_dev(cfg, bb, adapter3, dev_items, reference,
             "reference_source_run_id": reference.get("source_run_id"),
             "reference_rate_train": reference.get("rate_train"),
             "reference_rate_dev": reference.get("rate_dev"),
-            "exposure_matching": ("per-input exact count permutation of H3 "
-                                  "selected positions among eligible positions"
+            "exposure_matching": ("per-input count-preserving random subset "
+                                  "of eligible positions (matches H3 per-input "
+                                  "count; does not use H3 selected positions)"
                                   if arm == "H4" else
                                   "per-batch exact total matching H3 realised "
                                   "history-read count summed over the batch"),

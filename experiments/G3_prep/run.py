@@ -295,10 +295,19 @@ def build_tiny_fixture():
                  "adapter": {k: v.detach().cpu().clone()
                              for k, v in a2.state_dict().items()},
                  "cfg": {"n_new_classes": TINY_P2_CLASSES, "rank": 4,
-                         "seed": 0, "grid_shape": TINY_GRID,
-                         "n_tokens": TINY_N},
+                         "seed": 0, "selection_F": TINY_N,
+                         "grid_shape": TINY_GRID, "n_tokens": TINY_N},
                  "extra": {"smoke_fixture": True}}
         torch.save(state, prefix_path)
+    else:
+        state = torch.load(prefix_path, map_location="cpu", weights_only=False)
+        cfg_fix = state.get("cfg") or {}
+        if (cfg_fix.get("selection_F") is None
+                or cfg_fix.get("seed") is None):
+            cfg_fix["selection_F"] = TINY_N
+            cfg_fix["seed"] = 0
+            state["cfg"] = cfg_fix
+            torch.save(state, prefix_path)
 
     g = torch.Generator().manual_seed(123)
     raw_map = {}
@@ -538,6 +547,8 @@ def _execute_training(args, ctx):
                 if smoke else os.path.join(ckpt_g3_dir(), run_id))
     if arm is None:
         raise SystemExit("--arm is required")
+    P3.assert_prefix_config(ctx["prefix_meta"], ctx["f2"],
+                            int(args.phase2_seed))
     reference = None
     if args.reference:
         with open(args.reference) as f:
@@ -594,6 +605,8 @@ def _execute_training(args, ctx):
         ckpt_dir=ckpt_dir, run_id=run_id,
         phase2_ckpt=ctx["prefix_path"],
         phase2_ckpt_sha256=ctx["prefix_meta"].get("phase2_ckpt_sha256"),
+        prefix_selection_F=int(ctx["prefix_meta"]["selection_F"]),
+        prefix_seed=int(ctx["prefix_meta"]["seed"]),
         phase1_ckpt=ctx["phase1_ckpt"],
         select_window=args.select_window,
         eligibility_path=elig_path, eligibility_sha256=elig_sha,
@@ -612,6 +625,8 @@ def _execute_training(args, ctx):
         "select_window": args.select_window,
         "phase2_ckpt": ctx["prefix_path"],
         "phase2_ckpt_sha256": ctx["prefix_meta"].get("phase2_ckpt_sha256"),
+        "prefix_selection_F": int(ctx["prefix_meta"]["selection_F"]),
+        "prefix_seed": int(ctx["prefix_meta"]["seed"]),
         "phase1_ckpt": ctx["phase1_ckpt"],
         "eligibility_path": elig_path, "eligibility_sha256": elig_sha,
         "eligibility_summary": elig_summary,
@@ -677,6 +692,8 @@ def _execute_training(args, ctx):
         "n_new_classes": int(ctx["n_new_classes"]),
         "phase2_ckpt": ctx["prefix_path"],
         "phase2_ckpt_sha256": ctx["prefix_meta"].get("phase2_ckpt_sha256"),
+        "prefix_selection_F": int(ctx["prefix_meta"]["selection_F"]),
+        "prefix_seed": int(ctx["prefix_meta"]["seed"]),
         "eligibility_path": elig_path, "eligibility_sha256": elig_sha,
         "dev_scores_npz": npz_path, "dev_scores_sha256": npz_sha,
         "reference": args.reference,
@@ -691,6 +708,16 @@ def _execute_training(args, ctx):
         "retention_phase2_max": metrics.get("phase2_retention_max_abs"),
         "phase1_pred_agreement": metrics.get("phase1_pred_agreement"),
         "phase2_pred_agreement": metrics.get("phase2_pred_agreement"),
+        "packed_retention_pass": metrics.get("packed_retention_pass"),
+        "deployed_retention_phase1_max": metrics.get(
+            "deployed_phase1_retention_max_abs"),
+        "deployed_retention_phase2_max": metrics.get(
+            "deployed_phase2_retention_max_abs"),
+        "deployed_phase1_pred_agreement": metrics.get(
+            "deployed_phase1_pred_agreement"),
+        "deployed_phase2_pred_agreement": metrics.get(
+            "deployed_phase2_pred_agreement"),
+        "deployed_retention_pass": metrics.get("deployed_retention_pass"),
         "reference_path": (reference_out if arm == "H3" else None),
         "phase2_ckpt_sha256": ctx["prefix_meta"].get("phase2_ckpt_sha256"),
         "eligibility_sha256": elig_sha,
@@ -727,6 +754,9 @@ def _run_prepare_eligibility(args):
     if prefix_path is None or not os.path.exists(prefix_path):
         raise SystemExit(f"phase-2 prefix checkpoint missing: {prefix_path}")
     prefix_sha = _sha256_file(prefix_path)
+    P3.assert_prefix_config(
+        P3.read_prefix_selection_meta(prefix_path),
+        int(args.f2), int(args.phase2_seed))
     name = f"eligibility_{args.stream}_f2_{int(args.f2)}_s{int(args.phase2_seed)}"
     path = os.path.join(results_g3_dir(), name + ".npz")
     path, sha, summary = _ensure_eligibility(

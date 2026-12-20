@@ -22,10 +22,11 @@ Arms (same register/head capacity, data and schedule):
   (hard decision in the forward pass, sigmoid derivative in the backward pass).
   This replaces the v2.4 paired-target construction with an equivalent no-extra-
   pass objective using only current-phase labels; no old labels, no O-fit.
-- **H4** shuffled selection: per input it preserves the reference count of
-  historical reads (from H3) but permutes the selected positions among the
-  eligible ones with a process-stable RNG (a count-preserving uniform
-  permutation of the reference selected positions among eligible positions).
+- **H4** shuffled-selection control: per input it preserves the reference
+  count of historical reads (from H3) and draws a uniformly random subset of
+  that size among the eligible positions with a process-stable RNG
+  (count-preserving random subset among eligible positions, per input; it
+  does not use H3's selected positions).
 - **H5** random selection at matched realised historical exposure: per batch it
   selects uniformly among eligible positions a subset whose total count equals
   the H3 reference realised historical-read count summed over the same batch
@@ -67,7 +68,7 @@ H_ARM_INFO = {
     "H3": {"mode": "adaptive", "selector": "position",
            "desc": "per-position adaptive base/history selection (small MLP)"},
     "H4": {"mode": "shuffled", "selector": None,
-           "desc": "shuffled selection: reference count, permuted among eligible"},
+           "desc": "shuffled-selection control: count-preserving random subset of eligible positions per input"},
     "H5": {"mode": "random", "selector": None,
            "desc": "random selection at matched realised historical exposure"},
 }
@@ -472,8 +473,9 @@ def phase3_forward(bb, fw, p1: CowParams, adapter2, adapter3,
         else:
             k_hist = torch.zeros_like(k_base)
             v_hist = torch.zeros_like(v_base)
-        k_sel = k_base + w.unsqueeze(-1) * (k_hist - k_base)
-        v_sel = v_base + w.unsqueeze(-1) * (v_hist - v_base)
+        w_key = w.to(dtype=k_base.dtype)
+        k_sel = k_base + w_key.unsqueeze(-1) * (k_hist - k_base)
+        v_sel = v_base + w_key.unsqueeze(-1) * (v_hist - v_base)
 
         if bb.pre_norm:
             reg3_in = bb.attn_norm(layer)(x_reg3)

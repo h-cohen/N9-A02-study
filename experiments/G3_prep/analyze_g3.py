@@ -106,8 +106,40 @@ def weighted_macro_ap_chunked(pre, W: np.ndarray, chunk: int = BOOT_CHUNK) -> np
     return out
 
 
-def discover_runs(runs_dir: Path, mode: str = "real"):
-    """Find one vision run per arm H0-H5 with config.json + metrics.json."""
+def parse_runs_arg(values) -> dict:
+    """Parse explicit ``--runs ARM=run_id ...`` (also comma-separated)."""
+    out = {}
+    if not values:
+        return out
+    for value in values:
+        for part in str(value).split(","):
+            part = part.strip()
+            if not part:
+                continue
+            if "=" not in part:
+                raise SystemExit(
+                    f"invalid --runs entry {part!r}; expected ARM=<run_id>")
+            arm, run_id = (x.strip() for x in part.split("=", 1))
+            if arm not in ARMS:
+                raise SystemExit(
+                    f"invalid --runs arm {arm!r}; expected one of {ARMS}")
+            if not run_id:
+                raise SystemExit(f"empty run_id for --runs {arm}=...")
+            if arm in out:
+                raise SystemExit(f"duplicate --runs for {arm}")
+            out[arm] = run_id
+    return out
+
+
+def discover_runs(runs_dir: Path, mode: str = "real",
+                  explicit: dict[str, str] | None = None):
+    """Find one vision run per arm H0-H5 with config.json + metrics.json.
+
+    Never selects the latest silently: if an arm has more than one matching run
+    it must be named explicitly via ``--runs ARM=<run_id>``; an explicit run id
+    must match exactly one discovered record.
+    """
+    explicit = dict(explicit or {})
     by_arm: dict[str, list[dict]] = {a: [] for a in ARMS}
     for run_dir in sorted(runs_dir.iterdir()):
         cfg_path = run_dir / "config.json"
@@ -138,14 +170,90 @@ def discover_runs(runs_dir: Path, mode: str = "real"):
     warnings = []
     for arm in ARMS:
         cands = sorted(by_arm[arm], key=lambda r: r["run_id"])
+        if arm in explicit:
+            want = explicit[arm]
+            match = [c for c in cands if c["run_id"] == want]
+            if len(match) != 1:
+                raise SystemExit(
+                    f"--runs {arm}={want}: expected exactly one matching {mode} "
+                    f"vision run, found {len(match)} "
+                    f"(available: {[c['run_id'] for c in cands]})")
+            selected[arm] = match[0]
+            continue
         if not cands:
             continue
         if len(cands) > 1:
-            warnings.append(
-                f"{arm}: {len(cands)} matching runs; using latest {cands[-1]['run_id']} "
-                f"(all: {[c['run_id'] for c in cands]})")
-        selected[arm] = cands[-1]
+            raise SystemExit(
+                f"{arm}: {len(cands)} matching {mode} vision runs "
+                f"({[c['run_id'] for c in cands]}); refusing to pick latest "
+                f"silently -- pass explicit --runs {arm}=<run_id> ...")
+        selected[arm] = cands[0]
     return selected, warnings
+
+
+def validate_reference_runs(selected: dict) -> dict:
+    """Fail loudly unless H4/H5 used the same H3 reference run being compared."""
+    present = [a for a in ("H4", "H5") if a in selected]
+    if not present:
+        return {}
+    if "H3" not in selected:
+        raise SystemExit(
+            f"H4/H5 reference verification requires the H3 run in the selection "
+            f"(missing H3; H4/H5 reference runs cannot be checked)")
+    h3_id = str(selected["H3"]["run_id"])
+    checked = {}
+    for arm in present:
+        rec = selected[arm]
+        cfg = rec["config"]
+        m = rec["metrics"]
+        m_ref = m.get("reference_source_run_id")
+        if m_ref is None:
+            m_ref = (m.get("selector_stats") or {}).get("reference_source_run_id")
+        if m_ref is None:
+            m_ref = ((m.get("exposure") or {}).get("selector_stats") or {}).get(
+                "reference_source_run_id")
+        if str(m_ref) != h3_id:
+            raise SystemExit(
+                f"{arm} [{rec['run_id']}] metrics reference_source_run_id="
+                f"{m_ref!r} != compared H3 run_id {h3_id!r}")
+        ref_path = cfg.get("reference")
+        if not ref_path:
+            raise SystemExit(
+                f"{arm} [{rec['run_id']}] config has no reference path; cannot "
+                f"verify it used the compared H3 run {h3_id!r}")
+        cfg_ref_id = None
+        rp = Path(ref_path)
+        if rp.exists():
+            try:
+                with open(rp) as f:
+                    cfg_ref_id = json.load(f).get("source_run_id")
+            except Exception:
+                cfg_ref_id = None
+        if not cfg_ref_id:
+            cfg_ref_id = rp.parent.name
+        if str(cfg_ref_id) != h3_id:
+            raise SystemExit(
+                f"{arm} [{rec['run_id']}] config reference {ref_path} resolves "
+                f"to H3 source_run_id={cfg_ref_id!r} != compared H3 run_id "
+                f"{h3_id!r}")
+        checked[arm] = {
+            "reference_path": str(ref_path),
+            "reference_source_run_id": str(cfg_ref_id),
+            "h3_run_id": h3_id,
+        }
+    return checked
+
+
+H4_H5_EXPOSURE_ASYMMETRY_NOTE = (
+    "H4/H5 dev exposure is derived from H3's dev-time counts (reference.json "
+    "counts_dev; H5 per-batch target total from H3 counts_dev/rate_dev). This "
+    "is a stated asymmetry: H4 and H5 are matched count/exposure controls, not "
+    "competitors against H3's selection. Re-scoring H4/H5 under train-derived "
+    "exposure counts would require re-running each arm's dev forward with "
+    "alternate masks; it is not computed in this CPU-only analysis. Each arm's "
+    "own train-realised exposure (including H4/H5) is reported in the exposure "
+    "train_realised_* fields."
+)
 
 
 def load_scores(selected: dict, results_dir: Path):
@@ -301,6 +409,54 @@ def exposure_report(data: dict) -> dict:
     return out
 
 
+def h4_h5_exposure_asymmetry(data: dict) -> dict:
+    """Report H4/H5 dev exposure asymmetry and available train-derived stats."""
+    per_arm = {}
+    ref_rates = {}
+    for arm in ("H4", "H5"):
+        if arm not in data:
+            continue
+        m = data[arm]["metrics"]
+        cfg = data[arm]["config"]
+        row = {
+            "run_id": data[arm]["run_id"],
+            "reference_source_run_id": (
+                m.get("reference_source_run_id")
+                or (m.get("selector_stats") or {}).get(
+                    "reference_source_run_id")
+                or ((m.get("exposure") or {}).get("selector_stats") or {}).get(
+                    "reference_source_run_id")),
+            "train_realised_history_fraction_among_eligible": m.get(
+                "train_realised_history_fraction_among_eligible"),
+            "train_realised_history_reads_mean_per_input": m.get(
+                "train_realised_history_reads_mean_per_input"),
+        }
+        ref_path = cfg.get("reference")
+        if ref_path and Path(ref_path).exists():
+            try:
+                with open(ref_path) as f:
+                    ref = json.load(f)
+                row["reference_rate_train"] = ref.get("rate_train")
+                row["reference_rate_dev"] = ref.get("rate_dev")
+                row["reference_total_history_reads_train"] = ref.get(
+                    "total_history_reads_train")
+                row["reference_total_history_reads_dev"] = ref.get(
+                    "total_history_reads_dev")
+            except Exception:
+                pass
+        per_arm[arm] = row
+    return {
+        "note": H4_H5_EXPOSURE_ASYMMETRY_NOTE,
+        "controls_not_competitors": ["H4", "H5"],
+        "dev_exposure_source": "H3 dev-time counts (reference.json)",
+        "train_derived_dev_rescoring_computed": False,
+        "train_derived_dev_rescoring_reason": (
+            "requires re-running each arm's dev forward with alternate masks; "
+            "not cheap in CPU-only analysis"),
+        "per_arm": per_arm,
+    }
+
+
 def negative_transfer_report(data: dict) -> dict:
     out = {"per_arm": {}, "run_ids": {}, "note": (
         "matched assignments: each eligible dev position is flipped base<->history "
@@ -411,6 +567,8 @@ def print_report(out: dict):
     print("G3 decisive-pilot analysis")
     print("run_ids:", json.dumps({a: v.get("run_id") for a, v in out.get("variants", {}).items()}))
     print("\nPer-arm phase-3 new-class macro mAP / BCE / Brier / retention / params / GPU-h")
+    def _fmt(v, spec):
+        return format(v, spec) if v is not None else "n/a"
     for arm in ARMS:
         if arm not in out["per_arm_summary"]:
             continue
@@ -418,10 +576,16 @@ def print_report(out: dict):
         print(f"  {arm} [{s['run_id']}] mAP={s['new_macro_map']:.4f} "
               f"CI=[{s['ci_lo']:.4f},{s['ci_hi']:.4f}] bce={s['new_bce']:.4f} "
               f"brier={s['new_brier']:.4f} "
-              f"ret1_drift={s['phase1_retention_max_abs']:.3g} "
-              f"ret1_agree={s['phase1_pred_agreement']:.4f} "
-              f"ret2_drift={s['phase2_retention_max_abs']:.3g} "
-              f"ret2_agree={s['phase2_pred_agreement']:.4f} "
+              f"packed_ret1_drift={_fmt(s.get('phase1_retention_max_abs'), '.3g')} "
+              f"packed_ret1_agree={_fmt(s.get('phase1_pred_agreement'), '.4f')} "
+              f"packed_ret2_drift={_fmt(s.get('phase2_retention_max_abs'), '.3g')} "
+              f"packed_ret2_agree={_fmt(s.get('phase2_pred_agreement'), '.4f')} "
+              f"deployed_ret1_drift={_fmt(s.get('deployed_phase1_retention_max_abs'), '.3g')} "
+              f"deployed_ret1_agree={_fmt(s.get('deployed_phase1_pred_agreement'), '.4f')} "
+              f"deployed_ret2_drift={_fmt(s.get('deployed_phase2_retention_max_abs'), '.3g')} "
+              f"deployed_ret2_agree={_fmt(s.get('deployed_phase2_pred_agreement'), '.4f')} "
+              f"retention_pass=packed:{s.get('packed_retention_pass')}/"
+              f"deployed:{s.get('deployed_retention_pass')} "
               f"params={s['trainable_params']} gpu_h={s['gpu_h']:.4f}")
 
     print("\nPaired S1 bootstrap comparisons (pp, 95% CI; 2000 replicates, AP recomputed)")
@@ -440,6 +604,16 @@ def print_report(out: dict):
               f"multi_alt={r['fraction_with_multiple_distinct_historical_alternatives']} "
               f"overwritten={r['fraction_old_fork_positions_overwritten_by_current_forks']} "
               f"low_exposure_flag={r['low_exposure_transition']}")
+    asym = out.get("h4_h5_exposure_asymmetry") or {}
+    if asym:
+        print("\n" + str(asym.get("note")))
+        for arm, r in (asym.get("per_arm") or {}).items():
+            print(f"  {arm} [{r.get('run_id')}] dev-exposure reference="
+                  f"{r.get('reference_source_run_id')} "
+                  f"reference_rate_train={r.get('reference_rate_train')} "
+                  f"reference_rate_dev={r.get('reference_rate_dev')} "
+                  f"train_realised_exposure="
+                  f"{r.get('train_realised_history_fraction_among_eligible')}")
 
     print("\nNegative-transfer diagnostic (matched assignments, all other routes fixed)")
     for arm, r in out["negative_transfer"]["per_arm"].items():
@@ -476,12 +650,17 @@ def main():
     ap.add_argument("--out-dir", default=str(EXP_DIR))
     ap.add_argument("--mode", choices=["real", "smoke"], default="real")
     ap.add_argument("--out-name", default="analysis_g3")
+    ap.add_argument("--runs", nargs="+", default=None,
+                    help="explicit ARM=<run_id> mapping (also comma-separated); "
+                         "required when an arm has more than one matching run")
     args = ap.parse_args()
+    explicit_runs = parse_runs_arg(args.runs)
     results_dir = Path(args.results_dir) if args.results_dir else Path(
         __import__("os").environ.get("N9_ROOT", "/data/hadar/n9-cow"),
         "results", "G3")
     out_dir = Path(args.out_dir)
-    selected, warnings = discover_runs(Path(args.runs_dir), args.mode)
+    selected, warnings = discover_runs(Path(args.runs_dir), args.mode,
+                                       explicit=explicit_runs)
     for w in warnings:
         print("[warn]", w)
     if not selected:
@@ -489,11 +668,13 @@ def main():
     missing = [a for a in ARMS if a not in selected]
     if missing:
         print(f"[warn] missing arms: {missing}")
+    ref_validation = validate_reference_runs(selected)
     data, ids, labels, validation = load_scores(selected, results_dir)
     boot = paired_bootstrap(data, ids, labels)
     exp = exposure_report(data)
     neg = negative_transfer_report(data)
     route = route_swap_report(data)
+    asym = h4_h5_exposure_asymmetry(data)
     stop = evaluate_stop_rule(boot.get("comparisons", {}))
 
     per_arm_summary = {}
@@ -514,6 +695,16 @@ def main():
             "phase1_pred_agreement": m.get("phase1_pred_agreement"),
             "phase2_retention_max_abs": m.get("phase2_retention_max_abs"),
             "phase2_pred_agreement": m.get("phase2_pred_agreement"),
+            "deployed_phase1_retention_max_abs": m.get(
+                "deployed_phase1_retention_max_abs"),
+            "deployed_phase1_pred_agreement": m.get(
+                "deployed_phase1_pred_agreement"),
+            "deployed_phase2_retention_max_abs": m.get(
+                "deployed_phase2_retention_max_abs"),
+            "deployed_phase2_pred_agreement": m.get(
+                "deployed_phase2_pred_agreement"),
+            "packed_retention_pass": m.get("packed_retention_pass"),
+            "deployed_retention_pass": m.get("deployed_retention_pass"),
             "trainable_params": m.get("trainable_params"),
             "trainable_params_without_policy": m.get("trainable_params_without_policy"),
             "gpu_h": m.get("gpu_h"),
@@ -526,6 +717,8 @@ def main():
     out = {
         "mode": args.mode,
         "validation": validation,
+        "reference_validation": ref_validation,
+        "h4_h5_exposure_asymmetry": asym,
         "per_arm_summary": per_arm_summary,
         "bootstrap": boot,
         "variants": boot.get("variants", {}),
