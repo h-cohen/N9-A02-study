@@ -1,25 +1,19 @@
 # STATE
-Updated: 2026-12-19. Protocol v2.5. HARD STOP for the research lead: read STATUS_POST_G2_PUBLICATION_DECISION.md.
+Updated: 2026-12-20. Protocol v2.5. Nothing running. HARD STOP for the research lead.
 
 ## Phase
-v2.5 P0-P8 complete. Nothing running. No GPU jobs. G3 training NOT launched (needs decision).
+G3 decisive pilot DONE: pre-registered stop rule => STOP (experiments/G3_prep/pilot_report.md). Earlier: G2 screen negative for sparse forks; retention OK; latency cap not like-for-like met.
 
-## Current question
-Q0 verbatim (CLAUDE.md) + Q1-Q5 (docs/SPEC_N9-A02_v2.5.md). Recommendation: CONDITIONAL ADVANCE (G3 decisive pilot only, 4.2-4.8 GPU-h, with stop rule).
+## Recommendation
+STOP the CoW line (sparse forks add nothing over zero-fork LoRA; protected memory/appended patches match; learned allocation inert; historical reads give no transfer: H1-H0 -0.04 pp [-0.88,+0.78]). Update to STATUS_POST_G2_PUBLICATION_DECISION.md: the CONDITIONAL ADVANCE condition was tested and failed.
 
-## Key evidence (dev, G2 = 1 seed)
-- Retention OK (E03c). G1 cap FAIL as run; G1b passes vs eager frozen at F=0 only (graphs), fails like-for-like in vision.
-- Sparse forks B6 - B2 = -0.41 pp [-0.87,-0.09] vision, 0.00 audio. B3/B4 match CoW. B8 < B2. Learned allocation inert (corrected). Audio adaptation <= frozen head.
-
-## Next actions (only after research-lead decision)
-1. If G3 funded: run experiments/G3_prep (decisive pilot H0-H5, `--select-window all`), then stop-rule check.
-2. If not: STOP or implement missing exact baselines (docs/BASELINE_REGISTRY.md).
+## Open (research-lead decisions)
+1. Accept STOP, or fund one more mechanism test (vision F2=32 prefix, 16.3% exposure; ~4.8 GPU-h) before stopping.
+2. Missing exact baselines (IT-d, LST-w, L3A/ALMA heads) only if the line continues.
+3. Whether any salvageable contribution remains (exact-retention zero-fork register+LoRA = B2; D0/D1 diagnostics; E03c snapshot validation; S1 dependence-aware bootstrap) as a smaller paper.
 
 ## Read first
-STATUS_POST_G2_PUBLICATION_DECISION.md, docs/PUBLICATION_CLAIMS.md, experiments/G2_headroom/report.md, experiments/G3_prep/report.md.
+STATUS_POST_G2_PUBLICATION_DECISION.md (+ G3 addendum), experiments/G3_prep/pilot_report.md, docs/PUBLICATION_CLAIMS.md.
 
 ## Budgets
-G1/G2 guard 40 GPU-h: ~16.3 used. E03 58.9, E03b ~9.3, E03c 0.8 separate.
-
-## Blockers
-Research-lead decisions (see report section "Decisions needed"). Official BEATs checkpoint verification pending (research lead).
+G1/G2 guard 40 GPU-h: ~21.7 used. E03 58.9, E03b ~9.3, E03c 0.8 separate.

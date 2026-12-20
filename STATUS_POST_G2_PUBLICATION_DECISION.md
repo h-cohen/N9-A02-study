@@ -52,3 +52,13 @@ G1 0.40 + G1b 3.514 + G2 12.276 (Stage A 0.310, Stage B 11.967) + G3 prep ~0.1 =
 2. Whether to implement the missing exact baselines (IT-d, LST-w, L3A/ALMA analytic heads) before any superiority claim; the registry lists the work.
 3. Whether the latency claim is retired from the headline (like-for-like cap not met) or pursued with fork-state compression research (vision with forks).
 4. Whether to repeat G2 on 3 seeds / second class order (est. ~25 GPU-h; not authorised) or stop because the screen is flat.
+
+---
+## ADDENDUM 2026-12-20 — G3 decisive pilot result (research lead said "yes, go" to funding it)
+**Pre-registered stop rule: STOP.** Details: `experiments/G3_prep/pilot_report.md`. Vision, one seed, dev only, prefix = G2 fixed-F=16 CoW-F checkpoint, F3=0, 5.45 GPU-h on GPU 4.
+- New-class dev mAP: H0 68.51, H1 68.47, H2 68.58, H3 68.59, H4 68.63, H5 68.50 (each CI about +-2.1 pp).
+- H1 − H0 = −0.04 pp [−0.88, +0.78]; H3 − H0 = +0.08 [−0.73, +0.91]; H3 − H4 = −0.04 [−0.18, +0.10]; H3 − H5 = +0.09 [−0.71, +0.91]. All CIs include 0.
+- The learned selector collapsed to base reads (realised exposure 7e-5 of eligible positions), so H3 ≈ H0 and the H4/H5 controls matched that ~0 exposure; H1 (forced 8.2% historical reads) is the informative arm and shows no transfer. Negative-transfer: history better at 2,418 vs base better at 3,028 of 8,000 positions, mean loss change +4.7e-5.
+- Retention: phase-1 and phase-2 logits unchanged on the packed fp32 path (0.0 drift, agreement 1.0); a separate bf16 deployed-path check reads 0.75 in every arm including H0, a bf16-vs-fp32 quantisation artefact, not forgetting.
+- Caveats: one seed, one prefix (8.2% exposure), phase-3 learning peaks in epoch 0-1 for all arms; F2=32 prefix (16.3% exposure) and audio not run.
+**Updated recommendation: STOP** for the CoW line as framed (the CONDITIONAL ADVANCE condition was tested and failed). Total guard use ~21.7 of 40 GPU-h.
