@@ -6,7 +6,6 @@ waveform must be bitwise equal to ``data.load_vision_tensor`` /
 ``data.load_audio_target``.
 """
 
-import json
 import os
 
 import numpy as np

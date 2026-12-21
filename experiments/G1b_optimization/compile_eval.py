@@ -19,7 +19,7 @@ import time
 
 from g1b_common import (
     Tee, append_results, git_commit, make_run_dir, new_run_id, p50, p95,
-    set_deterministic_flags, setup_cuda_gpu6, std, time_blocks,
+    set_deterministic_flags, setup_cuda_gpu6, time_blocks,
 )
 
 

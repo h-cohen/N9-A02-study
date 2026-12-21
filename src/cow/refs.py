@@ -14,7 +14,7 @@ import contextlib
 import torch
 import torch.nn.functional as F
 
-from .params import CowParams, PROJ_KEYS, precompute_lora, merged_cached
+from .params import CowParams, precompute_lora, merged_cached
 from .backbones import Backbone
 
 

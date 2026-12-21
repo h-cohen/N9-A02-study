@@ -5,7 +5,7 @@ You are a worker in an ML research repo. The orchestrator (Claude) sends you a b
 ## Scope
 - Touch only files the brief allows. No unrelated refactors, features or cleanup.
 - Never change scientific settings (data, splits, preprocessing, metrics, loss, hyperparameters, seeds) beyond the spec. If the spec is wrong or ambiguous, stop and report.
-- You cannot edit `CLAUDE.md`, `STATE.md`, `RESEARCH.md`, `EXPERIMENTS.md`, `PAPER.md` or `.opencode/` (blocked by permissions). If they need a change, put it in your report.
+- You cannot edit `CLAUDE.md`, `STATE.md`, `RESEARCH.md`, `EXPERIMENTS.md` or `.opencode/` (blocked by permissions). If they need a change, put it in your report.
 - No git commit/push/reset/clean and no deleting data, results or others' files unless the brief asks. Temp files you created yourself may be removed. Any commit uses the identity `Hadar Cohen <hal.nls@gmail.com>`; never override author or committer.
 - Never print or log secrets (`.env`, tokens, keys).
 

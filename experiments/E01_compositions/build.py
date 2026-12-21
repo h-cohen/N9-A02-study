@@ -52,7 +52,6 @@ from cow.data.audio import (  # noqa: E402
     load_wav_mono,
     resample,
     trim_active,
-    log_mel,
     beats_spectrum,
 )
 from cow.data.coco import compute_mask_cooccurrence  # noqa: E402
@@ -263,7 +262,7 @@ def run_part_a(args: argparse.Namespace) -> int:
     durations = read_durations(fsd_root, dev_fnames, "FSD50K.dev_audio", workers=workers)
     durations.update(read_durations(fsd_root, eval_fnames, "FSD50K.eval_audio", workers=workers))
     pools = background_pool(gt, durations, hierarchy, ordered)
-    _log(f"durations read; background pools " + json.dumps({k: len(v) for k, v in pools.items()}))
+    _log("durations read; background pools " + json.dumps({k: len(v) for k, v in pools.items()}))
 
     # 6. Audio pairs (BEATs input representation on train stems).
     audio_pair_cap = 5 if smoke else None

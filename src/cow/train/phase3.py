@@ -32,7 +32,6 @@ from cow.arms.phase2_model import (
     Phase2Adapter, init_adapter, precompute_phase1_weights,
 )
 from cow.train import phase2_data as p2d
-from cow.train.metrics import macro_map
 from cow.train.phase2 import new_class_metrics
 from cow.train.trainer import _make_scheduler
 

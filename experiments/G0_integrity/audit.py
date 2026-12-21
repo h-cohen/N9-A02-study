@@ -18,7 +18,6 @@ import gzip
 import json
 import math
 import os
-import sys
 
 import numpy as np
 

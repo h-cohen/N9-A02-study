@@ -15,11 +15,9 @@ i.e. the last step before the first attention; for ViT, patch_embed +
 from __future__ import annotations
 
 import torch
-import torch.nn as nn
 import torch.nn.functional as F
 
 from .beats import BEATs
-from .loaders import BEATS_SAMPLE_RATE
 
 
 class Backbone:

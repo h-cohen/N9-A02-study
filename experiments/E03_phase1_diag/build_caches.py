@@ -21,7 +21,6 @@ EXP_DIR = os.path.dirname(os.path.abspath(__file__))
 EXP_ROOT = os.path.dirname(EXP_DIR)
 REPO_ROOT = os.path.dirname(os.path.dirname(EXP_DIR))
 
-import numpy as np  # noqa: E402
 
 from cow.train import data as td  # noqa: E402
 from cow.train import cache as tc  # noqa: E402

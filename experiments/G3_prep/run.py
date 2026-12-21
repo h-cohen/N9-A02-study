@@ -22,7 +22,6 @@ import hashlib
 import json
 import os
 import subprocess
-import sys
 import time
 from types import SimpleNamespace
 
@@ -48,7 +47,6 @@ from cow.loaders import load_beats, load_vit  # noqa: E402
 from cow.params import make_params, proj_dims, PROJ_KEYS  # noqa: E402
 from cow.train import cache as tc  # noqa: E402
 from cow.train import data as td  # noqa: E402
-from cow.train import phase2_data as p2d  # noqa: E402
 from cow.train import phase3 as P3  # noqa: E402
 from cow.train.model import load_checkpoint  # noqa: E402
 

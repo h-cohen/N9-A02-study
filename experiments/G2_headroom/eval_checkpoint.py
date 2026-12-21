@@ -28,7 +28,6 @@ import hashlib
 import json
 import os
 import subprocess
-import sys
 import time
 
 os.environ.setdefault("CUBLAS_WORKSPACE_CONFIG", ":4096:8")

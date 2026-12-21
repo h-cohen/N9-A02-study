@@ -14,7 +14,6 @@ from cow.data.fsd50k import (
     compute_stems,
     minimal_labels,
     restrict_labels,
-    select_stream_classes,
 )
 from cow.data.ontology import build_hierarchy
 from cow.data.pairs import pair_quartiles
@@ -165,7 +164,6 @@ def test_coco_order_alphabetical_is_a_permutation():
 
 
 # --- part B identity fixtures ------------------------------------------------
-import numpy as np
 
 from cow.data import renders as R
 from cow.data import composites as C

@@ -27,7 +27,6 @@ Every path reproduces the exact mathematical forward pass of ``packed.py``.
 
 from __future__ import annotations
 
-from dataclasses import dataclass
 import time
 
 import torch

@@ -99,8 +99,8 @@ def main():
     lines.append(f"- Checkpoints: E03 phase-1 Variant A, seeds {cfg.get('seeds')} "
                  f"(paths/hashes in `{run_name}/config.json`). Dev inputs only; "
                  "no test split read.")
-    lines.append(f"- Core set: D1(ii) fixed 500-input subset per stream per seed "
-                 f"(`D1.d1_ii_indices(N_dev, n_ii=500, ii_seed=0)`).")
+    lines.append("- Core set: D1(ii) fixed 500-input subset per stream per seed "
+                 "(`D1.d1_ii_indices(N_dev, n_ii=500, ii_seed=0)`).")
     lines.append("- Deterministic kernels: `torch.use_deterministic_algorithms(True)`, "
                  "cuDNN benchmark off/deterministic, cuDNN and matmul TF32 **off**; "
                  "deployment dtype fp32; fp64 fixture in float64 with the dtype-"

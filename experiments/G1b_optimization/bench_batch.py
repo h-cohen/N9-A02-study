@@ -22,7 +22,7 @@ import time
 import numpy as np
 
 from g1b_common import (
-    Tee, append_results, geom_keys, git_commit, gpu_snapshot, make_run_dir,
+    Tee, append_results, git_commit, make_run_dir,
     new_run_id, p50, p95, set_deterministic_flags, setup_cuda_gpu6,
     time_blocks,
 )
@@ -84,8 +84,7 @@ def main():
     from cow.loaders import load_beats, load_vit
     from cow.params import make_params
     from cow.packed_fast import (
-        build_fast_weights, packed_fast_forward_batch,
-        packed_fast_forward_batch_ctx, prepare_fast_context_batch)
+        build_fast_weights, packed_fast_forward_batch_ctx, prepare_fast_context_batch)
     from cow import fixtures
 
     B = 2 if args.smoke else args.batch

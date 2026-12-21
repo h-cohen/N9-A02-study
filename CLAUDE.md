@@ -12,7 +12,6 @@ Priority: scientific validity and reproducibility > task completion > cost.
 | `EXPERIMENTS.md` | registry: status, runs, key result, next step | on every status change |
 | `experiments/<exp_id>/spec.md` | full experiment spec | before implementation |
 | `experiments/results.jsonl` | one record per run (agents append) | every finished/failed run |
-| `PAPER.md` | claims-to-evidence ledger + writing workflow | paper phase |
 
 - **Start:** read `STATE.md`, then only the files it points to. Never reconstruct history from chat or by scanning the repo.
 - **End / pause:** update `STATE.md` with the exact next action, files to read first, blocker, and stop condition. Update `EXPERIMENTS.md` and append durable decisions to `RESEARCH.md`.

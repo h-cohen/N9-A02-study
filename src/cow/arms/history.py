@@ -39,8 +39,6 @@ independent packed P=3 path in ``tests/test_phase3.py``.
 
 from __future__ import annotations
 
-from dataclasses import dataclass
-import math
 
 import numpy as np
 import torch
@@ -49,11 +47,10 @@ import torch.nn.functional as F
 
 from cow.arms import masks as M
 from cow.arms.phase2_model import (
-    _attn_core, _base_layer, _phase2_layer_update, _proj1, _proj2,
+    _attn_core, _base_layer, _phase2_layer_update, _proj2,
     policy_features,
 )
-from cow.params import CowParams, PROJ_KEYS, precompute_lora, merged_cached
-from cow.versioned import versioned_forward
+from cow.params import CowParams, PROJ_KEYS
 from cow.packed import packed_forward
 
 H_ARM_IDS = ["H0", "H1", "H2", "H3", "H4", "H5"]

@@ -433,7 +433,7 @@ def main():
         "gpu_mem_used_max_mib": mem_max, "gpu_util_max_pct": util_max,
         "gpu_samples": len(samples),
         "contaminated": contaminated,
-        "precision": (f"bf16 autocast transformer, fp32 front end + head"
+        "precision": ("bf16 autocast transformer, fp32 front end + head"
                       if not args.no_amp and torch.device(device).type == "cuda"
                       else "fp32"),
         "note": ("Single-component timing probe; extrapolated to the full dev "

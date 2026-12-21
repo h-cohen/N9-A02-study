@@ -23,20 +23,17 @@ runs/<run_id>/ and appends one line to experiments/results.jsonl.
 from __future__ import annotations
 
 import argparse
-import csv
 import gc
 import json
 import os
 import sys
 import time
-from collections import defaultdict
 
 import numpy as np
 
 from g1b_common import (
-    PolicyStandin, Tee, append_results, assert_gpu6_exclusive, geom_keys,
-    git_commit, gpu_snapshot, make_run_dir, new_run_id, p50, p95,
-    set_deterministic_flags, setup_cuda_gpu6, time_blocks, wait_gpu6_free,
+    PolicyStandin, Tee, append_results, geom_keys,
+    git_commit, make_run_dir, new_run_id, set_deterministic_flags, setup_cuda_gpu6, time_blocks,
 )
 
 

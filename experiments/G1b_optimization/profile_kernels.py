@@ -28,7 +28,7 @@ import numpy as np
 
 from g1b_common import (
     PolicyStandin, Tee, append_results, assert_gpu6_exclusive, geom_keys,
-    git_commit, gpu_snapshot, make_run_dir, new_run_id, p50, set_deterministic_flags,
+    git_commit, gpu_snapshot, make_run_dir, new_run_id, set_deterministic_flags,
     setup_cuda_gpu6, wait_gpu6_free,
 )
 
@@ -156,9 +156,7 @@ def instrumented_packed_forward(bb, params, raw, weights, policy, geom, F,
                                 h0=None, pad=None):
     """Same operations as packed.packed_forward, with record ranges."""
     import torch
-    import torch.nn.functional as Fn
     from cow.packed import (pack_states_packed, _live_and_pad, _packed_proj)
-    from cow import fixtures
 
     profile_timings = {}
     with torch.no_grad():

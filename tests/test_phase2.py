@@ -25,7 +25,7 @@ from cow.arms.phase2_model import (  # noqa: E402
 )
 from cow.backbones import BeatsBackbone  # noqa: E402
 from cow.maps import init_version_map, apply_action, FORK  # noqa: E402
-from cow.params import make_params, precompute_lora, PROJ_KEYS, proj_dims  # noqa: E402
+from cow.params import make_params, PROJ_KEYS, proj_dims  # noqa: E402
 from cow.versioned import versioned_forward  # noqa: E402
 
 

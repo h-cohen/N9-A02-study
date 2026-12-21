@@ -393,7 +393,6 @@ def test_merge_csv_reaggregation_drops_old_mean_rows(tmp_path):
 
 
 def test_check_legacy_on_smoke_records(tmp_path):
-    import importlib.util
     import json
     import os
     import subprocess

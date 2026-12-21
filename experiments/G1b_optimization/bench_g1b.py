@@ -34,9 +34,9 @@ import time
 import numpy as np
 
 from g1b_common import (
-    PolicyStandin, Tee, append_results, assert_gpu6_exclusive, geom_keys,
-    git_commit, gpu_snapshot, make_run_dir, new_run_id, p50, p95, std,
-    set_deterministic_flags, setup_cuda_gpu6, time_blocks, wait_gpu6_free,
+    PolicyStandin, Tee, append_results, geom_keys,
+    git_commit, make_run_dir, new_run_id, p50, p95, std,
+    set_deterministic_flags, setup_cuda_gpu6, time_blocks,
 )
 
 
@@ -104,8 +104,7 @@ def main():
     from cow.backbones import wrap_backbone
     from cow.loaders import load_beats, load_vit
     from cow.params import make_params
-    from cow.packed import (PackedMeta, packed_forward, build_packed_weights,
-                            pack_states_packed)
+    from cow.packed import (packed_forward, build_packed_weights)
     from cow.packed_fast import (
         build_fast_weights, packed_fast_forward, packed_fast_forward_ctx,
         packed_opt_forward, packed_opt_forward_ctx, prepare_fast_context,

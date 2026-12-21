@@ -17,7 +17,6 @@ Condition D: genuine fork-only P-phase extension (base v1 retained everywhere,
 from __future__ import annotations
 
 import argparse
-import copy
 import csv
 import datetime as _dt
 import fcntl

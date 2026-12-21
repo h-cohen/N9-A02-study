@@ -27,7 +27,7 @@ from cow.arms.phase2_model import (
     Phase2Adapter, base_forward_states, init_adapter, phase1_pooled_features,
     phase2_forward, phase2_full_logits, precompute_phase1_weights,
 )
-from cow.arms.registry import arm_info, stream_config
+from cow.arms.registry import arm_info
 from cow.train.metrics import (
     average_precision, class_balanced_brier_n, macro_map, sigmoid,
 )
@@ -373,7 +373,6 @@ def _logits_for(arm: str, info: dict, bb, fw, p1, adapter: Phase2Adapter,
 def generate_policy_targets(bb, fw, p1, adapter, cfg, train_items, source,
                             load_input, device, log):
     """Compute B7 exact/proxy targets on the 20% subset and fit the policy."""
-    import zlib
     seed = int(cfg["seed"])
     n_total = len(train_items)
     smoke = bool(cfg.get("smoke", False))
@@ -637,8 +636,7 @@ def compute_history_subset(arm: str, info: dict, bb, fw, p1, adapter, cfg,
     comparable (and no mixed bf16/fp32 head error occurs on CUDA).  This block
     never affects training or model selection.
     """
-    from cow.arms.phase2_model import b5_forward, base_forward_states
-    from cow.params import CowParams
+    from cow.arms.phase2_model import b5_forward
     adapter.eval()
     if subset_indices is None:
         n_sub = min(int(n_sub), len(dev_items))

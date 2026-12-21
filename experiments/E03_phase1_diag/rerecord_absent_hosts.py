@@ -21,7 +21,6 @@ import json
 import os
 import sys
 
-import numpy as np
 
 EXP_DIR = os.path.dirname(os.path.abspath(__file__))
 EXP_ROOT = os.path.dirname(EXP_DIR)

@@ -198,8 +198,8 @@ def validate_reference_runs(selected: dict) -> dict:
         return {}
     if "H3" not in selected:
         raise SystemExit(
-            f"H4/H5 reference verification requires the H3 run in the selection "
-            f"(missing H3; H4/H5 reference runs cannot be checked)")
+            "H4/H5 reference verification requires the H3 run in the selection "
+            "(missing H3; H4/H5 reference runs cannot be checked)")
     h3_id = str(selected["H3"]["run_id"])
     checked = {}
     for arm in present:

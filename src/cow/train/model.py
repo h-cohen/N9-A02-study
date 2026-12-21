@@ -21,7 +21,6 @@ import torch.nn as nn
 
 from cow.backbones import Backbone
 from cow.params import CowParams, Head, PROJ_KEYS, merged_cached, precompute_lora, proj_dims
-from cow.versioned import versioned_forward
 
 LORA_SCALE = 0.02
 
