@@ -2,7 +2,7 @@
 
 # N9-A02 Copy-on-write token states (CoW): complete findings and status report for reviewers
 
-Date: 2026-12-21. Repository state: `main` at `0ae9dfd` plus this file; tags `e03-final`, `pre-v2.5`, `v2.5-post-g2`. Protocol: spec v2.4.1 (v2.3 frozen for provenance) amended by v2.5 (prospective; `docs/SPEC_N9-A02_v2.5.md`).
+Date: 2026-12-21 (closure section added 2026-12-23). **Study closed by the research lead; final repository state is tag `study-closed`.** Other tags: `e03-final`, `pre-v2.5`, `v2.5-post-g2`. Protocol: spec v2.4.1 (v2.3 frozen for provenance) amended by v2.5 (prospective; `docs/SPEC_N9-A02_v2.5.md`).
 
 **Scope of evidence.** Everything below is from the **development** split. The test split was never opened or scored by any experiment. The G2 and G3 experiments are **single-seed screens** (seed 0) on **one class order**, so none of them supports a publication claim in either direction without replication. Where a number has a confidence interval, the interval is a 95% bootstrap interval; where the interval came from a method that I later found inadequate, both are given.
 
@@ -346,3 +346,19 @@ Pre-declared criteria the reviewers can hold me to: if B is run and H1 or H3 > H
 2. Which reference defines "frozen backbone latency": eager (as registered) or graph-captured (like-for-like)? The answer changes the G1/G1b verdict.
 3. Is the matched recipe acceptable for B8 and B7, or must each arm get the v2.3 equal-budget tuning before any negative conclusion?
 4. If the line stops, which of the Section 12 outputs, if any, should be written up?
+
+---
+
+## 14. Closure (research-lead decision, 2026-12-21)
+
+**Decision.** The study is closed as a negative result. The pre-registered G3 stop rule fired and no further experiments are authorised. Of the four open decisions (F2=32 mechanism test, missing exact baselines, 3-seed/second-order replication, latency headline) none was funded; they remain documented in section 11 for anyone reopening the line.
+
+**Final headline (all development split, single seed, single class order, no test access).** Exact retention holds (E03c, 0 violations). Sparse copy-on-write forks add nothing over a zero-fork register+LoRA control (vision B6−B2 −0.41 pp [−0.87, −0.09]; audio 0.00 pp [−0.24, +0.22]); protected memory tokens (B3) and appended patch copies (B4) match CoW; learned allocation is indistinguishable from random; the historical-transfer pilot found none (H1−H0 −0.04 pp [−0.88, +0.78]); the 1.3x latency cap is met only against an eager frozen reference at zero forks. Answer to Q0: not supported in this program.
+
+**Repository state at closure.** `main` at the `study-closed` tag. Tracked: `src/cow/` and `tests/`, per-experiment specs, reports, scripts and small result tables, `experiments/results.jsonl` (one record per run), `docs/` (specs v2.3-v2.5, protocol changes, claims matrix, baseline registry, this report, the post-G2 handoff), `README.md`, `STATE.md`, `EXPERIMENTS.md`, `RESEARCH.md`. Untracked and local: run outputs under `experiments/*/runs/` (gitignored), data and checkpoints under `/data/hadar/n9-cow/` (checkpoint and score hashes are recorded in the run tables).
+
+**Cleanup performed at closure.** Removed from git: raw run logs, queue state files and pid files, worker briefs, smoke and tiny-fixture files, superseded status reports (`reports/`) and the `PAPER.md` placeholder; all remain in git history before `study-closed`. Local-only logs, caches and smoke runs were deleted. Code changes were limited to safe lint fixes (unused imports and f-strings, 32 files).
+
+**Verification status of the closed code.** Test files run to completion on CPU and passing: aggregate_fast, backbones (3 skipped), cache (all skipped without CUDA), data, diag_r, phase2, phase3, stats, versioned. Six files (diag, e03c, fixtures, packed, packed_fast, train) hit a 550 s timeout under parallel CPU load with no failure observed in the partial output; they were not run to completion after the lint fixes (they ran fully earlier in the study, on GPU where applicable). Every module imports and compiles. The benchmark scripts under `experiments/G1b_optimization` and `experiments/E02b_packed` contain lint-level undefined names and were left unchanged because the committed results were produced by them.
+
+**Open items that were never closed.** Vision test background-host IDs are unrecorded in the manifest (guard written, remediation not executed); BEATs checkpoint identity with the official file is unverified; `diag.py` writes very large per-input arrays into `results.jsonl` lines 120/122/123; the baseline registry's primary-source reading claims were not independently verified; the strongest exact baselines (IT-d, LST-w, L3A/ALMA heads) were never implemented.
